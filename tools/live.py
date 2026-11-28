@@ -23,7 +23,8 @@ Timeline (s_k = t0 + k * P):
   day 0       seed: strike (FINAL 1.0198), confirm (seen), close (FINAL),
               settle once its finality marks arrive (Bob's shares)
   day 1       CORRECTED: Ann 2 GEN; strike (1.0210), confirm before the
-              page's correction (seen), confirm after s_1 + 10 min
+              page's correction (seen), confirm from s_1 + 11 min, sent
+              again until s_1 + 13.5 min if it has not decided
               (corrected 1.0215, previously 1.0210): FINAL 1.0215, re-priced
   day 2       NETTING: Ann 5 GEN and Bob redeems 2,000,000 micro-shares
               (placed once day 0 is settled and day 2 is open); strike
@@ -170,6 +171,17 @@ def main():
     def decide(k):
         decided[k] = time.time()
 
+    def confirm_until(k, last, case, expect):
+        """Confirm from +11 min; send again (until +13.5 min) while the reading has not yet decided the day."""
+        n = 0
+        while True:
+            n += 1
+            _tx, r = step(case + (f" (try {n})" if n > 1 else ""), "bob", "confirm", [k], expect=expect)
+            res = r.get("result") if isinstance(r.get("result"), dict) else {}
+            if res.get("status") in ("FINAL", "SUSPENDED", "CONFLICT") or time.time() >= last or day(k).get("status") != "STRUCK":
+                return
+            time.sleep(15)
+
     events = [
         (s(0) + 140, lambda: step("day 0: strike", "carol", "strike", [0], expect="FINAL 10198: STRUCK")),
         (s(0) + 200, lambda: step("day 1 order: Ann subscribes 2 GEN", "ann", "subscribe", [], value=2 * G, expect="day 1")),
@@ -177,7 +189,7 @@ def main():
         (s(0) + 845, lambda: (step("day 0: close", "carol", "close", [0], expect="FINAL 10198"), decide(0))),
         (s(1) + 140, lambda: step("day 1: strike", "carol", "strike", [1], expect="FINAL 10210: STRUCK")),
         (s(1) + 500, lambda: step("day 1: confirm before the correction", "carol", "confirm", [1], expect="seen")),
-        (s(1) + 630, lambda: (step("day 1: confirm after the correction", "bob", "confirm", [1], expect="CORRECTED 10215 (previously 10210): FINAL 10215"), decide(1))),
+        (s(1) + 660, lambda: (confirm_until(1, s(1) + 810, "day 1: confirm after the correction", "CORRECTED 10215 (previously 10210): FINAL 10215"), decide(1))),
         (s(2) + 60, lambda: step("day 3 order: Carol subscribes 1 GEN", "carol", "subscribe", [], value=G, expect="day 3")),
         (s(2) + 140, lambda: step("day 2: strike", "carol", "strike", [2], expect="FINAL 10234: STRUCK")),
         (s(2) + 500, lambda: step("day 2: confirm", "carol", "confirm", [2], expect="seen")),

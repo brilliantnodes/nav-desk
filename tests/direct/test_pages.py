@@ -187,3 +187,11 @@ def test_the_tools_terms_deploy(direct_vm, direct_deploy, accounts, days):
     assert got["url"].startswith("https://nav-desk.brilliantnodes.com/notices/try1/") and got["url"].endswith(f".html?t0={T0}&p=20")
     assert got["url"].split("/")[-1].split("?")[0] == f"{days - 1}-{make_pages.day_date(days - 1)}.html"
     assert e.c.terms()["release_allowed"] is False
+
+
+def test_switch_minutes_fall_strictly_inside_their_windows():
+    o = make_pages.contract_terms("try1", T0, 20, 5)["offsets_minutes"]
+    assert make_pages.PUBLISH_MIN == o["publish"]
+    assert o["publish"] < make_pages.EST_FINAL_MIN < o["strike_close"]  # the estimate becomes final inside the strike window
+    assert o["confirm_open"] < make_pages.CORRECT_MIN < o["confirm_close"]  # the correction comes inside the correction window
+    assert o == OFF  # the tests' calendar is the tools' calendar

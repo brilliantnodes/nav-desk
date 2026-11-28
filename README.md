@@ -28,12 +28,12 @@ The model's only job is to copy the ISIN lines; its copy must equal what the val
 | R1 | L = every line holding the ISIN as a whole token (at most 12); the model's copy equals L as a multiset; no line in L names a second ISIN | N_TOO_MANY, N_INCOMPLETE, N_MIXED |
 | R2 | D = every page line that prints the dealing date (year required; numeric day-month only when unambiguous; whole tokens, so 7 December is never found inside 17 December) | |
 | R3 | the NAV line is the one line in both L and D; no second full date on it | NOT_PUBLISHED, N_LATER, N_MIXED |
-| R4 | refusal words on every line of D, brackets included: negation, conditional or modal words, the estimate family (kind ESTIMATED), pricing adjustments (swing, dilution levy, bid, offer...), income events (ex, xd, dividend, distribution); "unaudited" is neutral | N_NEGATION, ESTIMATED, N_CONDITIONAL, N_STATUS |
+| R4 | refusal words on every line of D, brackets included: negation, conditional or modal words, the estimate family (kind ESTIMATED), pricing adjustments (swing, dilution levy, bid, offer...), income events (ex, xd, dividend, distribution), the withdrawal and error family (withdraw*, supersed*, cancel*, erro*, revis*, replac*, lift*, resum*, previous* except "(previously" inside the CORRECTED template, incorrect, wrong, invalid, void, ended, former, prior); "unaudited" is neutral | N_NEGATION, ESTIMATED, N_CONDITIONAL, N_STATUS |
 | R4b | on every other line of D: a word starting with correct, restat or amend refuses; a word starting with suspen (suspend, suspension) refuses unless the NAV line itself reads SUSPENDED | N_STATUS |
 | R5 | no footnote mark glued to a word of the NAV line (from the HTML render), no superscript, no *, dagger or double dagger touching a digit | N_FORMAT |
 | R6 | every number on the line (outside the ISIN and the date) is in the registered format with exactly d decimals and above 0, with "test GEN" next to it; no minus; no other currency marker | N_FORMAT |
 | R7 | exactly one template: FINAL "(final, official or dealing) NAV [filler] NUM test GEN" with one number; SUSPENDED "dealing [in Class X] suspended [for date] [until further notice]", "suspension of dealing" or "NAV calculation suspended", with no number; CORRECTED "(corrected or restated) NAV [filler] NUM test GEN (previously NUM)", two numbers, new and previous different; every template must hold the dealing date as "for <date>" or "on <date>" | N_STATUS |
-| R8 | the template, its numbers and the dealing date in one clause (cut at ; ? ! and at ". " before a letter, not after an abbreviation; never at ":" or ","); other clauses of the line hold no digit and no class word | N_STATUS |
+| R8 | the template, its numbers and the dealing date in one clause (cut at ; ? ! and at ". " before a letter, not after an abbreviation; never at ":" or ","); other clauses of the line hold no digit and no share-class or status word (final, official, dealing, corrected, restated, suspended, suspension); the line is closed: outside the matched template it may hold only the fund's and the class's own words, "isin", "unaudited" and the marks ( ) : - \| | N_STATUS |
 
 The full tables (every word, the filler, the abbreviations, the currency markers) are returned by the `get_rules()` view.
 
@@ -65,7 +65,12 @@ Two invariants hold after every step of every money test: paid in − withdrawn 
 
 ### Rules beyond the design
 
-Decided after phase 1, or added while building; each one can only refuse a reading, never make one:
+Decided after phase 1 or after code review 1, or added while building; each one can only refuse a reading, never make one:
+
+- The closed NAV line (code review 1): every word outside the matched template must be one of the fund's or the class's own words, "isin" or "unaudited"; the only marks allowed outside it are ( ) : - |. "...1.0234 test GEN; this NAV has been corrected", "superseded final NAV ...", "... published in error" refuse.
+- The withdrawal and error family (code review 1) is part of R4, on every line that prints the dealing date (so also R4b's other dated lines).
+- "(unaudited)" or "unaudited" is filler inside the templates and allowed outside them.
+- Another dated line that names our class (as its own words) without the ISIN gives N_MIXED: two lines for the class on the day.
 
 - The dealing date must stand inside the matched template as "for <date>" or "on <date>"; a date elsewhere on the NAV line refuses (N_STATUS, or N_MIXED for a second date). So "final NAV 1.0198 test GEN, next dealing day 7 December 2026" cannot price 7 December.
 - R4b: correction, restatement, amendment or suspension wording on any other line that prints the dealing date refuses (N_STATUS). One exception, ours: a suspension elsewhere (another class suspended too) does not refuse a NAV line that itself reads SUSPENDED, since both mean a refund.
@@ -84,7 +89,7 @@ Decided after phase 1, or added while building; each one can only refuse a readi
 ## How consensus binds the money
 
 - Every value that moves money (the kind, the NAV, the previous NAV, the date) is computed by code from the validator's own render and compared exactly; there is no tolerance (our MeterReader v1 was rejected for one).
-- The model's words are never stored. It only copies lines, and its copy must equal what code finds on the page, so a model that drops, adds or changes a line gives N_INCOMPLETE, never a figure. A planted instruction cannot change a number: numbers are read by code, and an instruction on the NAV line adds words or numbers that refuse the line.
+- The model's words are never stored. It only copies lines, and its copy must equal what code finds on the page, so a model that drops, adds or changes a line gives N_INCOMPLETE, never a figure. A planted instruction cannot change a number: numbers are read by code, and the NAV line is closed, so any word an instruction adds outside the template (other than the fund's and the class's own names) refuses the line; on any other dated line, its refusal words refuse the reading.
 - The notice is read at least twice where money moves: the strike and the correction window. A struck figure stands only if no decided contrary reading came in the window.
 - Settlement waits for finality: the strike and the decision each post a mark to the contract itself with `emit(on="finalized")`; the network runs it only once that transaction is finalized, appeals included, and `settle_next` needs both marks. `remark(day)` posts a lost mark again. Withdrawals are transfers sent at finality.
 - Time: one clock, the maximum of the stored clock and the transaction's timestamp; it never runs back; no method takes a time argument. Forward pricing rests on the network stamping a transaction at its send time (measured on Studio; to re-check on Bradbury).
@@ -124,7 +129,7 @@ python3 model/worked_example.py --write                                         
 ## Limits, stated plainly
 
 - The administrator's page is trusted: a false notice that follows the templates is read as true.
-- The manager cannot be forced to invest or sell; the pool only pays redemptions it can cover in full on the day.
+- The manager cannot be forced to invest or sell; the pool only pays redemptions it can cover in full on the day. While the fund deals, the manager may release pool cash only if the terms allow it, never below the floor, never while a day past its cut-off is unsettled and never while the open day holds redemptions; once every day with orders is settled and the last day's correction window has closed, the manager may release the whole pool.
 - The order book is public before the strike.
 - The pre-generated test pages hold their future test NAVs in their page source (moves are kept small).
 - A correction outside the window or outside the template is not applied; one correction per day (a second gives CONFLICT).

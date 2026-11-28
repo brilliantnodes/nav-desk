@@ -589,6 +589,42 @@ def test_release_disabled(direct_vm, direct_deploy, accounts):
         call(e, "release", 1, who="manager")
 
 
+def test_release_of_the_whole_pool_after_the_last_day(direct_vm, direct_deploy, accounts):
+    e = make_env(direct_vm, direct_deploy, accounts, t=terms(days=2, release_allowed=False, pool_floor_wei=str(G)))
+    reserve(e, 4 * G)
+    sub(e, "ann", G, when=T0 - 60)
+    call(e, "close", 0, when=cal(0)["strike_close"])
+    deliver(e)
+    with pytest.raises(Exception, match="do not allow"):
+        call(e, "release", G, who="manager", when=cal(1)["confirm_close"] - 1)  # the last day's window is still open
+    with pytest.raises(Exception, match="do not allow"):
+        call(e, "release", G, who="manager", when=cal(1)["confirm_close"])  # day 0 not settled yet
+    settle(e)
+    with pytest.raises(Exception, match="only the manager"):
+        call(e, "release", G, who="ann")
+    with pytest.raises(Exception, match="amount must be 1 to"):
+        call(e, "release", 4 * G + 1, who="manager")
+    r = call(e, "release", 4 * G, who="manager")  # the whole pool, below the floor and with release disabled
+    assert r["wound_down"] is True and r["pool"] == "0" and claim(e, "manager") == 4 * G
+    withdraw(e, "manager")
+    withdraw(e, "ann")
+    t = balanced(e)
+    assert t["pool"] == "0" and t["credited"] == "0"
+
+
+def test_no_release_while_the_open_day_holds_redemptions(env):
+    seed_shares(env, "bob", 3 * G)
+    reserve(env, 2 * G)
+    red(env, "bob", 1_000_000, when=cal(1)["cut_off"] - 120)
+    with pytest.raises(Exception, match="holds redemption orders"):
+        call(env, "release", G, who="manager")
+    with pytest.raises(Exception, match="past its cut-off"):
+        call(env, "release", G, who="manager", when=cal(1)["cut_off"] + 1)  # day 1 past its cut-off, unsettled
+    final_day(env, 1, "1.0000")
+    sub(env, "ann", G)  # day 2 holds only a subscription
+    assert call(env, "release", G, who="manager")["ok"] is True
+
+
 def test_withdraw_rules(env):
     with pytest.raises(Exception, match="nothing to withdraw"):
         withdraw(env, "ann")

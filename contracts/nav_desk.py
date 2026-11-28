@@ -124,7 +124,9 @@ ESTIMATE_WORDS = ("estimate", "estimates", "estimated", "estimation", "est", "in
 ESTIMATE_PHRASES = (("under", "review"), ("i", "nav"))
 ADJUSTMENT_WORDS = ("swing", "swung", "dilution", "levy", "adjusted", "adjustment", "bid", "offer", "mid", "spread")
 INCOME_WORDS = ("ex", "xd", "cum", "dividend", "distribution")  # 'ex-dividend' is read as 'ex' and 'dividend'
-NEUTRAL_WORDS = ("unaudited",)  # every dealing NAV is unaudited; 'subject to audit' refuses through 'subject to'
+NEUTRAL_WORDS = ("unaudited",)
+WITHDRAWAL_PREFIXES = ("withdraw", "supersed", "cancel", "erro", "revis", "replac", "lift", "resum", "previous")  # withdrawal and error family
+WITHDRAWAL_WORDS = ("incorrect", "wrong", "invalid", "void", "ended", "former", "prior")  # 'previously' only inside the CORRECTED template  # every dealing NAV is unaudited; 'subject to audit' refuses through 'subject to'
 
 # ---- R6: other currency markers on the NAV line (from DividendDeclared's sets)
 CURRENCY_CODES = ("gbp", "eur", "usd", "chf", "aud", "cad", "nzd", "sgd", "hkd", "jpy", "sek", "nok", "dkk", "aed", "cny", "inr", "brl",
@@ -138,6 +140,8 @@ CORRECTED_KEYS = ("corrected", "restated")
 NAV_WORDS = (("net", "asset", "value"), ("nav",))
 UFN = ("until", "further", "notice")
 CLASS_WORDS = ("class", "classes", "series", "tranche")
+CLOSED_LINE_WORDS = ("isin", "unaudited")
+CLOSED_LINE_MARKS = ("(", ")", ":", "-", "|")
 # ---- R4b: on the other dated lines (not the NAV line)
 STATUS_PREFIXES = ("correct", "restat", "amend")
 SUSPEND_PREFIX = "suspen"  # suspend, suspended, suspension
@@ -784,7 +788,7 @@ def _clauses(ln: str) -> list:
 def _stream(s: str, date_spans: list) -> list:
     """The line as tokens for the templates: words, '<date>' for the dealing
     date, '<num>' for a number (with 'lab' when a test GEN label follows and
-    is taken into it), ':', '=', '(' and ')'; any other mark is '<p>', which
+    is taken into it), ':', '=', '(', ')', '-' and '|'; any other mark is '<p>', which
     no template accepts. s has the ISIN blanked; offsets are kept."""
     toks, i, n = [], 0, len(s)
     starts = {a: b for a, b in date_spans}
@@ -809,7 +813,7 @@ def _stream(s: str, date_spans: list) -> list:
         elif c == " ":
             i += 1
         else:
-            toks.append({"t": c if c in ":=()" else "<p>", "a": i, "b": i + 1})
+            toks.append({"t": c if c in ":=()-|" else "<p>", "a": i, "b": i + 1})
             i += 1
     return toks
 
@@ -830,8 +834,9 @@ def _nav_word(toks: list, i: int) -> int:
 
 
 def _fillers(toks: list, i: int, cls: tuple) -> int:
-    """Skip the allowed filler: per share, per unit, (of) class X, for/on <date>, ':', '=', 'is'."""
-    items = (("of",) + cls, cls, ("per", "share"), ("per", "unit"), ("for", "<date>"), ("on", "<date>"), (":",), ("=",), ("is",))
+    """Skip the allowed filler: per share, per unit, (of) class X, for/on <date>, ':', '=', 'is', (unaudited)."""
+    items = (("of",) + cls, cls, ("per", "share"), ("per", "unit"), ("for", "<date>"), ("on", "<date>"), ("(", "unaudited", ")"), ("unaudited",),
+             (":",), ("=",), ("is",))
     moved = True
     while moved:
         moved = False
@@ -919,9 +924,11 @@ def _refusal(line: str, date_spans: list, cls: tuple) -> set:
     found = set()
     # 'until further notice' inside a suspension template is not a condition
     s = _blank(line, [(a, b) for a, b, _x in _isin_spans(line)])
-    toks = _stream(s, [(a, b) for a, b, _iso in date_spans]) if "until" in w else []
-    exempt = sum(1 for m in _templates(toks, cls, any_class=True) if m[0] == "SUSPENDED" and m[4] >= 0) if toks else 0
-    untils = 0
+    toks = _stream(s, [(a, b) for a, b, _iso in date_spans]) if ("until" in w or "previously" in w) else []
+    found_t = _templates(toks, cls, any_class=True) if toks else []
+    exempt = sum(1 for m in found_t if m[0] == "SUSPENDED" and m[4] >= 0)
+    exempt_prev = sum(1 for m in found_t if m[0] == "CORRECTED")  # '(previously NUM)' inside a CORRECTED template
+    untils = prevs = 0
     for k, x in enumerate(w):
         nxt = w[k + 1] if k + 1 < len(w) else ""
         prv = w[k - 1] if k > 0 else ""
@@ -938,8 +945,13 @@ def _refusal(line: str, date_spans: list, cls: tuple) -> set:
             found.add("COND")
         if x in ESTIMATE_WORDS:
             found.add("EST")
-        if x in ADJUSTMENT_WORDS or x in INCOME_WORDS:
+        if x in ADJUSTMENT_WORDS or x in INCOME_WORDS or x in WITHDRAWAL_WORDS:
             found.add("STATUS")
+        if x.startswith(WITHDRAWAL_PREFIXES):
+            if x == "previously" and prevs < exempt_prev:
+                prevs += 1
+            else:
+                found.add("STATUS")
         pair = (x, nxt)
         if pair in CONDITIONAL_PHRASES:
             found.add("COND")
@@ -1050,6 +1062,10 @@ def _interpret(t: dict, date: str, page: str, marks, ans) -> dict:
     if len(found_t) != 1:
         return _no("N_STATUS")
     kind, first, end, nums, _u = found_t[0]
+    # the closed NAV line: outside the template only the fund's and the class's own words, 'isin', 'unaudited' and ( ) : - |
+    allowed = set(_name_words(t["fund_name"]).split()) | set(cls) | set(CLOSED_LINE_WORDS)
+    if any(q < first or q >= end for q, tk in enumerate(toks) if tk["t"] not in allowed and tk["t"] not in CLOSED_LINE_MARKS):
+        return _no("N_STATUS")
     all_nums = [q for q, tk in enumerate(toks) if tk["t"] == "<num>"]
     if all_nums != nums:
         return _no("N_STATUS")
@@ -1073,6 +1089,8 @@ def _interpret(t: dict, date: str, page: str, marks, ans) -> dict:
         if x == ln:
             continue
         ws = _words(x)
+        if f" {' '.join(cls)} " in f" {' '.join(ws)} ":
+            return _no("N_MIXED")  # a second line for this class on the day, without the ISIN
         if any(w.startswith(STATUS_PREFIXES) for w in ws) or (kind != "SUSPENDED" and any(w.startswith(SUSPEND_PREFIX) for w in ws)):
             return _no("N_STATUS")
     if kind == "SUSPENDED":
@@ -1469,25 +1487,38 @@ class NavDesk(gl.Contract):
 
     @gl.public.write
     def release(self, amount: int) -> dict:
-        """The manager takes cash out of the pool (credited, then withdrawn)."""
+        """The manager takes cash out of the pool (credited, then withdrawn).
+        While the fund deals: only if its terms allow it, never below the
+        floor, not while a day past its cut-off is unsettled, and not while
+        the open day holds redemptions. Once every day with orders is settled
+        and the last day's correction window has closed (the fund is wound
+        down): the whole pool, whatever the terms say."""
         amount = _as_int(amount, "amount")
         now = self._tick()
         t = self._t()
         if gl.message.sender_address.as_hex.lower() != self.manager:
             raise gl.vm.UserError("only the manager can release pool cash")
-        if not t["release_allowed"]:
-            raise gl.vm.UserError("this fund's terms do not allow releasing pool cash")
         r, floor = int(self.pool_wei), int(t["pool_floor_wei"])
-        if amount <= 0 or r - amount < floor:
-            raise gl.vm.UserError(f"amount must be 1 to {max(0, r - floor)} wei: the pool may not go below its floor of {floor} wei")
-        i = int(self.next_settle)
-        if i < int(self.day_count):
-            k = int(self.day_keys[str(i)])
-            if _cal(t, k)["cut_off"] <= now:
-                raise gl.vm.UserError(f"day {k} is past its cut-off and not settled: no release until it is")
+        wound_down = int(self.next_settle) == int(self.day_count) and now >= _cal(t, t["days"] - 1)["confirm_close"]
+        if wound_down:
+            if not 0 < amount <= r:
+                raise gl.vm.UserError(f"amount must be 1 to {r} wei")
+        else:
+            if not t["release_allowed"]:
+                raise gl.vm.UserError("this fund's terms do not allow releasing pool cash before the last day is settled")
+            if amount <= 0 or r - amount < floor:
+                raise gl.vm.UserError(f"amount must be 1 to {max(0, r - floor)} wei: the pool may not go below its floor of {floor} wei")
+            i = int(self.next_settle)
+            if i < int(self.day_count):
+                k = int(self.day_keys[str(i)])
+                if _cal(t, k)["cut_off"] <= now:
+                    raise gl.vm.UserError(f"day {k} is past its cut-off and not settled: no release until it is")
+            ko = _open_day(t, now)
+            if ko is not None and str(ko) in self.days and json.loads(self.days[str(ko)])["reds"] > 0:
+                raise gl.vm.UserError(f"the open day {ko} holds redemption orders: no release until it is settled")
         self.pool_wei = u256(r - amount)
         self._credit(self.manager, amount)
-        return {"ok": True, "released": _s(amount), "pool": _s(r - amount)}
+        return {"ok": True, "released": _s(amount), "pool": _s(r - amount), "wound_down": wound_down}
 
     # ---- reading
 
