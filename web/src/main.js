@@ -20,7 +20,7 @@ async function studioFees(who, functionName, args, value) {
       try { e = await who.client.estimateTransactionFeesForWrite({ address: ADDRESS, functionName, args, value: value || 0n }); }
       catch { await new Promise((r) => setTimeout(r, 4000)); }
     }
-    if (!e) e = await who.client.estimateTransactionFees();
+    if (!e) throw new Error("Could not get Studio's fee estimate for this step; nothing was sent. Try again in a moment.");
   } else {
     e = await who.client.estimateTransactionFees();
   }
@@ -117,7 +117,7 @@ const STEPS = [
   ["FINALIZED", "Finalized", "The appeal window has passed. A withdrawal's GEN reaches the wallet now."],
 ];
 const ORDER = STEPS.map((s) => s[0]);
-const BAD = { UNDETERMINED: "The validators did not agree, so nothing changed. It can be sent again.", CANCELED: "The transaction was cancelled. Nothing changed.", LEADER_TIMEOUT: "The leader did not answer in time; check the explorer before trying again.", VALIDATORS_TIMEOUT: "The validators did not answer in time; check the explorer before trying again." };
+const BAD = { UNDETERMINED: "No majority was reached, so nothing changed. Send it again while the window is open.", CANCELED: "The transaction was cancelled. Nothing changed.", LEADER_TIMEOUT: "The leader did not answer in time; check the explorer before trying again.", VALIDATORS_TIMEOUT: "The validators did not answer in time; check the explorer before trying again." };
 const statusOf = (tx) => String(tx?.statusName ?? tx?.status_name ?? "").toUpperCase();
 function drawSteps(cur, failed) {
   const ol = $("steps"); ol.replaceChildren(); const at = ORDER.indexOf(cur);
@@ -143,11 +143,14 @@ function describe(fn, a) {
 }
 let busy = false;
 async function send(who, functionName, args, value, what) {
-  if (busy) return null; busy = true;
+  if (busy) { $("life").hidden = false; $("life-note").textContent = "A transaction is already running; wait for it to finish."; return null; }
+  busy = true;
   $("life").hidden = false; $("life-what").textContent = what; $("life-hash").replaceChildren(); $("life-note").textContent = "Signing in this browser…"; drawSteps("", false);
   $("life").scrollIntoView({ behavior: "smooth", block: "nearest" });
   let hash, err;
-  try { hash = await who.client.writeContract({ address: ADDRESS, functionName, args, value: value || 0n, fees: await studioFees(who, functionName, args, value) }); } catch (e) { err = e; }
+  let fees;
+  try { fees = await studioFees(who, functionName, args, value); } catch (e) { drawSteps("SENT", true); $("life-note").textContent = short(e); busy = false; return null; }
+  try { hash = await who.client.writeContract({ address: ADDRESS, functionName, args, value: value || 0n, fees }); } catch (e) { err = e; }
   if (err) { drawSteps("SENT", true); $("life-note").textContent = `The network did not confirm the send (${short(err)}). It may or may not have gone out, so this page does not resend it: press Refresh in a minute and look before trying again.`; busy = false; return null; }
   $("life-hash").append(el("span", null, "Transaction: "), el("code", null, hash), el("span", null, " · "), link(`${EXPLORER}/tx/${hash}`, "view on the explorer"));
   drawSteps("SENT", false);
@@ -201,7 +204,7 @@ function drawOpenDay() {
   const k = openDay(); if (k < 0) { box.textContent = "This contract has run through all its dealing days."; return; }
   const t = times(k);
   const p = el("p"); p.append(el("strong", null, `Day ${k}, dealing date ${dateOf(k)}`), el("span", null, ` · cut-off ${hhmm(t.cut)} (${rel(t.cut)}) · notice published ${hhmm(t.pub)} · first reading until ${hhmm(t.sc)} · correction window ${hhmm(t.co)}–${hhmm(t.cc)}`));
-  const p2 = el("p", "small"); p2.append(el("span", null, "Its notice: "), link(noticeUrl(k), "administrator's page for this day"), el("span", null, ` (it shows "not yet published" until ${hhmm(t.pub)}). ${k % 8 === 3 ? "Special day: an estimate first, then a final NAV." : k % 8 === 5 ? "Special day: the NAV is corrected inside the correction window." : k % 8 === 7 ? "Special day: dealing suspended, every order refunded." : "An ordinary day."}`));
+  const p2 = el("p", "small"); p2.append(el("span", null, "Its notice: "), link(noticeUrl(k), "administrator's page for this day"), el("span", null, ` (it shows "not yet published" until ${hhmm(t.pub)}). ${k % 8 === 3 ? "Special day: the notice shows an estimate until +5 min, then a final NAV; strike after +5 min." : k % 8 === 5 ? "Special day: the NAV is corrected at +10 min; click Read again after +10 min to see it re-priced." : k % 8 === 7 ? "Special day: dealing suspended, every order refunded." : "An ordinary day."} Avoid sending a reading in the minute around a switch: validators may render different versions of the page and then no majority is reached.`));
   box.append(p, p2);
 }
 const STATUS_WORDS = { OPEN: "waiting for the first reading", STRUCK: "struck, correction window", FINAL: "final", SUSPENDED: "suspended (refund)", CONFLICT: "contrary reading (refund)", UNDECIDED: "nothing decided in time (refund)" };
@@ -210,6 +213,8 @@ async function loadDays() {
   const box = $("days"); if (!T) return;
   const gen0 = ++daysGen; const frag = document.createDocumentFragment();
   let list; try { const head = await read("days_with_orders", [0, 1]); list = await read("days_with_orders", [Math.max(0, head.count - 12), 12]); } catch (e) { if (gen0 === daysGen) box.textContent = `Could not read the days: ${short(e)}`; return; }
+  let nextTxt = "";
+  try { const nx = await read("days_with_orders", [list.next_settle_index ?? 0, 1]); if (nx.days && nx.days.length) nextTxt = `Next to settle: day ${nx.days[0]}. Settle always handles the earliest unsettled day first.`; } catch {}
   const ks = list.days.slice().reverse();
   if (!ks.length) { if (gen0 === daysGen) box.textContent = "No orders yet. Place one on the open day."; return; }
   for (const k of ks) {
@@ -229,12 +234,13 @@ async function loadDays() {
     if (d.status === "OPEN" && c < t.pub) acts.append(el("span", "small", `First reading opens ${hhmm(t.pub)} (${rel(t.pub)}). `));
     if (d.status === "STRUCK" && c >= t.co && c < t.cc) btn("Read again (correction window)", "confirm", [k], `Read day ${k}'s notice again in the correction window`);
     if ((d.status === "OPEN" && c >= t.sc) || (d.status === "STRUCK" && c >= t.cc)) btn("Close the day", "close", [k], `Close day ${k}`);
-    if (d.status !== "OPEN" && d.status !== "STRUCK" && !d.settled && !d.marks.decision && r) btn("Re-post the finality mark", "remark", [k], `Re-post day ${k}'s finality marks`);
+    if (d.status !== "OPEN" && d.status !== "STRUCK" && !d.settled && (!d.marks.decision || (d.struck && !d.marks.strike)) && r && d.decided && c - (d.decided.at || 0) > 180) btn("Re-post the finality mark", "remark", [k], `Re-post day ${k}'s finality marks`);
     if (acts.childNodes.length) card.append(acts);
     if (d.settlement) card.append(el("p", "small", `Settled: subscriptions ${gen(d.settlement.cost_total)}, redemptions ${gen(d.settlement.payout_total)}, pool ${gen(d.settlement.pool_before)} → ${gen(d.settlement.pool_after)}.`));
     card.append(link(noticeUrl(k), "the notice for this day"));
     frag.append(card);
   }
+  if (nextTxt) frag.prepend(el("p", "small", nextTxt));
   if (gen0 === daysGen) box.replaceChildren(frag); // only the newest refresh draws, so two refreshes never stack
 }
 async function refreshAll() { if (await loadFund()) { drawOpenDay(); await loadDays(); } refreshBalances(); }

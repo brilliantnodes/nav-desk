@@ -6,7 +6,7 @@
     <title>NAV Desk · fund orders filled at the published NAV, read by GenLayer validators</title>
     <meta name="description" content="NAV Desk: a tokenized fund's subscriptions and redemptions are filled at the next published NAV per share. GenLayer validators read the administrator's notice; code applies the dealing rules. Fictional fund, test GEN." />
     <link rel="icon" href="./logo.svg" type="image/svg+xml" />
-    <script type="module" crossorigin src="./assets/main-bPT-B-Kr.js"></script>
+    <script type="module" crossorigin src="./assets/main-ssSxzbXa.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/main-Y4sBN98J.css">
   </head>
   <body>
@@ -25,7 +25,7 @@
       <section class="card intro">
         <p>
           A fund deals at a price nobody knows yet: orders placed before the <strong>cut-off</strong> are filled at the next
-          <strong>net asset value (NAV) per share</strong> the fund administrator publishes. Today a token issuer reads that notice and types the number in.
+          <strong>net asset value (NAV) per share</strong> the fund administrator publishes. Often a token issuer reads that notice and types the number in.
           Here, GenLayer validators each read the administrator's public notice for the dealing day; the model only copies the lines that carry the share
           class's ISIN, and its copy must equal the page; code applies the fund's dealing rules and moves the money.
         </p>
@@ -45,7 +45,7 @@
 
       <section class="card" aria-labelledby="day-h">
         <h2 id="day-h">The open dealing day</h2>
-        <p class="small">A new dealing day opens every <span id="period">20</span> minutes. Each one stands for one calendar day of the fund. Special days follow a published rule: day numbers ending at 3 after dividing by 8 start with an estimate that becomes final, at 5 the NAV is corrected inside the correction window, at 7 dealing is suspended.</p>
+        <p class="small">A new dealing day opens every <span id="period">20</span> minutes. Each one stands for one calendar day of the fund. Special days follow a published rule: a day number with remainder 3 when divided by 8 (3, 11, 19…) starts with an estimate that becomes final, remainder 5 (5, 13, 21…) is corrected inside the correction window, remainder 7 (7, 15, 23…) is suspended.</p>
         <div id="openday"></div>
       </section>
 
@@ -85,14 +85,14 @@
 
       <section class="card" aria-labelledby="days-h">
         <h2 id="days-h">Days with orders</h2>
-        <p class="small">Every action here is open to anyone. Settlement waits for the network to finalize the deciding reading; on Studio that takes 1 to 11 minutes, and this list refreshes every minute. If a reading ends with "did not agree" (Studio sometimes cannot run its validators in time), nothing changed: send it again while its window is open.</p>
+        <p class="small">Every action here is open to anyone. Settlement waits for the network to finalize the deciding reading; on Studio that takes 1 to 11 minutes, and this list refreshes every minute. If a reading ends without a majority, nothing changed: send it again while its window is open.</p>
         <div id="days"></div>
         <p><button type="button" class="secondary" id="btn-refresh">Refresh</button> <button type="button" id="btn-settle">Settle the next day</button></p>
       </section>
 
       <section class="card" aria-labelledby="rec-h">
         <h2 id="rec-h">The recorded run</h2>
-        <div id="record">One full run on its own contract: a netting day, a corrected day, a suspended day and an estimate that became final. Links and every transaction are in the <a href="https://github.com/brilliantnodes/nav-desk#live-run-on-studio">README</a>.</div>
+        <div id="record">One full run on its own contract: a netting day, a corrected day, a suspended day and an estimate that became final. Links and every transaction are in the <a href="https://github.com/brilliantnodes/nav-desk#live-results-on-studio">README</a>.</div>
       </section>
     </main>
     <footer class="small">Built by <a href="https://www.brilliantnodes.com">Brilliant Nodes</a> on GenLayer. Fictional fund, administrator and ISIN. Test GEN only.</footer>

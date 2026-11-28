@@ -4,12 +4,12 @@ A tokenized fund's dealing desk on GenLayer: subscriptions and redemptions are f
 
 **Try it:** https://nav-desk.brilliantnodes.com (GenLayer Studio, temporary accounts, no wallet; a new dealing day every 20 minutes) · **Article:** https://nav-desk.brilliantnodes.com/article.html · **Try contract:** [`0x1e38F42ac275771096Cb053Dbc09D137FA501c96`](https://studio.genlayer.com/?import-contract=0x1e38F42ac275771096Cb053Dbc09D137FA501c96) · **Recorded run:** [`0x1e66F1f49A9ED7FBb0B6C28a1A5d2DFAcf45F5B9`](https://studio.genlayer.com/?import-contract=0x1e66F1f49A9ED7FBb0B6C28a1A5d2DFAcf45F5B9) (4 of 4 cases as expected, 0 mismatches against the chain, deployed code identical to `contracts/nav_desk.py`). Fictional fund, administrator and ISIN; test GEN only; not investment advice.
 
-### Reviewer path (about 40 minutes)
+### Reviewer path (20 to 45 minutes to a settled subscription; a redemption adds one dealing day)
 1. Open https://nav-desk.brilliantnodes.com. Under **Accounts**, click **Use a temporary account** and **Get test GEN** for Investor A.
 2. Under **Place an order on the open day**, subscribe 2 test GEN before the open day's cut-off (the page counts down). The order appears under **Days with orders**.
-3. After the notice is published (cut-off + 2 minutes), click **First reading (strike)**. An ordinary day reads a final NAV and the day is struck. (Special days: day number mod 8 = 3 estimate then final, 5 corrected in the correction window, 7 suspended.)
+3. After the notice is published (cut-off + 2 minutes), click **First reading (strike)** before cut-off + 8 minutes; a reading takes 1 to 3 minutes, and if it ends without a majority, send it again inside the window. An ordinary day reads a final NAV and the day is struck. (Special days: day number mod 8 = 3 estimate then final, 5 corrected in the correction window, 7 suspended.)
 4. In the correction window (cut-off + 8 to + 14 minutes) click **Read again** to see the figure confirmed, or wait; then **Close the day**.
-5. When the decision is finalized (1 to 11 minutes on Studio; the list refreshes every minute) click **Settle the next day**. Investor A now holds shares; the remainder of the 2 GEN is credited and can be withdrawn. Redeem those shares on a later day to see a redemption paid.
+5. When the decision is finalized (1 to 11 minutes on Studio; the list refreshes every minute) click **Settle the next day**. Settle handles the earliest unsettled day first: if it names an earlier day, click **Close the day** on that day's card if offered, or click Settle again. Investor A now holds shares; the remainder of the 2 GEN is credited: click **Withdraw** under Accounts. Redeem those shares on a later day to see a redemption paid.
 
 
 ## The problem
@@ -101,7 +101,7 @@ Decided after phase 1 or after code review 1, or added while building; each one 
 - The notice is read at least twice where money moves: the strike and the correction window. A struck figure stands only if no decided contrary reading came in the window.
 - Settlement waits for finality: the strike and the decision each post a mark to the contract itself with `emit(on="finalized")`; the network runs it only once that transaction is finalized, appeals included, and `settle_next` needs both marks. `remark(day)` posts a lost mark again. Withdrawals are transfers sent at finality.
 - Time: one clock, the maximum of the stored clock and the transaction's timestamp; it never runs back; no method takes a time argument. Forward pricing rests on the network stamping a transaction at its send time (measured on Studio; to re-check on Bradbury).
-- Studio finalizes in 1 to 2 seconds, so protocol appeals (`appealTransaction`) are not shown live; they are the next step on Bradbury.
+- On Studio the finality marks arrived 32 to 48 s after the deciding transaction in run r1 (up to 11 minutes has been observed); protocol appeals (`appealTransaction`) are not exercised live and are the next step on Bradbury.
 
 ## What is new compared with ReportReader and NAV feeds
 
@@ -148,7 +148,7 @@ python3 model/worked_example.py --write                                         
 
 ## Live results on Studio
 
-Recorded run r1 (28 Nov 2026): the four cases (netting day, corrected day, suspended day, estimated then final) and a seed day, on one contract, run by `tools/live.py r1` against the pages at https://nav-desk.brilliantnodes.com/notices/r1/, checked by `tools/verify.py examples/live-studio-r1.json --code-rev 8d0dd92` (every day matches the record, the netting day matches `model/worked_example.py` to the wei, the balance reconciles, the deployed code's sha256 equals the committed file's at 8d0dd92: `examples/live-studio-r1-check.json`). Tables written by `tools/tables.py` from `examples/live-studio-r1.json`. Every step ran from the script; nothing was done by hand.
+Recorded run r1 (28 Nov 2026): the four cases (netting day, corrected day, suspended day, estimated then final) and a seed day, on one contract, run by `tools/live.py r1` against the pages at https://nav-desk.brilliantnodes.com/notices/r1/ (for example [day 2](https://nav-desk.brilliantnodes.com/notices/r1/2-2026-12-09.html?t0=1795868460&p=15)), checked by `tools/verify.py examples/live-studio-r1.json --code-rev 8d0dd92` (every day matches the record, the netting day matches `model/worked_example.py` to the wei, the balance reconciles, the deployed code's sha256 equals the committed file's at 8d0dd92: `examples/live-studio-r1-check.json`). Tables written by `tools/tables.py` from `examples/live-studio-r1.json`. Every step ran from the script; nothing was done by hand.
 
 Contract `0x1e66F1f49A9ED7FBb0B6C28a1A5d2DFAcf45F5B9` on Studio, code sha256 `31c6f8369e65431c...`, t0 2026-11-28 12:21 UTC, P = 15 min. Verified: all_match = True.
 
@@ -201,4 +201,4 @@ Finality marks arrived after (seconds): day0_marks_after_s 33, day1_marks_after_
 
 ### The try contract
 
-`tools/deploy_try.py try1 --days 5000 --pool 20` (28 Nov 2026): contract `0x1e38F42ac275771096Cb053Dbc09D137FA501c96` on Studio, same code (sha256 `31c6f8369e65431c...`), t0 2026-11-28 13:52 UTC, P = 20 min, 5,000 days (the last closes 2027-02-06 00:26 UTC), standing pool 20 test GEN, release disabled. Pages: https://nav-desk.brilliantnodes.com/notices/try1/ (special days by k mod 8: 3 estimated then final, 5 corrected, 7 suspended). Address, terms and calendar in `config/try.json`; if Studio's state is reset, run the tool again.
+`tools/deploy_try.py try1 --days 5000 --pool 20` (28 Nov 2026): contract `0x1e38F42ac275771096Cb053Dbc09D137FA501c96` on Studio, same code (sha256 `31c6f8369e65431c...`), t0 2026-11-28 13:52 UTC, P = 20 min, 5,000 days (the last closes 2027-02-06 00:26 UTC), standing pool 20 test GEN, release disabled. Pages: https://nav-desk.brilliantnodes.com/notices/try1/ (for example [day 0](https://nav-desk.brilliantnodes.com/notices/try1/0-2026-12-07.html?t0=1795873920&p=20)) (special days by k mod 8: 3 estimated then final, 5 corrected, 7 suspended). Address, terms and calendar in `config/try.json`; if Studio's state is reset, run the tool again.
