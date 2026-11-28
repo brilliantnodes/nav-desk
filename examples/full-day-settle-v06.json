@@ -1,0 +1,7 @@
+{
+ "orders": 40,
+ "subscriptions": 20,
+ "redemptions": 20,
+ "settle_ms_direct_mode": 21.2,
+ "note": "one settle_next transaction, direct mode (no gas metering in direct mode)"
+}

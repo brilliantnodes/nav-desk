@@ -1,0 +1,312 @@
+[
+ {
+  "case": "worked-example",
+  "nav": 10234,
+  "decimals": 4,
+  "q": "1023400000000",
+  "pool_before": "3000000000000000000",
+  "subscriptions": [
+   {
+    "who": "ann",
+    "amount": "5000000000000000000",
+    "result": "FILLED",
+    "shares": "4885675",
+    "cost": "4999999795000000000",
+    "refund": "205000000000"
+   }
+  ],
+  "redemptions": [
+   {
+    "who": "bob",
+    "shares": "2000000",
+    "result": "FILLED",
+    "payout": "2046800000000000000"
+   }
+  ],
+  "cost_total": "4999999795000000000",
+  "payout_total": "2046800000000000000",
+  "funded": true,
+  "pool_after": "5953199795000000000"
+ },
+ {
+  "case": "d2",
+  "nav": 102,
+  "decimals": 2,
+  "q": "1020000000000",
+  "pool_before": "0",
+  "subscriptions": [
+   {
+    "who": "ann",
+    "amount": "5000000000000000000",
+    "result": "FILLED",
+    "shares": "4901960",
+    "cost": "4999999200000000000",
+    "refund": "800000000000"
+   }
+  ],
+  "redemptions": [],
+  "cost_total": "4999999200000000000",
+  "payout_total": "0",
+  "funded": true,
+  "pool_after": "4999999200000000000"
+ },
+ {
+  "case": "d3",
+  "nav": 1023,
+  "decimals": 3,
+  "q": "1023000000000",
+  "pool_before": "0",
+  "subscriptions": [
+   {
+    "who": "ann",
+    "amount": "5000000000000000007",
+    "result": "FILLED",
+    "shares": "4887585",
+    "cost": "4999999455000000000",
+    "refund": "545000000007"
+   }
+  ],
+  "redemptions": [],
+  "cost_total": "4999999455000000000",
+  "payout_total": "0",
+  "funded": true,
+  "pool_after": "4999999455000000000"
+ },
+ {
+  "case": "d5",
+  "nav": 102345,
+  "decimals": 5,
+  "q": "1023450000000",
+  "pool_before": "0",
+  "subscriptions": [
+   {
+    "who": "ann",
+    "amount": "5000000000000000000",
+    "result": "FILLED",
+    "shares": "4885436",
+    "cost": "4999999474200000000",
+    "refund": "525800000000"
+   }
+  ],
+  "redemptions": [],
+  "cost_total": "4999999474200000000",
+  "payout_total": "0",
+  "funded": true,
+  "pool_after": "4999999474200000000"
+ },
+ {
+  "case": "d6",
+  "nav": 1023456,
+  "decimals": 6,
+  "q": "1023456000000",
+  "pool_before": "0",
+  "subscriptions": [
+   {
+    "who": "ann",
+    "amount": "5000000000000000000",
+    "result": "FILLED",
+    "shares": "4885407",
+    "cost": "4999999106592000000",
+    "refund": "893408000000"
+   }
+  ],
+  "redemptions": [],
+  "cost_total": "4999999106592000000",
+  "payout_total": "0",
+  "funded": true,
+  "pool_after": "4999999106592000000"
+ },
+ {
+  "case": "d6-tiny-nav",
+  "nav": 1,
+  "decimals": 6,
+  "q": "1000000",
+  "pool_before": "0",
+  "subscriptions": [
+   {
+    "who": "ann",
+    "amount": "1999999",
+    "result": "FILLED",
+    "shares": "1",
+    "cost": "1000000",
+    "refund": "999999"
+   }
+  ],
+  "redemptions": [],
+  "cost_total": "1000000",
+  "payout_total": "0",
+  "funded": true,
+  "pool_after": "1000000"
+ },
+ {
+  "case": "a-below-q",
+  "nav": 10234,
+  "decimals": 4,
+  "q": "1023400000000",
+  "pool_before": "0",
+  "subscriptions": [
+   {
+    "who": "ann",
+    "amount": "1023399999999",
+    "result": "REFUNDED",
+    "shares": "0",
+    "cost": "0",
+    "refund": "1023399999999"
+   },
+   {
+    "who": "carol",
+    "amount": "1023400000000",
+    "result": "FILLED",
+    "shares": "1",
+    "cost": "1023400000000",
+    "refund": "0"
+   }
+  ],
+  "redemptions": [],
+  "cost_total": "1023400000000",
+  "payout_total": "0",
+  "funded": true,
+  "pool_after": "1023400000000"
+ },
+ {
+  "case": "unfunded",
+  "nav": 10234,
+  "decimals": 4,
+  "q": "1023400000000",
+  "pool_before": "0",
+  "subscriptions": [
+   {
+    "who": "ann",
+    "amount": "1000000000000000000",
+    "result": "FILLED",
+    "shares": "977135",
+    "cost": "999999959000000000",
+    "refund": "41000000000"
+   }
+  ],
+  "redemptions": [
+   {
+    "who": "bob",
+    "shares": "2000000",
+    "result": "RETURNED",
+    "payout": "0"
+   }
+  ],
+  "cost_total": "999999959000000000",
+  "payout_total": "0",
+  "funded": false,
+  "pool_after": "999999959000000000"
+ },
+ {
+  "case": "exactly-funded",
+  "nav": 10000,
+  "decimals": 4,
+  "q": "1000000000000",
+  "pool_before": "0",
+  "subscriptions": [
+   {
+    "who": "ann",
+    "amount": "1000000000000000000",
+    "result": "FILLED",
+    "shares": "1000000",
+    "cost": "1000000000000000000",
+    "refund": "0"
+   }
+  ],
+  "redemptions": [
+   {
+    "who": "bob",
+    "shares": "1000000",
+    "result": "FILLED",
+    "payout": "1000000000000000000"
+   }
+  ],
+  "cost_total": "1000000000000000000",
+  "payout_total": "1000000000000000000",
+  "funded": true,
+  "pool_after": "0"
+ },
+ {
+  "case": "one-wei-short",
+  "nav": 10000,
+  "decimals": 4,
+  "q": "1000000000000",
+  "pool_before": "1000000999999999999",
+  "subscriptions": [],
+  "redemptions": [
+   {
+    "who": "bob",
+    "shares": "1000001",
+    "result": "RETURNED",
+    "payout": "0"
+   }
+  ],
+  "cost_total": "0",
+  "payout_total": "0",
+  "funded": false,
+  "pool_after": "1000000999999999999"
+ },
+ {
+  "case": "exactly-covered-by-pool",
+  "nav": 10000,
+  "decimals": 4,
+  "q": "1000000000000",
+  "pool_before": "1000001000000000000",
+  "subscriptions": [],
+  "redemptions": [
+   {
+    "who": "bob",
+    "shares": "1000001",
+    "result": "FILLED",
+    "payout": "1000001000000000000"
+   }
+  ],
+  "cost_total": "0",
+  "payout_total": "1000001000000000000",
+  "funded": true,
+  "pool_after": "0"
+ },
+ {
+  "case": "netting-two-each",
+  "nav": 9876,
+  "decimals": 4,
+  "q": "987600000000",
+  "pool_before": "2000000000000000000",
+  "subscriptions": [
+   {
+    "who": "ann",
+    "amount": "3000000000000000000",
+    "result": "FILLED",
+    "shares": "3037667",
+    "cost": "2999999929200000000",
+    "refund": "70800000000"
+   },
+   {
+    "who": "carol",
+    "amount": "1500000000000000123",
+    "result": "FILLED",
+    "shares": "1518833",
+    "cost": "1499999470800000000",
+    "refund": "529200000123"
+   }
+  ],
+  "redemptions": [
+   {
+    "who": "bob",
+    "shares": "1234567",
+    "result": "FILLED",
+    "payout": "1219258369200000000"
+   },
+   {
+    "who": "dave",
+    "shares": "100000",
+    "result": "FILLED",
+    "payout": "98760000000000000"
+   }
+  ],
+  "cost_total": "4499999400000000000",
+  "payout_total": "1318018369200000000",
+  "funded": true,
+  "pool_after": "5181981030800000000"
+ }
+]
