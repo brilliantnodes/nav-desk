@@ -88,8 +88,8 @@ async function faucet(address) {
 }
 async function refreshBalances() {
   for (const role of Object.keys(roles)) {
-    const r = roles[role]; const box = $(`${role}-bal`); box.textContent = "";
-    if (!r || !ADDRESS) continue;
+    const r = roles[role]; const box = $(`${role}-bal`);
+    if (!r || !ADDRESS) { box.textContent = ""; continue; }
     try {
       const [bal, h] = await Promise.all([reader.getBalance({ address: r.address }), read("holdings", [r.address])]);
       box.textContent = `Wallet: ${gen(bal)}. Shares: ${shares(h.free)} free, ${shares(h.locked)} in a redemption. Credited by the contract: ${gen(h.claimable)}.`;
