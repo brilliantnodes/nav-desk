@@ -140,4 +140,57 @@ python3 model/worked_example.py --write                                         
 
 ## Live results on Studio
 
-Phase 2: the four recorded cases (netting day, corrected day, suspended day, estimated then final) are run by `tools/live.py` once the pages are published, checked by `tools/verify.py`, and their tables are written from the JSON records in `examples/`.
+Recorded run r1 (28 Nov 2026): the four cases (netting day, corrected day, suspended day, estimated then final) and a seed day, on one contract, run by `tools/live.py r1` against the pages at https://nav-desk.brilliantnodes.com/notices/r1/, checked by `tools/verify.py examples/live-studio-r1.json --code-rev 8d0dd92` (every day matches the record, the netting day matches `model/worked_example.py` to the wei, the balance reconciles, the deployed code's sha256 equals the committed file's at 8d0dd92: `examples/live-studio-r1-check.json`). Tables written by `tools/tables.py` from `examples/live-studio-r1.json`. Every step ran from the script; nothing was done by hand.
+
+Contract `0x1e66F1f49A9ED7FBb0B6C28a1A5d2DFAcf45F5B9` on Studio, code sha256 `31c6f8369e65431c...`, t0 2026-11-28 12:21 UTC, P = 15 min. Verified: all_match = True.
+
+| # | Step | Call | Result | Expected |
+|---|---|---|---|---|
+| 1 | pool: post_reserve 3 GEN | `post_reserve` | SUCCESS:  | ok, pool 3 GEN |
+| 2 | pool: post_reserve from a non-manager (credited back) | `post_reserve` | SUCCESS: error only the manager can add to the pool, with a value above 0, refunded 1000000000000000000 | ok false, refunded |
+| 3 | day 0 order: Bob subscribes 3 GEN | `subscribe` | SUCCESS: day 0, amount 3000000000000000000 | day 0 |
+| 4 | day 0 order: Carol subscribes 2 GEN | `subscribe` | SUCCESS: day 0, amount 2000000000000000000 | day 0 |
+| 5 | refused: strike before the publish time | `strike` | ERROR: day 0's NAV is published from 2026-11-28 12:23 UTC | error: published from |
+| 6 | day 0: strike | `strike` | SUCCESS: status STRUCK, kind FINAL, nav 10198, prev 0, n1 10198, day 0 | FINAL 10198: STRUCK |
+| 7 | day 1 order: Ann subscribes 2 GEN | `subscribe` | SUCCESS: day 1, amount 2000000000000000000 | day 1 |
+| 8 | day 0: confirm | `confirm` | SUCCESS: status STRUCK, kind FINAL, nav 10198, prev 0, day 0 | seen |
+| 9 | day 0: close | `close` | SUCCESS: status FINAL, nav 10198, day 0 | FINAL 10198 |
+| 10 | settle day 0 | `settle_next` | SUCCESS: status FINAL, nav 10198, day 0, unfunded False, pool_after 7999998835800000000 | {'strike': 'FINAL 10198', 'confirm': 'seen', 'close': 'FINAL 10198'} |
+| 11 | day 2 order (netting): Ann subscribes 5 GEN | `subscribe` | SUCCESS: day 2, amount 5000000000000000000 | day 2 |
+| 12 | day 2 order (netting): Bob redeems 2,000,000 micro-shares | `redeem` | SUCCESS: day 2, shares 2000000 | day 2 |
+| 13 | day 1: strike | `strike` | SUCCESS: status STRUCK, kind FINAL, nav 10210, prev 0, n1 10210, day 1 | FINAL 10210: STRUCK |
+| 14 | day 1: confirm before the correction | `confirm` | SUCCESS: status STRUCK, kind FINAL, nav 10210, prev 0, day 1 | seen |
+| 15 | day 1: confirm after the correction | `confirm` | SUCCESS: status FINAL, kind CORRECTED, nav 10215, prev 10210, day 1 | CORRECTED 10215 (previously 10210): FINAL 10215 |
+| 16 | settle day 1 | `settle_next` | SUCCESS: status FINAL, nav 10215, day 1, unfunded False, pool_after 9999998793300000000 | {'strike': 'FINAL 10210', 'confirm_before_+10min': 'seen', 'confirm_from_+10min': 'CORRECTED 10215 (previously 10210): FINAL 10215'} |
+| 17 | day 3 order: Carol subscribes 1 GEN | `subscribe` | SUCCESS: day 3, amount 1000000000000000000 | day 3 |
+| 18 | day 2: strike | `strike` | SUCCESS: status STRUCK, kind FINAL, nav 10234, prev 0, n1 10234, day 2 | FINAL 10234: STRUCK |
+| 19 | day 2: confirm | `confirm` | SUCCESS: status STRUCK, kind FINAL, nav 10234, prev 0, day 2 | seen |
+| 20 | day 2: close | `close` | SUCCESS: status FINAL, nav 10234, day 2 | FINAL 10234 |
+| 21 | settle day 2 | `settle_next` | SUCCESS: status FINAL, nav 10234, day 2, unfunded False, pool_after 12953198588300000000 | {'strike': 'FINAL 10234', 'confirm': 'seen', 'close': 'FINAL 10234'} |
+| 22 | day 4 order: Ann subscribes 1 GEN | `subscribe` | SUCCESS: day 4, amount 1000000000000000000 | day 4 |
+| 23 | day 3: strike | `strike` | SUCCESS: status SUSPENDED, kind SUSPENDED, nav 0, prev 0, day 3 | SUSPENDED |
+| 24 | settle day 3 | `settle_next` | SUCCESS: status SUSPENDED, nav 0, day 3, unfunded False, pool_after 12953198588300000000 | {'strike': 'SUSPENDED: every order refunded'} |
+| 25 | day 4: strike while the page shows the estimate | `strike` | SUCCESS: status OPEN, kind ESTIMATED, nav 0, prev 0, day 4 | ESTIMATED: nothing |
+| 26 | day 4: strike after the final figure | `strike` | SUCCESS: status STRUCK, kind FINAL, nav 10241, prev 0, n1 10241, day 4 | FINAL 10241: STRUCK |
+| 27 | day 4: confirm | `confirm` | SUCCESS: status STRUCK, kind FINAL, nav 10241, prev 0, day 4 | seen |
+| 28 | day 4: close | `close` | SUCCESS: status FINAL, nav 10241, day 4 | FINAL 10241 |
+| 29 | settle day 4 | `settle_next` | SUCCESS: status FINAL, nav 10241, day 4, unfunded False, pool_after 13953198443000000000 | {'strike_before_+5min': 'ESTIMATED (nothing)', 'strike_from_+5min': 'FINAL 10241', 'close': 'FINAL 10241'} |
+| 30 | withdraw (ann) | `withdraw` | SUCCESS: amount 392800000000 |  |
+| 31 | withdraw (bob) | `withdraw` | SUCCESS: amount 2046800290600000000 |  |
+| 32 | withdraw (carol) | `withdraw` | SUCCESS: amount 2000000873600000000 |  |
+
+| Day | Case | Status | NAV | Seen | Settled | Pool before | Pool after |
+|---|---|---|---|---|---|---|---|
+| 0 | seed | FINAL | 10198 | 1 | True | 3000000000000000000 | 7999998835800000000 |
+| 1 | corrected | FINAL | 10215 | 1 | True | 7999998835800000000 | 9999998793300000000 |
+| 2 | netting | FINAL | 10234 | 1 | True | 9999998793300000000 | 12953198588300000000 |
+| 3 | suspended | SUSPENDED | 0 | 0 | True | 12953198588300000000 | 12953198588300000000 |
+| 4 | estimated-then-final | FINAL | 10241 | 1 | True | 12953198588300000000 | 13953198443000000000 |
+
+Totals: paid in 18000000000000000000, withdrawn 4046801557000000000, locked 0, pool 13953198443000000000, credited 0; contract balance 17999999607200000000 when the run read it, before the withdrawals' transfers (sent at finality) had all arrived; 13953198443000000000 when `tools/verify.py` read it afterwards, equal to the pool; adds up: True; shares add up: True.
+
+Finality marks arrived after (seconds): day0_marks_after_s 33, day1_marks_after_s 48, day2_marks_after_s 33, day3_marks_after_s 32, day4_marks_after_s 33.
+
+### The try contract
+
+`tools/deploy_try.py try1 --days 5000 --pool 20` (28 Nov 2026): contract `0x1e38F42ac275771096Cb053Dbc09D137FA501c96` on Studio, same code (sha256 `31c6f8369e65431c...`), t0 2026-11-28 13:52 UTC, P = 20 min, 5,000 days (the last closes 2027-02-06 00:26 UTC), standing pool 20 test GEN, release disabled. Pages: https://nav-desk.brilliantnodes.com/notices/try1/ (special days by k mod 8: 3 estimated then final, 5 corrected, 7 suspended). Address, terms and calendar in `config/try.json`; if Studio's state is reset, run the tool again.

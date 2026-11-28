@@ -1,0 +1,108 @@
+{
+ "network": "studionet",
+ "address": "0x1e38F42ac275771096Cb053Dbc09D137FA501c96",
+ "deploy_tx": "0xf165dc469b7de2acf6b7cab3640a460c2c70cf384ace1ae3b88e8085ef9b9e25",
+ "pool_tx": "0xb78a6ee38f550decc58fa653948b85e1402b6501860c3b74077d65ea2d5d5f3f",
+ "manager": "0x69d20fc6CF214aAedB38C53a25b6B47479d2F825",
+ "tag": "try1",
+ "t0": 1795873920,
+ "t0_utc": "2026-11-28 13:52",
+ "period_minutes": 20,
+ "offsets_minutes": {
+  "publish": 2,
+  "strike_close": 8,
+  "confirm_open": 8,
+  "confirm_close": 14
+ },
+ "days": 5000,
+ "last_day_closes_utc": "2027-02-06 00:26",
+ "url_template": "https://nav-desk.brilliantnodes.com/notices/try1/{k}-{date}.html?t0=1795873920&p=20",
+ "pages": "https://nav-desk.brilliantnodes.com/notices/try1/",
+ "special_days": {
+  "3": "estimated then final",
+  "5": "corrected",
+  "7": "suspended",
+  "rule": "k mod 8"
+ },
+ "code_sha256": "31c6f8369e65431c3be2905db103fed71959c618fc47e076e192f0e1dabb6d74",
+ "deployed_at_utc": "2026-11-28 13:39:25",
+ "terms": {
+  "fund_name": "Harbourline Global Balanced Fund",
+  "class_name": "Class A Acc",
+  "isin": "QZHRBLGB0A10",
+  "administrator": "Corvane Fund Administration Ltd",
+  "url_template": "https://nav-desk.brilliantnodes.com/notices/try1/{k}-{date}.html?t0=1795873920&p=20",
+  "number_format": {
+   "decimal_separator": ".",
+   "thousands_separator": "",
+   "decimals": 4
+  },
+  "currency_label": "test GEN",
+  "dealing_date_0": "2026-12-07",
+  "t0": "2026-11-28 13:52",
+  "period_minutes": 20,
+  "offsets_minutes": {
+   "publish": 2,
+   "strike_close": 8,
+   "confirm_open": 8,
+   "confirm_close": 14
+  },
+  "days": 5000,
+  "min_subscription_wei": "1000000000000000000",
+  "min_redemption_micro": 100000,
+  "pool_floor_wei": "0",
+  "release_allowed": false
+ },
+ "check": {
+  "terms": {
+   "administrator": "Corvane Fund Administration Ltd",
+   "class_name": "Class A Acc",
+   "currency_label": "test GEN",
+   "days": 5000,
+   "dealing_date_0": "2026-12-07",
+   "digest": "99f4e1ae896fa16bdcf5148abf75a393d8763d139774c5b04c310cc2aff22bd2",
+   "fund_name": "Harbourline Global Balanced Fund",
+   "isin": "QZHRBLGB0A10",
+   "manager": "0x69d20fc6cf214aaedb38c53a25b6b47479d2f825",
+   "max_orders_per_day": 40,
+   "min_redemption_micro": 100000,
+   "min_subscription_wei": "1000000000000000000",
+   "number_format": {
+    "decimal_separator": ".",
+    "decimals": 4,
+    "thousands_separator": ""
+   },
+   "offsets_minutes": {
+    "confirm_close": 14,
+    "confirm_open": 8,
+    "publish": 2,
+    "strike_close": 8
+   },
+   "period_minutes": 20,
+   "pool_floor_wei": "0",
+   "release_allowed": false,
+   "t0": "2026-11-28 13:52",
+   "url_template": "https://nav-desk.brilliantnodes.com/notices/try1/{k}-{date}.html?t0=1795873920&p=20"
+  },
+  "pool": {
+   "floor": "0",
+   "pool": "20000000000000000000",
+   "release_allowed": false
+  },
+  "calendar_0": {
+   "confirm_close": 1795874760,
+   "confirm_close_utc": "2026-11-28 14:06",
+   "confirm_open": 1795874400,
+   "confirm_open_utc": "2026-11-28 14:00",
+   "cut_off": 1795873920,
+   "cut_off_utc": "2026-11-28 13:52",
+   "date": "2026-12-07",
+   "k": 0,
+   "publish": 1795874040,
+   "publish_utc": "2026-11-28 13:54",
+   "strike_close": 1795874400,
+   "strike_close_utc": "2026-11-28 14:00",
+   "url": "https://nav-desk.brilliantnodes.com/notices/try1/0-2026-12-07.html?t0=1795873920&p=20"
+  }
+ }
+}

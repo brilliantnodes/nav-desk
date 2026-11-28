@@ -1,0 +1,1608 @@
+{
+ "net": "studio",
+ "tag": "r1",
+ "t0": 1795868460,
+ "t0_utc": "2026-11-28 12:21",
+ "period_minutes": 15,
+ "offsets_minutes": {
+  "publish": 2,
+  "strike_close": 8,
+  "confirm_open": 8,
+  "confirm_close": 14
+ },
+ "contract": {
+  "address": "0x1e66F1f49A9ED7FBb0B6C28a1A5d2DFAcf45F5B9",
+  "deploy_tx": "0x6d8ad9bff5329002218a5fc4fa18d80ca63ffd565583c61d65af56ff3ccbdc7d",
+  "deploy_status": "ACCEPTED",
+  "code_sha256": "31c6f8369e65431c3be2905db103fed71959c618fc47e076e192f0e1dabb6d74",
+  "terms": {
+   "fund_name": "Harbourline Global Balanced Fund",
+   "class_name": "Class A Acc",
+   "isin": "QZHRBLGB0A10",
+   "administrator": "Corvane Fund Administration Ltd",
+   "url_template": "https://nav-desk.brilliantnodes.com/notices/r1/{k}-{date}.html?t0=1795868460&p=15",
+   "number_format": {
+    "decimal_separator": ".",
+    "thousands_separator": "",
+    "decimals": 4
+   },
+   "currency_label": "test GEN",
+   "dealing_date_0": "2026-12-07",
+   "t0": "2026-11-28 12:21",
+   "period_minutes": 15,
+   "offsets_minutes": {
+    "publish": 2,
+    "strike_close": 8,
+    "confirm_open": 8,
+    "confirm_close": 14
+   },
+   "days": 5,
+   "min_subscription_wei": "1000000000000000000",
+   "min_redemption_micro": 100000,
+   "pool_floor_wei": "0",
+   "release_allowed": false
+  }
+ },
+ "accounts": {
+  "manager": "0xECdE8bC75a547AaF38C84c41A45a58693dc5bA69",
+  "ann": "0xEB2fFe3581F3c615b960F644E671f7f096684eE7",
+  "bob": "0x685D7CEF9d593d44956352a52f33EF3845dC9920",
+  "carol": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c"
+ },
+ "cases": {
+  "0": {
+   "case": "seed",
+   "kind": "final",
+   "page": "https://nav-desk.brilliantnodes.com/notices/r1/0-2026-12-07.html",
+   "expect": {
+    "strike": "FINAL 10198",
+    "confirm": "seen",
+    "close": "FINAL 10198"
+   }
+  },
+  "1": {
+   "case": "corrected",
+   "kind": "corrected",
+   "page": "https://nav-desk.brilliantnodes.com/notices/r1/1-2026-12-08.html",
+   "expect": {
+    "strike": "FINAL 10210",
+    "confirm_before_+10min": "seen",
+    "confirm_from_+10min": "CORRECTED 10215 (previously 10210): FINAL 10215"
+   }
+  },
+  "2": {
+   "case": "netting",
+   "kind": "final",
+   "page": "https://nav-desk.brilliantnodes.com/notices/r1/2-2026-12-09.html",
+   "expect": {
+    "strike": "FINAL 10234",
+    "confirm": "seen",
+    "close": "FINAL 10234"
+   }
+  },
+  "3": {
+   "case": "suspended",
+   "kind": "suspended",
+   "page": "https://nav-desk.brilliantnodes.com/notices/r1/3-2026-12-10.html",
+   "expect": {
+    "strike": "SUSPENDED: every order refunded"
+   }
+  },
+  "4": {
+   "case": "estimated-then-final",
+   "kind": "est_final",
+   "page": "https://nav-desk.brilliantnodes.com/notices/r1/4-2026-12-11.html",
+   "expect": {
+    "strike_before_+5min": "ESTIMATED (nothing)",
+    "strike_from_+5min": "FINAL 10241",
+    "close": "FINAL 10241"
+   }
+  }
+ },
+ "steps": [
+  {
+   "case": "pool: post_reserve 3 GEN",
+   "at": "2026-11-28 12:09:49",
+   "from": "0xECdE8bC75a547AaF38C84c41A45a58693dc5bA69",
+   "role": "manager",
+   "fn": "post_reserve",
+   "args": [],
+   "value": "3000000000000000000",
+   "tx": "0xbbc4be1b80572647eb7c0724aba8d0d5f282543b5775011a29f48ddd29c2dba7",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "ok": true,
+    "pool": "3000000000000000000"
+   },
+   "votes": {
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "ok, pool 3 GEN"
+  },
+  {
+   "case": "pool: post_reserve from a non-manager (credited back)",
+   "at": "2026-11-28 12:10:03",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "post_reserve",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0x45140a3fd42f36e89f1ea86e58a53913c9209862afa0adeb58dff389ad7449a8",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "error": "only the manager can add to the pool, with a value above 0",
+    "ok": false,
+    "refunded": "1000000000000000000"
+   },
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "expect": "ok false, refunded"
+  },
+  {
+   "case": "day 0 order: Bob subscribes 3 GEN",
+   "at": "2026-11-28 12:10:15",
+   "from": "0x685D7CEF9d593d44956352a52f33EF3845dC9920",
+   "role": "bob",
+   "fn": "subscribe",
+   "args": [],
+   "value": "3000000000000000000",
+   "tx": "0x8b681eee726bb453e547c774f713c71626fcd2418a9277ec17f24d9856e86bd6",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "3000000000000000000",
+    "cut_off": "2026-11-28 12:21",
+    "day": 0,
+    "dealing_date": "2026-12-07",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "expect": "day 0"
+  },
+  {
+   "case": "day 0 order: Carol subscribes 2 GEN",
+   "at": "2026-11-28 12:10:26",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "subscribe",
+   "args": [],
+   "value": "2000000000000000000",
+   "tx": "0xaca987f57becf022394336dd12647144e233a81ecaec6a53845428bf2b5c76dc",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "2000000000000000000",
+    "cut_off": "2026-11-28 12:21",
+    "day": 0,
+    "dealing_date": "2026-12-07",
+    "ok": true,
+    "order": 1
+   },
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "expect": "day 0"
+  },
+  {
+   "case": "refused: strike before the publish time",
+   "at": "2026-11-28 12:11:16",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "strike",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0x97920a0f2da09afa9080f3b3e0ea0fc9be51568c8ae9efbae2c95be93a89fcfb",
+   "status": "ACCEPTED",
+   "execution": "ERROR",
+   "result": "day 0's NAV is published from 2026-11-28 12:23 UTC",
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "expect": "error: published from"
+  },
+  {
+   "case": "day 0: strike",
+   "at": "2026-11-28 12:24:05",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "strike",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0x01fbae41f785cbc84969f37ddd01e5ae4cef6c8cb634ed9ed6e58b1cd3693a8b",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-11-28 12:35",
+    "confirm_open": "2026-11-28 12:29",
+    "date": "2026-12-07",
+    "day": 0,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10198,
+    "nav": 10198,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "expect": "FINAL 10198: STRUCK"
+  },
+  {
+   "case": "day 1 order: Ann subscribes 2 GEN",
+   "at": "2026-11-28 12:24:30",
+   "from": "0xEB2fFe3581F3c615b960F644E671f7f096684eE7",
+   "role": "ann",
+   "fn": "subscribe",
+   "args": [],
+   "value": "2000000000000000000",
+   "tx": "0x648573b4a907650dcf0fdeba0cae152be19264642b7dd8ba44c670713af50b64",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "2000000000000000000",
+    "cut_off": "2026-11-28 12:36",
+    "day": 1,
+    "dealing_date": "2026-12-08",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "day 1"
+  },
+  {
+   "case": "day 0: confirm",
+   "at": "2026-11-28 12:30:06",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "confirm",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0x1af4c73bd2901d1e51478f07404fecf95d04e212df9411880cc24cd48d01f801",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-07",
+    "day": 0,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10198,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 0: close",
+   "at": "2026-11-28 12:35:15",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "close",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0xf996306a1a771e66ff28dbcd482925eeaecab1c86efec7b9aa8d04a1bbf2bf71",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 0,
+    "nav": 10198,
+    "ok": true,
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "expect": "FINAL 10198"
+  },
+  {
+   "case": "settle day 0",
+   "at": "2026-11-28 12:35:59",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0xf51b09830037c03725dfa1f37ceb0f29724d30c9f911f0db3980aed44633058c",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "4999998835800000000",
+    "day": 0,
+    "funded": true,
+    "nav": 10198,
+    "ok": true,
+    "orders": 2,
+    "payout_total": "0",
+    "pool_after": "7999998835800000000",
+    "pool_before": "3000000000000000000",
+    "q": "1019800000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "expect": {
+    "strike": "FINAL 10198",
+    "confirm": "seen",
+    "close": "FINAL 10198"
+   }
+  },
+  {
+   "case": "day 2 order (netting): Ann subscribes 5 GEN",
+   "at": "2026-11-28 12:36:24",
+   "from": "0xEB2fFe3581F3c615b960F644E671f7f096684eE7",
+   "role": "ann",
+   "fn": "subscribe",
+   "args": [],
+   "value": "5000000000000000000",
+   "tx": "0xb7fcf4d344fdcbebfb3c07385a9a61581d775f5861c9bdd08a11b1f36c6afe96",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "5000000000000000000",
+    "cut_off": "2026-11-28 12:51",
+    "day": 2,
+    "dealing_date": "2026-12-09",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "expect": "day 2"
+  },
+  {
+   "case": "day 2 order (netting): Bob redeems 2,000,000 micro-shares",
+   "at": "2026-11-28 12:36:33",
+   "from": "0x685D7CEF9d593d44956352a52f33EF3845dC9920",
+   "role": "bob",
+   "fn": "redeem",
+   "args": [
+    2000000
+   ],
+   "value": "0",
+   "tx": "0x62f5ef560065bb9d3f4d142b5dd93c955778e150b956e9aad77285a8b3f6786a",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cut_off": "2026-11-28 12:51",
+    "day": 2,
+    "dealing_date": "2026-12-09",
+    "ok": true,
+    "order": 1,
+    "shares": "2000000"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "expect": "day 2"
+  },
+  {
+   "case": "day 1: strike",
+   "at": "2026-11-28 12:39:05",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "strike",
+   "args": [
+    1
+   ],
+   "value": "0",
+   "tx": "0x6f2501680d5411366a1cd3bb5d708bd4d97ea8e52808ddaff2f479dda8fcb07a",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-11-28 12:50",
+    "confirm_open": "2026-11-28 12:44",
+    "date": "2026-12-08",
+    "day": 1,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10210,
+    "nav": 10210,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle"
+   },
+   "expect": "FINAL 10210: STRUCK"
+  },
+  {
+   "case": "day 1: confirm before the correction",
+   "at": "2026-11-28 12:45:00",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "confirm",
+   "args": [
+    1
+   ],
+   "value": "0",
+   "tx": "0xf6715807efe69601644a719d9864e98a8cff76d916beca731c6107dc441aaf6a",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-08",
+    "day": 1,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10210,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 1: confirm after the correction",
+   "at": "2026-11-28 12:47:56",
+   "from": "0x685D7CEF9d593d44956352a52f33EF3845dC9920",
+   "role": "bob",
+   "fn": "confirm",
+   "args": [
+    1
+   ],
+   "value": "0",
+   "tx": "0xc740941200e05867f2594f1d7d5731adc91a02ba1da227946f816e7e65d7a88b",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-08",
+    "day": 1,
+    "kind": "CORRECTED",
+    "mode": "confirm",
+    "nav": 10215,
+    "ok": true,
+    "prev": 10210,
+    "reason": "",
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "expect": "CORRECTED 10215 (previously 10210): FINAL 10215"
+  },
+  {
+   "case": "settle day 1",
+   "at": "2026-11-28 12:48:54",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0x7dd3afb410926e2e4b4209af29853431597273bab3a5528b07846805de717728",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "1999999957500000000",
+    "day": 1,
+    "funded": true,
+    "nav": 10215,
+    "ok": true,
+    "orders": 1,
+    "payout_total": "0",
+    "pool_after": "9999998793300000000",
+    "pool_before": "7999998835800000000",
+    "q": "1021500000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "expect": {
+    "strike": "FINAL 10210",
+    "confirm_before_+10min": "seen",
+    "confirm_from_+10min": "CORRECTED 10215 (previously 10210): FINAL 10215"
+   }
+  },
+  {
+   "case": "day 3 order: Carol subscribes 1 GEN",
+   "at": "2026-11-28 12:52:09",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "subscribe",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0x7db77a15c64a72b292cbcefee8fd57407898fa24c96dd7c89ce3b401af9222e8",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "1000000000000000000",
+    "cut_off": "2026-11-28 13:06",
+    "day": 3,
+    "dealing_date": "2026-12-10",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "expect": "day 3"
+  },
+  {
+   "case": "day 2: strike",
+   "at": "2026-11-28 12:54:00",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "strike",
+   "args": [
+    2
+   ],
+   "value": "0",
+   "tx": "0xc2228443f0fb7eb3bee167b9976667d8d16a0d80e4b4ee5603f7da037b68f971",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-11-28 13:05",
+    "confirm_open": "2026-11-28 12:59",
+    "date": "2026-12-09",
+    "day": 2,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10234,
+    "nav": 10234,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "expect": "FINAL 10234: STRUCK"
+  },
+  {
+   "case": "day 2: confirm",
+   "at": "2026-11-28 13:00:05",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "confirm",
+   "args": [
+    2
+   ],
+   "value": "0",
+   "tx": "0x5062ba5c872a5f83e14a005f0c3c25a414b445e66621bc6a38886a006043142c",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-09",
+    "day": 2,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10234,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 2: close",
+   "at": "2026-11-28 13:05:15",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "close",
+   "args": [
+    2
+   ],
+   "value": "0",
+   "tx": "0x58ddd1605a380bc0c5090f96e7de8306a7c7fdd8ac6b33367388a419c6ca4f2a",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 2,
+    "nav": 10234,
+    "ok": true,
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "expect": "FINAL 10234"
+  },
+  {
+   "case": "settle day 2",
+   "at": "2026-11-28 13:05:58",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0x46d452c7eb1f87ea7245258bd0efb57cae2854601d539dae265973b69651ee13",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "4999999795000000000",
+    "day": 2,
+    "funded": true,
+    "nav": 10234,
+    "ok": true,
+    "orders": 2,
+    "payout_total": "2046800000000000000",
+    "pool_after": "12953198588300000000",
+    "pool_before": "9999998793300000000",
+    "q": "1023400000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "expect": {
+    "strike": "FINAL 10234",
+    "confirm": "seen",
+    "close": "FINAL 10234"
+   }
+  },
+  {
+   "case": "day 4 order: Ann subscribes 1 GEN",
+   "at": "2026-11-28 13:07:09",
+   "from": "0xEB2fFe3581F3c615b960F644E671f7f096684eE7",
+   "role": "ann",
+   "fn": "subscribe",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0x9e89a67f26f578f17a8e2e0cf03e1db1d2b529cd70c73d8b05388369bf4a1222",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "1000000000000000000",
+    "cut_off": "2026-11-28 13:21",
+    "day": 4,
+    "dealing_date": "2026-12-11",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "day 4"
+  },
+  {
+   "case": "day 3: strike",
+   "at": "2026-11-28 13:09:14",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "strike",
+   "args": [
+    3
+   ],
+   "value": "0",
+   "tx": "0x5ed4414c4948a42d67e82c3ca9a34ecf0dd477988a3f236ce52306357915c52c",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-10",
+    "day": 3,
+    "kind": "SUSPENDED",
+    "mode": "strike",
+    "nav": 0,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "SUSPENDED"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "expect": "SUSPENDED"
+  },
+  {
+   "case": "settle day 3",
+   "at": "2026-11-28 13:09:57",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0x598e22e56f88a39a18492667107368eccb7c0703f5028e847aec0617164b5d8e",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "0",
+    "day": 3,
+    "funded": null,
+    "nav": 0,
+    "ok": true,
+    "orders": 1,
+    "payout_total": "0",
+    "pool_after": "12953198588300000000",
+    "pool_before": "12953198588300000000",
+    "q": "0",
+    "status": "SUSPENDED",
+    "unfunded": false
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+   },
+   "expect": {
+    "strike": "SUSPENDED: every order refunded"
+   }
+  },
+  {
+   "case": "day 4: strike while the page shows the estimate",
+   "at": "2026-11-28 13:23:50",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "strike",
+   "args": [
+    4
+   ],
+   "value": "0",
+   "tx": "0xbfee6648610d88b2732c3fc8aff45c0b0d5778b9412a28f9f5e3c93b1edecb23",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-11",
+    "day": 4,
+    "kind": "ESTIMATED",
+    "mode": "strike",
+    "nav": 0,
+    "note": "this reading binds nothing; read again in the strike window",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "OPEN"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+   },
+   "expect": "ESTIMATED: nothing"
+  },
+  {
+   "case": "day 4: strike after the final figure",
+   "at": "2026-11-28 13:27:41",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "strike",
+   "args": [
+    4
+   ],
+   "value": "0",
+   "tx": "0xb9e7da187742202cfc609a324bea93ecd826f471a37bc52b859a373fa72fb39f",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-11-28 13:35",
+    "confirm_open": "2026-11-28 13:29",
+    "date": "2026-12-11",
+    "day": 4,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10241,
+    "nav": 10241,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "expect": "FINAL 10241: STRUCK"
+  },
+  {
+   "case": "day 4: confirm",
+   "at": "2026-11-28 13:30:07",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "confirm",
+   "args": [
+    4
+   ],
+   "value": "0",
+   "tx": "0x2cb77dbadc5c6b1ba4fb19899d99506cc87cf3aeb33096ac87221c018dc3fa40",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-11",
+    "day": 4,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10241,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 4: close",
+   "at": "2026-11-28 13:35:18",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "close",
+   "args": [
+    4
+   ],
+   "value": "0",
+   "tx": "0x3a294ab951c5adbfd4e6d3581e7364ea05a48787d97a5159f14e70ff56318d82",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 4,
+    "nav": 10241,
+    "ok": true,
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "expect": "FINAL 10241"
+  },
+  {
+   "case": "settle day 4",
+   "at": "2026-11-28 13:36:01",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0xa9d06015007f88a7168a2a77602ef7d32454d2c9797b515573269a7223a35807",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "999999854700000000",
+    "day": 4,
+    "funded": true,
+    "nav": 10241,
+    "ok": true,
+    "orders": 1,
+    "payout_total": "0",
+    "pool_after": "13953198443000000000",
+    "pool_before": "12953198588300000000",
+    "q": "1024100000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle"
+   },
+   "expect": {
+    "strike_before_+5min": "ESTIMATED (nothing)",
+    "strike_from_+5min": "FINAL 10241",
+    "close": "FINAL 10241"
+   }
+  },
+  {
+   "case": "withdraw (ann)",
+   "at": "2026-11-28 13:36:27",
+   "from": "0xEB2fFe3581F3c615b960F644E671f7f096684eE7",
+   "role": "ann",
+   "fn": "withdraw",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0xf320e9f16e8034988127273b360e057203bb97e5a8b5f91b6884161e46bec88d",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "392800000000",
+    "left": "0",
+    "ok": true
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   }
+  },
+  {
+   "case": "withdraw (bob)",
+   "at": "2026-11-28 13:36:38",
+   "from": "0x685D7CEF9d593d44956352a52f33EF3845dC9920",
+   "role": "bob",
+   "fn": "withdraw",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0x2ea466169dc878f441c87246b099f41b8c060c9e1348685f5adc8f8a6e4c8950",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "2046800290600000000",
+    "left": "0",
+    "ok": true
+   },
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   }
+  },
+  {
+   "case": "withdraw (carol)",
+   "at": "2026-11-28 13:36:53",
+   "from": "0x8bD0DB7055bFfb3f541D9c9F87D099d94e59F61c",
+   "role": "carol",
+   "fn": "withdraw",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0x64fff32cb028535e36e48204f8833daae3a59689befc4270850a9ae9eacc6dde",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "2000000873600000000",
+    "left": "0",
+    "ok": true
+   },
+   "votes": {
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+   }
+  }
+ ],
+ "finality": {
+  "day0_marks_after_s": 33,
+  "day1_marks_after_s": 48,
+  "day2_marks_after_s": 33,
+  "day3_marks_after_s": 32,
+  "day4_marks_after_s": 33
+ },
+ "final": {
+  "days": {
+   "0": {
+    "attempt_count": 2,
+    "attempts": [
+     {
+      "at": 1795868618,
+      "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+      "date": "2026-12-07",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10198,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1795868979,
+      "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+      "date": "2026-12-07",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10198,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1795869308,
+     "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+     "nav": 10198,
+     "status": "FINAL",
+     "why": "no decided contrary reading in the correction window: the struck NAV stands"
+    },
+    "k": 0,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 2,
+    "red_micro": "0",
+    "reds": 0,
+    "seen": 1,
+    "settled": true,
+    "settlement": {
+     "cost_total": "4999998835800000000",
+     "funded": true,
+     "nav": 10198,
+     "orders": 2,
+     "payout_total": "0",
+     "pool_after": "7999998835800000000",
+     "pool_before": "3000000000000000000",
+     "q": "1019800000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1795868618,
+     "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+     "corrections": 0,
+     "n1": 10198,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "5000000000000000000",
+    "subs": 2,
+    "unfunded": false
+   },
+   "1": {
+    "attempt_count": 3,
+    "attempts": [
+     {
+      "at": 1795869518,
+      "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+      "date": "2026-12-08",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10210,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1795869878,
+      "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+      "date": "2026-12-08",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10210,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1795870039,
+      "by": "0x685d7cef9d593d44956352a52f33ef3845dc9920",
+      "date": "2026-12-08",
+      "kind": "CORRECTED",
+      "mode": "confirm",
+      "nav": 10215,
+      "prev": 10210,
+      "reason": ""
+     }
+    ],
+    "correction": {
+     "at": 1795870039,
+     "by": "0x685d7cef9d593d44956352a52f33ef3845dc9920",
+     "from": 10210,
+     "to": 10215
+    },
+    "decided": {
+     "at": 1795870039,
+     "by": "0x685d7cef9d593d44956352a52f33ef3845dc9920",
+     "nav": 10215,
+     "status": "FINAL",
+     "why": "corrected in the window: the day is priced at the corrected NAV"
+    },
+    "k": 1,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 1,
+    "red_micro": "0",
+    "reds": 0,
+    "seen": 1,
+    "settled": true,
+    "settlement": {
+     "cost_total": "1999999957500000000",
+     "funded": true,
+     "nav": 10215,
+     "orders": 1,
+     "payout_total": "0",
+     "pool_after": "9999998793300000000",
+     "pool_before": "7999998835800000000",
+     "q": "1021500000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1795869518,
+     "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+     "corrections": 0,
+     "n1": 10210,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "2000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   },
+   "2": {
+    "attempt_count": 2,
+    "attempts": [
+     {
+      "at": 1795870418,
+      "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+      "date": "2026-12-09",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10234,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1795870779,
+      "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+      "date": "2026-12-09",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10234,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1795871108,
+     "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+     "nav": 10234,
+     "status": "FINAL",
+     "why": "no decided contrary reading in the correction window: the struck NAV stands"
+    },
+    "k": 2,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 2,
+    "red_micro": "2000000",
+    "reds": 1,
+    "seen": 1,
+    "settled": true,
+    "settlement": {
+     "cost_total": "4999999795000000000",
+     "funded": true,
+     "nav": 10234,
+     "orders": 2,
+     "payout_total": "2046800000000000000",
+     "pool_after": "12953198588300000000",
+     "pool_before": "9999998793300000000",
+     "q": "1023400000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1795870418,
+     "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+     "corrections": 0,
+     "n1": 10234,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "5000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   },
+   "3": {
+    "attempt_count": 1,
+    "attempts": [
+     {
+      "at": 1795871318,
+      "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+      "date": "2026-12-10",
+      "kind": "SUSPENDED",
+      "mode": "strike",
+      "nav": 0,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1795871318,
+     "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+     "nav": 0,
+     "status": "SUSPENDED",
+     "why": "the notice says dealing is suspended: every order is refunded"
+    },
+    "k": 3,
+    "marks": {
+     "decision": true,
+     "strike": false
+    },
+    "orders": 1,
+    "red_micro": "0",
+    "reds": 0,
+    "seen": 0,
+    "settled": true,
+    "settlement": {
+     "cost_total": "0",
+     "funded": null,
+     "nav": 0,
+     "orders": 1,
+     "payout_total": "0",
+     "pool_after": "12953198588300000000",
+     "pool_before": "12953198588300000000",
+     "q": "0"
+    },
+    "status": "SUSPENDED",
+    "struck": null,
+    "sub_wei": "1000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   },
+   "4": {
+    "attempt_count": 3,
+    "attempts": [
+     {
+      "at": 1795872212,
+      "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+      "date": "2026-12-11",
+      "kind": "ESTIMATED",
+      "mode": "strike",
+      "nav": 0,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1795872437,
+      "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+      "date": "2026-12-11",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10241,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1795872577,
+      "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+      "date": "2026-12-11",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10241,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1795872908,
+     "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+     "nav": 10241,
+     "status": "FINAL",
+     "why": "no decided contrary reading in the correction window: the struck NAV stands"
+    },
+    "k": 4,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 1,
+    "red_micro": "0",
+    "reds": 0,
+    "seen": 1,
+    "settled": true,
+    "settlement": {
+     "cost_total": "999999854700000000",
+     "funded": true,
+     "nav": 10241,
+     "orders": 1,
+     "payout_total": "0",
+     "pool_after": "13953198443000000000",
+     "pool_before": "12953198588300000000",
+     "q": "1024100000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1795872437,
+     "by": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c",
+     "corrections": 0,
+     "n1": 10241,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "1000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   }
+  },
+  "orders": {
+   "0": {
+    "count": 2,
+    "k": 0,
+    "orders": [
+     {
+      "amount": "3000000000000000000",
+      "cost": "2999999709400000000",
+      "i": 0,
+      "payout": "0",
+      "refund": "290600000000",
+      "result": "FILLED",
+      "shares": "2941753",
+      "side": "S",
+      "who": "0x685d7cef9d593d44956352a52f33ef3845dc9920"
+     },
+     {
+      "amount": "2000000000000000000",
+      "cost": "1999999126400000000",
+      "i": 1,
+      "payout": "0",
+      "refund": "873600000000",
+      "result": "FILLED",
+      "shares": "1961168",
+      "side": "S",
+      "who": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c"
+     }
+    ],
+    "page": 0,
+    "pages": 1
+   },
+   "1": {
+    "count": 1,
+    "k": 1,
+    "orders": [
+     {
+      "amount": "2000000000000000000",
+      "cost": "1999999957500000000",
+      "i": 0,
+      "payout": "0",
+      "refund": "42500000000",
+      "result": "FILLED",
+      "shares": "1957905",
+      "side": "S",
+      "who": "0xeb2ffe3581f3c615b960f644e671f7f096684ee7"
+     }
+    ],
+    "page": 0,
+    "pages": 1
+   },
+   "2": {
+    "count": 2,
+    "k": 2,
+    "orders": [
+     {
+      "amount": "5000000000000000000",
+      "cost": "4999999795000000000",
+      "i": 0,
+      "payout": "0",
+      "refund": "205000000000",
+      "result": "FILLED",
+      "shares": "4885675",
+      "side": "S",
+      "who": "0xeb2ffe3581f3c615b960f644e671f7f096684ee7"
+     },
+     {
+      "amount": "2000000",
+      "cost": "0",
+      "i": 1,
+      "payout": "2046800000000000000",
+      "refund": "0",
+      "result": "FILLED",
+      "shares": "0",
+      "side": "R",
+      "who": "0x685d7cef9d593d44956352a52f33ef3845dc9920"
+     }
+    ],
+    "page": 0,
+    "pages": 1
+   },
+   "3": {
+    "count": 1,
+    "k": 3,
+    "orders": [
+     {
+      "amount": "1000000000000000000",
+      "cost": "0",
+      "i": 0,
+      "payout": "0",
+      "refund": "1000000000000000000",
+      "result": "REFUNDED",
+      "shares": "0",
+      "side": "S",
+      "who": "0x8bd0db7055bffb3f541d9c9f87d099d94e59f61c"
+     }
+    ],
+    "page": 0,
+    "pages": 1
+   },
+   "4": {
+    "count": 1,
+    "k": 4,
+    "orders": [
+     {
+      "amount": "1000000000000000000",
+      "cost": "999999854700000000",
+      "i": 0,
+      "payout": "0",
+      "refund": "145300000000",
+      "result": "FILLED",
+      "shares": "976467",
+      "side": "S",
+      "who": "0xeb2ffe3581f3c615b960f644e671f7f096684ee7"
+     }
+    ],
+    "page": 0,
+    "pages": 1
+   }
+  },
+  "totals": {
+   "adds_up": true,
+   "credited": "0",
+   "days_settled": 5,
+   "days_with_orders": 5,
+   "free_shares": "10722968",
+   "held": "13953198443000000000",
+   "locked_shares": "0",
+   "locked_subscriptions": "0",
+   "orders": 7,
+   "paid_in": "18000000000000000000",
+   "pool": "13953198443000000000",
+   "readings": 11,
+   "shares_add_up": true,
+   "total_shares": "10722968",
+   "withdrawn": "4046801557000000000"
+  },
+  "pool": {
+   "floor": "0",
+   "pool": "13953198443000000000",
+   "release_allowed": false
+  },
+  "contract_balance": "17999999607200000000",
+  "holdings": {
+   "manager": {
+    "claimable": "0",
+    "free": "0",
+    "locked": "0"
+   },
+   "ann": {
+    "claimable": "0",
+    "free": "7820047",
+    "locked": "0"
+   },
+   "bob": {
+    "claimable": "0",
+    "free": "941753",
+    "locked": "0"
+   },
+   "carol": {
+    "claimable": "0",
+    "free": "1961168",
+    "locked": "0"
+   }
+  }
+ }
+}
