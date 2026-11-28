@@ -29,9 +29,10 @@ The model's only job is to copy the ISIN lines; its copy must equal what the val
 | R2 | D = every page line that prints the dealing date (year required; numeric day-month only when unambiguous; whole tokens, so 7 December is never found inside 17 December) | |
 | R3 | the NAV line is the one line in both L and D; no second full date on it | NOT_PUBLISHED, N_LATER, N_MIXED |
 | R4 | refusal words on every line of D, brackets included: negation, conditional or modal words, the estimate family (kind ESTIMATED), pricing adjustments (swing, dilution levy, bid, offer...), income events (ex, xd, dividend, distribution); "unaudited" is neutral | N_NEGATION, ESTIMATED, N_CONDITIONAL, N_STATUS |
+| R4b | on every other line of D: a word starting with correct, restat or amend refuses; a word starting with suspen (suspend, suspension) refuses unless the NAV line itself reads SUSPENDED | N_STATUS |
 | R5 | no footnote mark glued to a word of the NAV line (from the HTML render), no superscript, no *, dagger or double dagger touching a digit | N_FORMAT |
 | R6 | every number on the line (outside the ISIN and the date) is in the registered format with exactly d decimals and above 0, with "test GEN" next to it; no minus; no other currency marker | N_FORMAT |
-| R7 | exactly one template: FINAL "(final, official or dealing) NAV [filler] NUM test GEN" with one number; SUSPENDED "dealing [in Class X] suspended [for date] [until further notice]", "suspension of dealing" or "NAV calculation suspended", with no number; CORRECTED "(corrected or restated) NAV [filler] NUM test GEN (previously NUM)", two numbers, new and previous different | N_STATUS |
+| R7 | exactly one template: FINAL "(final, official or dealing) NAV [filler] NUM test GEN" with one number; SUSPENDED "dealing [in Class X] suspended [for date] [until further notice]", "suspension of dealing" or "NAV calculation suspended", with no number; CORRECTED "(corrected or restated) NAV [filler] NUM test GEN (previously NUM)", two numbers, new and previous different; every template must hold the dealing date as "for <date>" or "on <date>" | N_STATUS |
 | R8 | the template, its numbers and the dealing date in one clause (cut at ; ? ! and at ". " before a letter, not after an abbreviation; never at ":" or ","); other clauses of the line hold no digit and no class word | N_STATUS |
 
 The full tables (every word, the filler, the abbreviations, the currency markers) are returned by the `get_rules()` view.
@@ -62,6 +63,24 @@ Worked example (design note section 8; `model/worked_example.py`; the netting da
 
 Two invariants hold after every step of every money test: paid in − withdrawn = locked subscriptions + pool + credited; free shares + locked redemption shares = total shares. `totals()` returns both and says whether they add up.
 
+### Rules beyond the design
+
+Decided after phase 1, or added while building; each one can only refuse a reading, never make one:
+
+- The dealing date must stand inside the matched template as "for <date>" or "on <date>"; a date elsewhere on the NAV line refuses (N_STATUS, or N_MIXED for a second date). So "final NAV 1.0198 test GEN, next dealing day 7 December 2026" cannot price 7 December.
+- R4b: correction, restatement, amendment or suspension wording on any other line that prints the dealing date refuses (N_STATUS). One exception, ours: a suspension elsewhere (another class suspended too) does not refuse a NAV line that itself reads SUSPENDED, since both mean a refund.
+- The label may be left out only inside "(previously NUM)" of the CORRECTED template; every other number needs "test GEN" next to it.
+- "i-NAV" (with a hyphen) counts with the estimate words.
+- When several refusals hit, a fixed order decides the reason: N_NEGATION, then ESTIMATED, then N_CONDITIONAL, then N_STATUS.
+- "until further notice" is exempt inside any class's suspension template on a dated line, not only ours (else a fund-wide suspension printed class by class would refuse).
+- Extra abbreviations that do not end a clause: acc, dist, inst, est.
+- A minus glyph followed by a space before a number also refuses.
+- An ambiguous numeric date (05.12.2026, 05/12/2026) counts as a second date on the NAV line.
+- A weekday that does not match the date is a stray word and breaks the template.
+- A correction whose new and previous figures are equal refuses; a NAV line over 600 characters refuses.
+- "GEN" on its own counts as another currency marker.
+- The class name must start with "Class" and hold no digits.
+
 ## How consensus binds the money
 
 - Every value that moves money (the kind, the NAV, the previous NAV, the date) is computed by code from the validator's own render and compared exactly; there is no tolerance (our MeterReader v1 was rejected for one).
@@ -87,10 +106,10 @@ Reused, with credit: DividendDeclared (`gp-dividend/dividend-declared`) for the 
 ## Tests
 
 ```
-PYTHONPATH=. /home/claude/lcc-venv02/bin/python -m pytest tests/direct -q          # GenVM v0.2 (Studio): 270 passed
+PYTHONPATH=. /home/claude/lcc-venv02/bin/python -m pytest tests/direct -q          # GenVM v0.2 (Studio): 283 passed
 python3 tools/port_bradbury.py contracts/nav_desk.py bradbury/build/nav_desk.py --phase3
-tools/test_v6.sh /home/claude/lcc-venv06                                           # GenVM v0.6.0-rc17 (Bradbury): 270 passed
-PYTHONPATH=. /home/claude/lcc-venv02/bin/python tools/mutate.py --jobs 2           # mutation check: 137 of 137 caught
+tools/test_v6.sh /home/claude/lcc-venv06                                           # GenVM v0.6.0-rc17 (Bradbury): 283 passed
+PYTHONPATH=. /home/claude/lcc-venv02/bin/python tools/mutate.py --jobs 2           # mutation check: 145 of 145 caught (2 equivalent mutants listed in the tool)
 python3 model/worked_example.py --write                                            # the arithmetic test table
 ```
 

@@ -126,13 +126,21 @@ caught  125 two templates allowed
 caught  126 extra numbers allowed
 caught  127 '(previously' not required
 caught  128 correction to the same figure allowed
-caught  129 digits in other clauses allowed
-caught  130 class words in other clauses allowed
-caught  131 every '. ' cuts
-caught  132 '!' does not cut
-caught  133 'is' not filler
-caught  134 validator ignores the NAV
-caught  135 validator tolerates one unit
-caught  136 leader's date not checked
-caught  137 leader's correction not checked
-137 of 137 mutants caught
+caught  129 class words in other clauses allowed
+caught  130 every '. ' cuts
+caught  131 '!' does not cut
+caught  132 'is' not filler
+caught  133 date need not be inside the template
+caught  134 'on <date>' not accepted
+caught  135 R4b off
+caught  136 R4b ignores suspensions
+caught  137 R4b refuses a suspension beside a suspension
+caught  138 R4b also on the NAV line
+caught  139 R4b without 'amend'
+caught  140 R4b without 'restat'
+caught  141 R4b 'suspend' misses 'suspension'
+caught  142 validator ignores the NAV
+caught  143 validator tolerates one unit
+caught  144 leader's date not checked
+caught  145 leader's correction not checked
+145 of 145 mutants caught

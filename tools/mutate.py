@@ -162,11 +162,20 @@ MUTANTS = [
     ("extra numbers allowed", "if all_nums != nums:", "if False:"),
     ("'(previously' not required", '_seq(toks, f + 1, ("(", "previously")) == f + 3 and ', '_seq(toks, f + 1, ("(",)) == f + 2 and '),
     ("correction to the same figure allowed", "if prev == nav:", "if False:"),
-    ("digits in other clauses allowed", "if any(c in DIGITS for c in part) or any(w in CLASS_WORDS for w in _words(part)):", "if any(w in CLASS_WORDS for w in _words(part)):"),
     ("class words in other clauses allowed", "if any(c in DIGITS for c in part) or any(w in CLASS_WORDS for w in _words(part)):", "if any(c in DIGITS for c in part):"),
     ("every '. ' cuts", 'cut = ln[k:i].strip(".") not in ABBREVIATIONS', "cut = True"),
     ("'!' does not cut", 'cut = ch in ";?!"', 'cut = ch in ";?"'),
     ("'is' not filler", '(":",), ("=",), ("is",))', '(":",), ("=",))'),
+    # decisions after phase 1: the date inside the template, R4b
+    ("date need not be inside the template", 'if not any(toks[q]["t"] == "<date>" and toks[q - 1]["t"] in ("for", "on") for q in range(first + 1, end)):', "if False:"),
+    ("'on <date>' not accepted", 'toks[q - 1]["t"] in ("for", "on")', 'toks[q - 1]["t"] in ("for",)'),
+    ("R4b off", 'if any(w.startswith(STATUS_PREFIXES) for w in ws) or (kind != "SUSPENDED" and any(w.startswith(SUSPEND_PREFIX) for w in ws)):', "if False:"),
+    ("R4b ignores suspensions", ' or (kind != "SUSPENDED" and any(w.startswith(SUSPEND_PREFIX) for w in ws)):', ":"),
+    ("R4b refuses a suspension beside a suspension", '(kind != "SUSPENDED" and any(w.startswith(SUSPEND_PREFIX) for w in ws))', "any(w.startswith(SUSPEND_PREFIX) for w in ws)"),
+    ("R4b also on the NAV line", "        if x == ln:\n            continue\n        ws = _words(x)", "        ws = _words(x)"),
+    ("R4b without 'amend'", 'STATUS_PREFIXES = ("correct", "restat", "amend")', 'STATUS_PREFIXES = ("correct", "restat")'),
+    ("R4b without 'restat'", 'STATUS_PREFIXES = ("correct", "restat", "amend")', 'STATUS_PREFIXES = ("correct", "amend")'),
+    ("R4b 'suspend' misses 'suspension'", 'SUSPEND_PREFIX = "suspen"', 'SUSPEND_PREFIX = "suspend"'),
     # consensus
     ("validator ignores the NAV", 'return all(a[x] == b[x] for x in ("kind", "reason", "nav", "prev", "date"))', 'return all(a[x] == b[x] for x in ("kind", "reason", "date"))'),
     ("validator tolerates one unit", 'return all(a[x] == b[x] for x in ("kind", "reason", "nav", "prev", "date"))',
@@ -174,6 +183,11 @@ MUTANTS = [
     ("leader's date not checked", 'if r.get("reason") != "" or r.get("date") != date:', 'if r.get("reason") != "":'),
     ("leader's correction not checked", 'if k == "CORRECTED" and not (0 < nav <= MAX_NAV and 0 < prev <= MAX_NAV and nav != prev):', "if False:"),
 ]
+
+# Equivalent mutants, left out because no test can tell them apart from the contract (each rule is also enforced elsewhere):
+# - "digits in other clauses allowed" (R8): every digit on the NAV line outside the ISIN is a number counted by the
+#   template check or the dealing date, which must stand inside the template; R8's digit rule stays as a second guard.
+# - "any word before the date will do": a <date> token can enter a template only through the 'for/on <date>' filler.
 
 
 def run(i, label, src, old, new, tmp, env):

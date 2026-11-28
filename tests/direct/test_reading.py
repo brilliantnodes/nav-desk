@@ -59,7 +59,6 @@ def test_suspension_templates(mod, line):
     (f"{PREFIX}: final net asset value per share for {long_date(0)}: 1.0234 test GEN", 10234),
     (f"{PREFIX}: final NAV per unit for {long_date(0)} is 1.0234 test GEN", 10234),
     (f"{PREFIX}: final NAV of {CLASS} on {long_date(0)} = 1.0234 test GEN", 10234),
-    (f"{long_date(0)} - {FUND} (ISIN {ISIN}) final NAV per share: 1.0234 test GEN", 10234),
     (f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234test GEN", 10234),
     (f"{PREFIX}: final NAV per share for Monday, 7 December 2026: 1.0234 test GEN", 10234),
     (f"{PREFIX}: final NAV per share for 2026-12-07: 1.0234 test GEN", 10234),
@@ -268,7 +267,7 @@ def test_until_further_notice_in_another_class_suspension(mod):
     text = page(suspended_line(), f"{PREFIX_B}: dealing in Class B Acc is suspended for {long_date(0)} until further notice")
     assert kind(read(mod, text)) == "SUSPENDED"
     text = page(final_line(), f"{PREFIX_B}: dealing in Class B Acc is suspended for {long_date(0)} until further notice")
-    assert kind(read(mod, text)) == "FINAL"  # another class suspended; ours dealt
+    assert kind(read(mod, text)) == "N_STATUS"  # a suspension on another dated line refuses a FINAL reading (R4b)
     text = page(final_line(), f"{PREFIX_B}: Class B Acc closed for {long_date(0)} until further notice")
     assert kind(read(mod, text)) == "N_CONDITIONAL"
 
@@ -446,3 +445,49 @@ def test_check_result_refuses_malformed_leader_results(mod):
                 {**good, "prev": 3}, [], None):
         with pytest.raises(Exception):
             mod._check_result(bad, "2026-12-07")
+
+
+# ------------------------------------------------------------------ the date inside the template (decision after phase 1)
+
+
+@pytest.mark.parametrize("line", [
+    f"{long_date(0)} - {FUND} (ISIN {ISIN}) final NAV per share: 1.0234 test GEN",  # the date before the template
+    f"{PREFIX}: final NAV per share: 1.0234 test GEN, next dealing day {long_date(0)}",  # the date after it
+    f"{PREFIX}: final NAV per share: 1.0234 test GEN for {long_date(0)}",
+    f"{PREFIX}: corrected NAV per share: 1.0241 test GEN (previously 1.0234 test GEN), {long_date(0)}",
+    f"{PREFIX}: dealing in {CLASS} is suspended until further notice, {long_date(0)}",
+    f"{PREFIX}: final NAV per share as of {long_date(0)}: 1.0234 test GEN",  # 'as of' is not 'for' or 'on'
+])
+def test_the_date_must_be_inside_the_template(mod, line):
+    assert kind(read(mod, page(line))) == "N_STATUS"
+
+
+def test_for_and_on_the_date(mod):
+    assert kind(read(mod, page(f"{PREFIX}: final NAV per share on {long_date(0)}: 1.0234 test GEN"))) == "FINAL"
+    assert kind(read(mod, page(f"{PREFIX}: final NAV for {long_date(0)} per share: 1.0234 test GEN"))) == "FINAL"
+    assert kind(read(mod, page(f"{PREFIX}: dealing suspended on {long_date(0)}"))) == "SUSPENDED"
+
+
+# ------------------------------------------------------------------ R4b status words on the other dated lines
+
+
+@pytest.mark.parametrize("other", [
+    f"The NAV for {long_date(0)} has been corrected; see below.",
+    f"{long_date(0)}: NAVs restated.",
+    f"{long_date(0)}: the prospectus was amended.",
+    f"Dealing in the fund is suspended for {long_date(0)}.",
+    f"{PREFIX_B}: corrected NAV per share for {long_date(0)}: 0.9880 test GEN (previously 0.9876 test GEN)",
+    f"{long_date(0)}: suspension of dealing in Class B Acc",
+])
+def test_r4b_status_words_elsewhere_refuse_a_final_reading(mod, other):
+    assert kind(read(mod, page(final_line(), other))) == "N_STATUS"
+    assert kind(read(mod, page(final_line(), other.replace(long_date(0), "notice board")))) == "FINAL"  # undated: not in D
+
+
+def test_r4b_suspension_elsewhere_agrees_with_a_suspension(mod):
+    other_b = f"{PREFIX_B}: dealing in Class B Acc is suspended for {long_date(0)} until further notice"
+    assert kind(read(mod, page(suspended_line(), other_b))) == "SUSPENDED"
+    assert kind(read(mod, page(suspended_line(), f"The NAV for {long_date(0)} was corrected."))) == "N_STATUS"
+    assert kind(read(mod, page(corrected_line(), other_b))) == "N_STATUS"
+    r = read(mod, page(corrected_line(), final_line("0.9876", prefix=PREFIX_B)))
+    assert (r["kind"], r["nav"]) == ("CORRECTED", 10241)

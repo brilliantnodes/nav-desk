@@ -138,6 +138,9 @@ CORRECTED_KEYS = ("corrected", "restated")
 NAV_WORDS = (("net", "asset", "value"), ("nav",))
 UFN = ("until", "further", "notice")
 CLASS_WORDS = ("class", "classes", "series", "tranche")
+# ---- R4b: on the other dated lines (not the NAV line)
+STATUS_PREFIXES = ("correct", "restat", "amend")
+SUSPEND_PREFIX = "suspen"  # suspend, suspended, suspension
 
 # ---- R8: clauses
 ABBREVIATIONS = ("no", "nos", "co", "cl", "sch", "para", "art", "i.e", "e.g", "ie", "eg", "p.m", "a.m", "plc", "ltd", "inc", "st", "mr", "ms", "dr",
@@ -1062,6 +1065,16 @@ def _interpret(t: dict, date: str, page: str, marks, ans) -> dict:
         part = s[xa:xb]
         if any(c in DIGITS for c in part) or any(w in CLASS_WORDS for w in _words(part)):
             return _no("N_STATUS")
+    if not any(toks[q]["t"] == "<date>" and toks[q - 1]["t"] in ("for", "on") for q in range(first + 1, end)):
+        return _no("N_STATUS")  # the dealing date must be inside the template, as 'for <date>' or 'on <date>'
+    # R4b status words on the other dated lines: a correction or an amendment elsewhere always refuses;
+    # a suspension elsewhere refuses unless this line itself reads SUSPENDED (both mean a refund)
+    for x in D:
+        if x == ln:
+            continue
+        ws = _words(x)
+        if any(w.startswith(STATUS_PREFIXES) for w in ws) or (kind != "SUSPENDED" and any(w.startswith(SUSPEND_PREFIX) for w in ws)):
+            return _no("N_STATUS")
     if kind == "SUSPENDED":
         return {"kind": "SUSPENDED", "reason": "", "nav": 0, "prev": 0, "date": date}
     nav = values.get(toks[nums[0]]["a"])
@@ -1797,7 +1810,9 @@ class NavDesk(gl.Contract):
             "R7": {"FINAL": "(final|official|dealing) (nav|net asset value) [filler] NUM test GEN, exactly 1 NUM",
                    "SUSPENDED": "dealing [in <class>] suspended | suspension of dealing [in <class>] | (nav|net asset value) calculation suspended; [for <date>] [until further notice]; 0 NUM",
                    "CORRECTED": "(corrected|restated) (nav|net asset value) [filler] NUM test GEN (previously NUM [test GEN]), exactly 2 NUM, new different from previous",
-                   "filler": "per share, per unit, (of) <class>, for/on <date>, ':', '=', 'is'", "rule": "exactly one template must match, else N_STATUS"},
+                   "filler": "per share, per unit, (of) <class>, for/on <date>, ':', '=', 'is'", "rule": "exactly one template must match, else N_STATUS; it must hold for/on <date>"},
+            "R4b": "on every other line that prints the dealing date: a word starting with correct, restat or amend refuses (N_STATUS); a word starting with suspen (suspend, suspension) refuses unless the NAV line itself reads SUSPENDED",
+            "date_in_template": "the dealing date must stand inside the matched template as 'for <date>' or 'on <date>', else N_STATUS",
             "R8": "clauses split at ; ? ! and '. ' before a letter (not after an abbreviation), never at ':' or ','; the template, every NUM and the dealing date in one clause; other clauses hold no digit and no class word: else N_STATUS",
             "abbreviations": list(ABBREVIATIONS), "class_words": list(CLASS_WORDS), "currency_codes": list(CURRENCY_CODES), "currency_symbols": list(CURRENCY_SYMBOLS),
             "agreement": "exact on kind, reason, NAV, previous NAV and date",
