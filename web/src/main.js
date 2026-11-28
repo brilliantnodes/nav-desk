@@ -1,12 +1,33 @@
 import { createClient, createAccount, generatePrivateKey, abi } from "genlayer-js";
 import { studionet } from "genlayer-js/chains";
 // Studio refuses a write without a fee distribution: writes go through genlayer-js 2 with a fee estimate.
-import { createClient as createWriter, createAccount as createAccountW } from "genlayer-js-studio";
+import { createClient as createWriter, createAccount as createAccountW, encodeExternalMessageFeeParams } from "genlayer-js-studio";
 import { studionet as studionetW } from "genlayer-js-studio/chains";
 import { TRY_ADDRESS, EXPLORER } from "./config.js";
 
 const ADDRESS = new URLSearchParams(location.search).get("contract") || TRY_ADDRESS;
-const studioFees = async (w) => { const f = await w.estimateTransactionFees(); return { distribution: f.distribution, feeValue: f.feeValue }; };
+// Fees, as tools/studio.py does: a write that posts the contract's own finality message (strike, confirm,
+// close, remark) needs Studio's simulated estimate, which includes that message's allocation; without it
+// Studio cannot run the validators. A withdrawal carries an allocation for the transfer to the caller.
+const POSTS_MESSAGES = new Set(["strike", "confirm", "close", "remark"]);
+const PAYOUT_GAS = 100000n, PAYOUT_GAS_PRICE = 1000000000n;
+async function studioFees(who, functionName, args, value) {
+  let e = null;
+  if (functionName === "withdraw") {
+    e = await who.client.estimateTransactionFees({ messageAllocations: [{ messageType: 0, onAcceptance: false, recipient: who.address, budget: PAYOUT_GAS * PAYOUT_GAS_PRICE, feeParams: encodeExternalMessageFeeParams({ gasLimit: PAYOUT_GAS, maxGasPrice: PAYOUT_GAS_PRICE }) }] });
+  } else if (POSTS_MESSAGES.has(functionName)) {
+    for (let i = 0; i < 4 && !e; i++) {
+      try { e = await who.client.estimateTransactionFeesForWrite({ address: ADDRESS, functionName, args, value: value || 0n }); }
+      catch { await new Promise((r) => setTimeout(r, 4000)); }
+    }
+    if (!e) e = await who.client.estimateTransactionFees();
+  } else {
+    e = await who.client.estimateTransactionFees();
+  }
+  const f = { distribution: e.distribution, feeValue: e.feeValue };
+  if (e.messageAllocations) f.messageAllocations = e.messageAllocations;
+  return f;
+}
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = String(text); return n; };
 const link = (href, text) => { const a = el("a", null, text); if (/^https?:\/\//i.test(href)) { a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer nofollow"; } return a; };
@@ -126,7 +147,7 @@ async function send(who, functionName, args, value, what) {
   $("life").hidden = false; $("life-what").textContent = what; $("life-hash").replaceChildren(); $("life-note").textContent = "Signing in this browser…"; drawSteps("", false);
   $("life").scrollIntoView({ behavior: "smooth", block: "nearest" });
   let hash, err;
-  try { hash = await who.client.writeContract({ address: ADDRESS, functionName, args, value: value || 0n, fees: await studioFees(who.client) }); } catch (e) { err = e; }
+  try { hash = await who.client.writeContract({ address: ADDRESS, functionName, args, value: value || 0n, fees: await studioFees(who, functionName, args, value) }); } catch (e) { err = e; }
   if (err) { drawSteps("SENT", true); $("life-note").textContent = `The network did not confirm the send (${short(err)}). It may or may not have gone out, so this page does not resend it: press Refresh in a minute and look before trying again.`; busy = false; return null; }
   $("life-hash").append(el("span", null, "Transaction: "), el("code", null, hash), el("span", null, " · "), link(`${EXPLORER}/tx/${hash}`, "view on the explorer"));
   drawSteps("SENT", false);
