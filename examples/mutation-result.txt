@@ -1,0 +1,138 @@
+caught    1 ISIN check digit ignored
+caught    2 QZ prefix not required
+caught    3 t0 may be in the past
+caught    4 offsets may be equal
+caught    5 one printed decimal allowed
+caught    6 thousands separator equal to the decimal one
+caught    7 url placeholders not required
+caught    8 placeholder in the host allowed
+caught    9 private hosts allowed
+caught   10 currency label not checked
+caught   11 unknown field allowed
+caught   12 class name need not start with Class
+caught   13 open day at t0 is day 0
+caught   14 orders after the last day
+caught   15 clock runs back
+caught   16 strike a minute before publish
+caught   17 strike at the strike close
+caught   18 confirm a minute early
+caught   19 confirm at the window close
+caught   20 close an OPEN day early
+caught   21 close a STRUCK day early
+caught   22 period in seconds lost
+caught   23 dealing date one day off
+caught   24 refused subscription kept
+caught   25 minimum subscription ignored
+caught   26 two orders per investor per day
+caught   27 41 orders per day
+caught   28 minimum redemption ignored
+caught   29 redeem more than held
+caught   30 redeemed shares not locked
+caught   31 subscription cash not locked
+caught   32 subscription not counted as paid in
+caught   33 anyone adds to the pool
+caught   34 reserve not added to the pool
+caught   35 anyone releases
+caught   36 release when disabled
+caught   37 release below the floor
+caught   38 release with a day past its cut-off unsettled
+caught   39 release not credited
+caught   40 an estimate strikes
+caught   41 suspension at strike ignored
+caught   42 a strike by correction not counted
+caught   43 any FINAL seen as the same
+caught   44 correction of another figure applied
+caught   45 second correction applied
+caught   46 suspension in the window ignored
+caught   47 estimate in the window not contrary
+caught   48 no reading in the window is contrary
+caught   49 correction keeps the old price
+caught   50 close prices at a fixed figure
+caught   51 same corrected figure not seen
+caught   52 a STRUCK day struck again
+caught   53 a decided day confirmed again
+caught   54 attempts unbounded
+caught   55 q for four decimals only
+caught   56 shares rounded up
+caught   57 refund not credited
+caught   58 exactly funded counted unfunded
+caught   59 day's subscription cash not used for redemptions
+caught   60 unfunded redemptions paid
+caught   61 unfunded payouts taken from the pool
+caught   62 redeemed shares not burned
+caught   63 returned shares not freed
+caught   64 subscription cash left locked
+caught   65 refunded day credits nothing
+caught   66 refunded day moves the pool
+caught   67 A below q marked filled
+caught   68 settle an undecided day
+caught   69 settle without the strike's mark
+caught   70 settle without any mark
+caught   71 a day settled twice
+caught   72 anyone marks finality
+caught   73 strike mark ignores the hash
+caught   74 decision mark ignores the hash
+caught   75 remark re-posts a strike mark already there
+caught   76 decision mark not posted
+caught   77 strike mark not posted
+caught   78 withdraw above the credit
+caught   79 withdraw does not debit
+caught   80 withdrawal not counted
+caught   81 administrator's name not checked
+caught   82 administrator's name anywhere
+caught   83 long page cut instead of refused
+caught   84 delimiters left in the page
+caught   85 too many ISIN lines allowed
+caught   86 copy not compared
+caught   87 copy compared as a set
+caught   88 copy may be a subset
+caught   89 second ISIN on a line allowed
+caught   90 later date not seen
+caught   91 two NAV lines for the day
+caught   92 second date on the line allowed
+caught   93 ambiguous numeric dates not counted
+caught   94 ambiguous numeric date guessed
+caught   95 whole-token dates off
+caught   96 weekday not checked
+caught   97 negation off
+caught   98 estimate off
+caught   99 conditional off
+caught  100 pricing and income words off
+caught  101 'no' before a digit a negation
+caught  102 'may' next to a digit a condition
+caught  103 'until further notice' never exempt
+caught  104 'until further notice' exempt anywhere
+caught  105 expect* and intend* off
+caught  106 'subject to' and 'to be' off
+caught  107 'under review' and 'i-nav' off
+caught  108 refusal words on the NAV line only
+caught  109 contractions not read
+caught  110 'est' not an estimate
+caught  111 'swing' not refused
+caught  112 'ex' not refused
+caught  113 footnote marks from the HTML off
+caught  114 superscripts allowed
+caught  115 *, daggers touching a digit allowed
+caught  116 decimals not exact
+caught  117 zero NAV allowed
+caught  118 minus allowed
+caught  119 label not required
+caught  120 letter glued before a number
+caught  121 letter glued after a number
+caught  122 other currency allowed
+caught  123 thousands grouping not enforced
+caught  124 leading zero allowed
+caught  125 two templates allowed
+caught  126 extra numbers allowed
+caught  127 '(previously' not required
+caught  128 correction to the same figure allowed
+caught  129 digits in other clauses allowed
+caught  130 class words in other clauses allowed
+caught  131 every '. ' cuts
+caught  132 '!' does not cut
+caught  133 'is' not filler
+caught  134 validator ignores the NAV
+caught  135 validator tolerates one unit
+caught  136 leader's date not checked
+caught  137 leader's correction not checked
+137 of 137 mutants caught

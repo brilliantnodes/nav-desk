@@ -656,7 +656,15 @@ def _ufn(toks: list, i: int) -> int:
  e = _seq(toks, i, UFN)
  return e if e >= 0 else i
 
-def _templates(toks: list, cls: tuple) -> list:
+def _any_class(toks: list, i: int) -> int:
+ if _seq(toks, i, ('class',)) < 0:
+  return -1
+ j = i + 1
+ while j < len(toks) and j <= i + 4 and toks[j]['t'].isalnum() and (toks[j]['t'] not in ('is', 'suspended', 'for', 'on', 'until')):
+  j += 1
+ return j if j > i + 1 else -1
+
+def _templates(toks: list, cls: tuple, any_class: bool=False) -> list:
  out = []
  num = lambda q, lab=True: q < len(toks) and toks[q]['t'] == '<num>' and (toks[q]['lab'] or not lab)
  for i in range(len(toks)):
@@ -677,14 +685,14 @@ def _templates(toks: list, cls: tuple) -> list:
   if w == 'dealing':
    j = _fillers(toks, i + 1, cls)
    if _seq(toks, j, ('in',)) >= 0:
-    e = _seq(toks, j + 1, cls)
+    e = _any_class(toks, j + 1) if any_class else _seq(toks, j + 1, cls)
     j = _fillers(toks, e, cls) if e >= 0 else -1
    if j >= 0 and _seq(toks, j, ('suspended',)) >= 0:
     susp = j + 1
   elif _seq(toks, i, ('suspension', 'of', 'dealing')) >= 0:
    j = i + 3
    if _seq(toks, j, ('in',)) >= 0:
-    e = _seq(toks, j + 1, cls)
+    e = _any_class(toks, j + 1) if any_class else _seq(toks, j + 1, cls)
     j = e if e >= 0 else -1
    susp = j
   elif _nav_word(toks, i) >= 0:
@@ -708,7 +716,7 @@ def _refusal(line: str, date_spans: list, cls: tuple) -> set:
  found = set()
  s = _blank(line, [(a, b) for a, b, _x in _isin_spans(line)])
  toks = _stream(s, [(a, b) for a, b, _iso in date_spans]) if 'until' in w else []
- exempt = sum((1 for m in _templates(toks, cls) if m[0] == 'SUSPENDED' and m[4] >= 0)) if toks else 0
+ exempt = sum((1 for m in _templates(toks, cls, any_class=True) if m[0] == 'SUSPENDED' and m[4] >= 0)) if toks else 0
  untils = 0
  for k, x in enumerate(w):
   nxt = w[k + 1] if k + 1 < len(w) else ''
@@ -841,8 +849,6 @@ def _interpret(t: dict, date: str, page: str, marks, ans) -> dict:
   part = s[xa:xb]
   if any((c in DIGITS for c in part)) or any((w in CLASS_WORDS for w in _words(part))):
    return _no('N_STATUS')
- if not (ca <= mine[0][0] and mine[0][1] <= cb):
-  return _no('N_STATUS')
  if kind == 'SUSPENDED':
   return {'kind': 'SUSPENDED', 'reason': '', 'nav': 0, 'prev': 0, 'date': date}
  nav = values.get(toks[nums[0]]['a'])

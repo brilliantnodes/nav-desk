@@ -1,3 +1,119 @@
 # NAV Desk
 
-Tokenized fund orders filled at the published NAV per share, read by GenLayer validators. Work in progress. Fictional funds, test GEN only.
+A tokenized fund's dealing desk on GenLayer: subscriptions and redemptions are filled at the next published NAV per share, which five validators read from the fund administrator's public NAV notice. The model only copies lines from the page; plain Python applies the fund's dealing rules and computes every amount. Fictional fund, administrator and figures; test GEN only; not investment advice.
+
+This is the contract part (draft for phase 1). The web page and the article are written separately.
+
+## The problem
+
+Open-ended funds deal on forward pricing: an order placed before the cut-off is filled at the NAV per share struck after it, so nobody can know the price their order will get. A fund put on chain needs that NAV on chain, and it needs the words around it too. An administrator's notice says more than a number: the figure can be estimated, the fund can be suspended, yesterday's figure can be corrected, a price can be swing-adjusted or ex-dividend. A NAV feed (for example an oracle NAV data feed) carries a number from an integration with the administrator; it does not carry "estimated", "suspended" or "corrected (previously 1.0234)", and the dealing rules that depend on those words stay off chain.
+
+NAV Desk reads the public notice itself, with no integration, and keeps the dealing rules on chain: forward pricing, suspension, correction, netting, equal treatment, settlement and refunds.
+
+## How it works
+
+1. **Terms, frozen at deploy.** The fund and share class, its ISIN (QZ prefix: a user-assigned code, so no real ISIN starts with it; check digit verified), the administrator's name as its notices print it, the notice URL template (filled with the day number and the dealing date), how the notice prints numbers (decimal separator, thousands separator or none, exactly d decimals, 2 to 6), the label "test GEN" (1 test GEN stands for 1 unit of the fund's currency), the minimum orders, the pool's floor and whether the manager may release pool cash. The calendar is periodic: day k = 0 ... K-1 has the dealing date D0 + k days and the UTC times t0 + k·P + offsets for the cut-off, the publish time, the strike close, the correction window's opening and its close. Real-world example: daily dealing, NAV published the next morning, correction window to T+3. The try contract: P = 20 minutes, publish at +2, strike close +8, correction window +8 to +14, 5,000 days (about 69 days).
+2. **Orders go to the open day.** The open day is the first day whose cut-off is still ahead of the contract's clock. `subscribe()` pays test GEN; `redeem(shares)` locks micro-shares (10^-6 share). One subscription and one redemption per investor per day, 40 orders per day at most. A refused payment is credited back, never lost; payable methods never raise.
+3. **Strike.** From the publish time to the strike close anyone may call `strike(day)`. Every validator renders the notice page itself. Its model copies every line of the page that holds the ISIN, and nothing else. Plain Python then reads the validator's own render (rules R0 to R8 below) and returns a kind (FINAL, CORRECTED, SUSPENDED, ESTIMATED, or no reading with a reason), the NAV and the previous NAV as exact integers, and the dealing date. Validators accept the leader's result only if it is exactly their own.
+4. **Confirm.** In the correction window anyone may call `confirm(day)`: the validators read the notice again. The same figure is recorded as seen; a correction of the struck figure re-prices the day (once); a suspension, a different figure, another correction or an estimate is contrary evidence and the day is refunded.
+5. **Close and settle.** `close(day)` decides by time only. `settle_next()` settles the earliest unsettled day with orders once the transactions that decided it are finalized on the network. Money is credited; `withdraw()` sends it.
+
+### Reading the notice (R0 to R8)
+
+The model's only job is to copy the ISIN lines; its copy must equal what the validator's own code finds on the page. Everything else is code on that validator's own render.
+
+| Rule | What code checks | Refusal |
+|---|---|---|
+| R0 | the page is not empty, not over 20,000 characters, and prints the administrator's name as whole words in its first 8 lines | N_DARK, N_TOO_LONG, N_WRONG_PAGE |
+| R1 | L = every line holding the ISIN as a whole token (at most 12); the model's copy equals L as a multiset; no line in L names a second ISIN | N_TOO_MANY, N_INCOMPLETE, N_MIXED |
+| R2 | D = every page line that prints the dealing date (year required; numeric day-month only when unambiguous; whole tokens, so 7 December is never found inside 17 December) | |
+| R3 | the NAV line is the one line in both L and D; no second full date on it | NOT_PUBLISHED, N_LATER, N_MIXED |
+| R4 | refusal words on every line of D, brackets included: negation, conditional or modal words, the estimate family (kind ESTIMATED), pricing adjustments (swing, dilution levy, bid, offer...), income events (ex, xd, dividend, distribution); "unaudited" is neutral | N_NEGATION, ESTIMATED, N_CONDITIONAL, N_STATUS |
+| R5 | no footnote mark glued to a word of the NAV line (from the HTML render), no superscript, no *, dagger or double dagger touching a digit | N_FORMAT |
+| R6 | every number on the line (outside the ISIN and the date) is in the registered format with exactly d decimals and above 0, with "test GEN" next to it; no minus; no other currency marker | N_FORMAT |
+| R7 | exactly one template: FINAL "(final, official or dealing) NAV [filler] NUM test GEN" with one number; SUSPENDED "dealing [in Class X] suspended [for date] [until further notice]", "suspension of dealing" or "NAV calculation suspended", with no number; CORRECTED "(corrected or restated) NAV [filler] NUM test GEN (previously NUM)", two numbers, new and previous different | N_STATUS |
+| R8 | the template, its numbers and the dealing date in one clause (cut at ; ? ! and at ". " before a letter, not after an abbreviation; never at ":" or ","); other clauses of the line hold no digit and no class word | N_STATUS |
+
+The full tables (every word, the filler, the abbreviations, the currency markers) are returned by the `get_rules()` view.
+
+### Outcomes
+
+| When | Reading | Result |
+|---|---|---|
+| strike | FINAL N | STRUCK at N |
+| strike | CORRECTED new (previously prev) | STRUCK at new; prev recorded; counts as the day's one correction |
+| strike | SUSPENDED | SUSPENDED: every order refunded |
+| strike | ESTIMATED or no reading | nothing; read again in the window |
+| confirm | FINAL N1, or CORRECTED with new = N1 | seen: recorded, nothing changes |
+| confirm | CORRECTED with previous = N1 (first correction) | FINAL at the new figure; the window ends |
+| confirm | SUSPENDED | SUSPENDED: refunded |
+| confirm | FINAL N other than N1, any other CORRECTED, a second correction, ESTIMATED | CONFLICT: refunded |
+| confirm | no reading (page down, not published, refused wording) | nothing |
+| close | OPEN after the strike close | UNDECIDED: refunded |
+| close | STRUCK after the correction window | FINAL at N1: the published NAV stands on silence |
+
+Whoever calls first cannot choose the outcome: a decided reading is the same for every validator, and contrary decided evidence in the window always refunds or re-prices.
+
+### Settlement, exact
+
+q = N · 10^(12 − d) wei per micro-share (an integer for d ≤ 6). A subscription of A wei buys A // q micro-shares at a cost of shares · q; the rest is credited back (A < q: all of it). A redemption of S micro-shares pays S · q. With C the day's costs and P its payouts: if P ≤ R + C (R the pool), every order is filled and the pool becomes R + C − P; otherwise subscriptions are filled, every redemption's shares are returned whole and the pool becomes R + C (all or nothing, so equal treatment; a pro-rata gate is Milestone work). A suspended, conflicting or undecided day refunds every subscription in full and returns every redemption's shares; the pool does not move.
+
+Worked example (design note section 8; `model/worked_example.py`; the netting day of the live run): d = 4, N = 10234 (1.0234 test GEN), q = 1,023,400,000,000 wei. Ann subscribes 5 GEN: 4,885,675 micro-shares, cost 4,999,999,795,000,000,000 wei, 205,000,000,000 wei credited back. Bob redeems 2,000,000 micro-shares (bought on an earlier day): payout 2,046,800,000,000,000,000 wei. The pool moves by + 4,999,999,795,000,000,000 − 2,046,800,000,000,000,000.
+
+Two invariants hold after every step of every money test: paid in − withdrawn = locked subscriptions + pool + credited; free shares + locked redemption shares = total shares. `totals()` returns both and says whether they add up.
+
+## How consensus binds the money
+
+- Every value that moves money (the kind, the NAV, the previous NAV, the date) is computed by code from the validator's own render and compared exactly; there is no tolerance (our MeterReader v1 was rejected for one).
+- The model's words are never stored. It only copies lines, and its copy must equal what code finds on the page, so a model that drops, adds or changes a line gives N_INCOMPLETE, never a figure. A planted instruction cannot change a number: numbers are read by code, and an instruction on the NAV line adds words or numbers that refuse the line.
+- The notice is read at least twice where money moves: the strike and the correction window. A struck figure stands only if no decided contrary reading came in the window.
+- Settlement waits for finality: the strike and the decision each post a mark to the contract itself with `emit(on="finalized")`; the network runs it only once that transaction is finalized, appeals included, and `settle_next` needs both marks. `remark(day)` posts a lost mark again. Withdrawals are transfers sent at finality.
+- Time: one clock, the maximum of the stored clock and the transaction's timestamp; it never runs back; no method takes a time argument. Forward pricing rests on the network stamping a transaction at its send time (measured on Studio; to re-check on Bradbury).
+- Studio finalizes in 1 to 2 seconds, so protocol appeals (`appealTransaction`) are not shown live; they are the next step on Bradbury.
+
+## What is new compared with ReportReader and NAV feeds
+
+| | NAV feed (oracle) | ReportReader (our accepted IC) | NAV Desk |
+|---|---|---|---|
+| Source | an integration with the administrator | a public report page | the administrator's public NAV notice |
+| What is read | a number | a figure (NAV per share) | the NAV line and every line that prints the dealing date, with its wording |
+| Estimated, suspended, corrected, swing, ex-dividend | not carried | not read | closed tables: refuse, suspend, re-price or refund |
+| Dealing rules | off chain | none (a reading) | on chain: forward pricing, cut-off, correction window, netting, all-or-nothing funding, refunds |
+| Money | none | none | subscriptions, redemptions, a cash pool, exact integer settlement, pull payments |
+| Seen twice | no | no | strike and correction window |
+
+Reused, with credit: DividendDeclared (`gp-dividend/dividend-declared`) for the date parser and its forms, whole-token matching, the number grammar (`_number_value`), the currency marker sets, footnote marks from the HTML render (`_glued_marks`), the finality marks and `remark`, the monotonic clock and totals; CouponCover (`gp-coupon/coupon-cover`) for the copy-equals-page completeness rule, ISIN tokens, clause splitting with abbreviations, text normalisation, URL checks, the JavaScript page switch and the live, verify, mutation, port and v0.6 test tools; ReportReader and LaunchClaimChecker v2 for page cleaning and delimiters, pull payments and `totals()`.
+
+## Tests
+
+```
+PYTHONPATH=. /home/claude/lcc-venv02/bin/python -m pytest tests/direct -q          # GenVM v0.2 (Studio): 270 passed
+python3 tools/port_bradbury.py contracts/nav_desk.py bradbury/build/nav_desk.py --phase3
+tools/test_v6.sh /home/claude/lcc-venv06                                           # GenVM v0.6.0-rc17 (Bradbury): 270 passed
+PYTHONPATH=. /home/claude/lcc-venv02/bin/python tools/mutate.py --jobs 2           # mutation check: 137 of 137 caught
+python3 model/worked_example.py --write                                            # the arithmetic test table
+```
+
+- `tests/direct/test_reading.py`: every rule R0 to R8 and the traps of the design: estimated, swing, ex-dividend, history rows, a second share class, corrections, suspensions with and without the date, negation, conditionals, footnote marks, decimal commas, d = 2 to 6, 7 December against 17 December, planted instructions (on the NAV line, and one closing the data block), a model that obeys a hiding instruction.
+- `tests/direct/test_desk.py`: the terms, the clock and the open day, the windows and their edges, overlapping windows, every outcome of the table above, consensus (a validator that renders another page, a forged leader result), a page switched between send and render, every settlement path (the arithmetic table to the wei, unfunded, A < q, refunded days), finality marks, the pool, withdrawals, the 40-order cap and one order per investor per day, refused payments credited back, and a full 40-order day (20 subscriptions, 20 redemptions) settled in one `settle_next` transaction: 12 ms on GenVM v0.2 and 13 ms on v0.6 in direct mode (`examples/full-day-settle-v02.json`, `-v06.json`; direct mode does not meter gas, so the gas of that transaction is to be measured on Studio).
+- `tests/direct/test_pages.py`: the generated notice pages read at every moment of their day, the try pages' special-day rule, and the recorded run's five days end to end with each page rendered at the moment of each transaction.
+
+## The try contract and the pages
+
+`tools/make_pages.py run <tag>` writes the recorded run's pages (days 0 to 4); `tools/make_pages.py try <tag> --days K` writes one page per day of the try contract. Each page reads t0 and the period from its own address (the contract's URL template carries them) and shows the notice of the moment: "not yet published" before the publish time; the day's notice from it; on special days a second switch (k mod 8 = 3: an estimate becomes final at +5 min, inside the strike window; k mod 8 = 5: the figure is corrected at +10 min, inside the correction window; k mod 8 = 7: suspended). `tools/deploy_try.py` deploys the try contract with a standing pool and release disabled and writes `config/try.json`.
+
+## Limits, stated plainly
+
+- The administrator's page is trusted: a false notice that follows the templates is read as true.
+- The manager cannot be forced to invest or sell; the pool only pays redemptions it can cover in full on the day.
+- The order book is public before the strike.
+- The pre-generated test pages hold their future test NAVs in their page source (moves are kept small).
+- A correction outside the window or outside the template is not applied; one correction per day (a second gives CONFLICT).
+- English templates only; accumulation share classes without swing pricing only.
+- Orders are capped at 40 per day; a full day refuses orders (credited back).
+- Shares cannot be transferred, and are frozen once the last day has passed.
+- Test GEN only; nothing here is investment advice.
+
+## Live results on Studio
+
+Phase 2: the four recorded cases (netting day, corrected day, suspended day, estimated then final) are run by `tools/live.py` once the pages are published, checked by `tools/verify.py`, and their tables are written from the JSON records in `examples/`.

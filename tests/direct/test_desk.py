@@ -46,7 +46,7 @@ def bad(**over):
 
 TERM_REFUSALS = [
     (bad(isin="QZHRBLGB0A11"), "valid check digit"),
-    (bad(isin="GBHRBLGB0A15"), "QZ ISIN"),
+    (bad(isin="ZZHRBLGB0A11"), "QZ ISIN"),  # a valid check digit, but not QZ
     (bad(fund_name=""), "fund_name is required"),
     (bad(fund_name="A" * 81), "at most 80"),
     (bad(administrator="x{y}"), "plain text"),
@@ -523,6 +523,7 @@ def test_mark_final_only_from_the_contract_and_only_with_the_hash(env, mod):
     env.vm.sender = env.vm._contract_address
     assert env.c.mark_final(0, "decision", "0" * 64)["ok"] is False
     assert env.c.mark_final(0, "other", "0" * 64)["ok"] is False
+    assert env.c.mark_final(0, "strike", "0" * 64)["ok"] is False
     env.msgs[:] = msgs
     out = deliver(env)
     assert [o[1]["ok"] for o in out] == [True, True]
@@ -633,9 +634,13 @@ def test_a_full_40_order_day_settles_in_one_transaction(direct_vm, direct_deploy
     assert all(o["result"] == "FILLED" for p in (0, 1) for o in e.c.orders(1, p)["orders"])
     with capsys.disabled():
         print(f"\n  full 40-order day: settle_next ran in {ms:.0f} ms (direct mode)")
-    out = Path(__file__).resolve().parents[2] / "examples" / f"full-day-settle-{'v06' if 'bradbury' in __import__('os').environ.get('ND_CONTRACT', '') else 'v02'}.json"
+    which = __import__("os").environ.get("ND_CONTRACT", "contracts/nav_desk.py")
+    if which not in ("contracts/nav_desk.py", "bradbury/build/nav_desk.py"):
+        return  # a mutant: nothing recorded
+    out = Path(__file__).resolve().parents[2] / "examples" / f"full-day-settle-{'v06' if 'bradbury' in which else 'v02'}.json"
     out.write_text(json.dumps({"orders": 40, "subscriptions": 20, "redemptions": 20, "settle_ms_direct_mode": round(ms, 1),
-                               "note": "one settle_next transaction, direct mode (no gas metering in direct mode)"}, indent=1) + "\n")
+                               "genvm": "v0.6.0-rc17" if "bradbury" in which else "v0.2 (Studio)",
+                               "note": "one settle_next transaction, wall-clock time in direct mode (direct mode does not meter gas)"}, indent=1) + "\n")
 
 
 # ------------------------------------------------------------------ the recorded-run cases, in direct mode
@@ -686,3 +691,21 @@ def test_overlapping_windows(direct_vm, direct_deploy, accounts):
     call(e, "close", 1, when=c1["confirm_close"])
     deliver(e)
     assert settle(e)["day"] == 0 and settle(e)["day"] == 1
+
+
+def test_attempts_kept_are_capped(env):
+    day_with(env, 0)
+    for i in range(21):
+        r = strike(env, 0, page(estimated_line()), when=cal(0)["publish"] + 10 + i)
+        assert r["status"] == "OPEN"
+    d = env.c.day(0)
+    assert d["attempt_count"] == 21 and len(d["attempts"]) == 20 and env.c.totals()["readings"] == 21
+
+
+def test_struck_by_a_correction_closes_at_the_corrected_nav(env):
+    day_with(env, 0, value=5 * G)
+    strike(env, 0, page(corrected_line("1.0241", "1.0234")))
+    close(env, 0)
+    deliver(env)
+    r = settle(env)
+    assert r["nav"] == 10241 and r["q"] == str(10241 * 10**8)

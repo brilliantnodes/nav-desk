@@ -1,0 +1,81 @@
+{
+ "tag": "r1",
+ "mode": "run",
+ "dealing_date_0": "2026-12-07",
+ "decimals": 4,
+ "url_template": "https://nav-desk.brilliantnodes.com/notices/r1/{k}-{date}.html?t0=<unix>&p=<minutes>",
+ "switch_minutes": {
+  "publish": 2,
+  "estimate_to_final": 5,
+  "correction": 10
+ },
+ "days": 5,
+ "bytes": 12994,
+ "sha256_of_all_pages": "bea5617421383a93299bbc0da6bb8d6f7ff301f32e3cdc78a40e2adc362fda2d",
+ "pages": [
+  {
+   "k": 0,
+   "date": "2026-12-07",
+   "kind": "final",
+   "file": "0-2026-12-07.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r1/0-2026-12-07.html",
+   "expect": {
+    "strike": "FINAL 10198",
+    "confirm": "seen",
+    "close": "FINAL 10198"
+   },
+   "case": "seed"
+  },
+  {
+   "k": 1,
+   "date": "2026-12-08",
+   "kind": "corrected",
+   "file": "1-2026-12-08.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r1/1-2026-12-08.html",
+   "expect": {
+    "strike": "FINAL 10210",
+    "confirm_before_+10min": "seen",
+    "confirm_from_+10min": "CORRECTED 10215 (previously 10210): FINAL 10215"
+   },
+   "case": "corrected"
+  },
+  {
+   "k": 2,
+   "date": "2026-12-09",
+   "kind": "final",
+   "file": "2-2026-12-09.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r1/2-2026-12-09.html",
+   "expect": {
+    "strike": "FINAL 10234",
+    "confirm": "seen",
+    "close": "FINAL 10234"
+   },
+   "case": "netting"
+  },
+  {
+   "k": 3,
+   "date": "2026-12-10",
+   "kind": "suspended",
+   "file": "3-2026-12-10.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r1/3-2026-12-10.html",
+   "expect": {
+    "strike": "SUSPENDED: every order refunded"
+   },
+   "case": "suspended"
+  },
+  {
+   "k": 4,
+   "date": "2026-12-11",
+   "kind": "est_final",
+   "file": "4-2026-12-11.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r1/4-2026-12-11.html",
+   "expect": {
+    "strike_before_+5min": "ESTIMATED (nothing)",
+    "strike_from_+5min": "FINAL 10241",
+    "close": "FINAL 10241"
+   },
+   "case": "estimated-then-final"
+  }
+ ],
+ "pages_listed": 5
+}

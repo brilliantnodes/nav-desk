@@ -84,7 +84,7 @@ def test_restated_and_unlabelled_previous(mod):
 
 def test_r0_dark_and_wrong_page(mod):
     assert kind(read(mod, "")) == "N_DARK"
-    assert kind(read(mod, " \n​\n \n")) == "N_DARK"
+    assert kind(read(mod, " \n\u200b\n \n")) == "N_DARK"
     assert kind(read(mod, page(final_line(), head=["Ostvik Fund Services", "Daily NAV notices"]))) == "N_WRONG_PAGE"
     head = ["x"] * 8 + [ADMIN]
     assert kind(read(mod, page(final_line(), head=head))) == "N_WRONG_PAGE"  # name below the first 8 lines
@@ -210,6 +210,8 @@ def test_r3_second_full_date_on_the_line(mod):
     assert kind(read(mod, text)) == "N_MIXED"
     text = page(f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234 test GEN, published 05.12.2026")
     assert kind(read(mod, text)) == "N_MIXED"  # an ambiguous numeric date still counts as a date
+    text = page(f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234 test GEN, published 05/12/2026")
+    assert kind(read(mod, text)) == "N_MIXED"
 
 
 # ------------------------------------------------------------------ R4 refusal words
@@ -227,7 +229,7 @@ def test_r3_second_full_date_on_the_line(mod):
     ("flash", "ESTIMATED"), ("iNAV", "ESTIMATED"), ("i-NAV", "ESTIMATED"), ("IOPV", "ESTIMATED"), ("under review", "ESTIMATED"),
     ("swing", "N_STATUS"), ("swung", "N_STATUS"), ("dilution levy", "N_STATUS"), ("swing-adjusted", "N_STATUS"), ("bid", "N_STATUS"),
     ("offer", "N_STATUS"), ("mid", "N_STATUS"), ("spread", "N_STATUS"),
-    ("ex-dividend", "N_STATUS"), ("xd", "N_STATUS"), ("cum", "N_STATUS"), ("dividend", "N_STATUS"), ("distribution", "N_STATUS"),
+    ("ex-dividend", "N_STATUS"), ("ex 7 Dec", "N_STATUS"), ("xd", "N_STATUS"), ("cum", "N_STATUS"), ("dividend", "N_STATUS"), ("distribution", "N_STATUS"),
 ])
 def test_r4_refusal_words_on_the_nav_line(mod, word, expect):
     text = page(f"{PREFIX}: final NAV per share for {long_date(0)} ({word}): 1.0234 test GEN")
@@ -262,6 +264,15 @@ def test_r4_until_further_notice_only_inside_a_suspension(mod):
     assert kind(read(mod, page(f"{PREFIX}: dealing in {CLASS} is suspended for {long_date(0)} until further notice, until Friday"))) == "N_CONDITIONAL"
 
 
+def test_until_further_notice_in_another_class_suspension(mod):
+    text = page(suspended_line(), f"{PREFIX_B}: dealing in Class B Acc is suspended for {long_date(0)} until further notice")
+    assert kind(read(mod, text)) == "SUSPENDED"
+    text = page(final_line(), f"{PREFIX_B}: dealing in Class B Acc is suspended for {long_date(0)} until further notice")
+    assert kind(read(mod, text)) == "FINAL"  # another class suspended; ours dealt
+    text = page(final_line(), f"{PREFIX_B}: Class B Acc closed for {long_date(0)} until further notice")
+    assert kind(read(mod, text)) == "N_CONDITIONAL"
+
+
 def test_suspension_without_the_date_decides_nothing(mod):
     text = page(f"{PREFIX}: dealing in {CLASS} is suspended until further notice")
     assert kind(read(mod, text)) == "NOT_PUBLISHED"
@@ -281,10 +292,11 @@ def test_r5_footnote_marks(mod):
     text = page(f"{PREFIX}: final NAV per share for {long_date(0)}: 1.02341 test GEN")
     t = T(mod)
     assert kind(mod._interpret(t, "2026-12-07", text, marks, {"lines": isin_lines(text)})) == "N_FORMAT"
-    assert kind(read(mod, page(f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234¹ test GEN"))) == "N_FORMAT"
+    assert kind(read(mod, page(f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234\u00b9 test GEN"))) == "N_FORMAT"
+    assert kind(read(mod, page(f"{PREFIX}: final NAV\u00b9 per share for {long_date(0)}: 1.0234 test GEN"))) == "N_FORMAT"  # a superscript on a word
     assert kind(read(mod, page(f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234* test GEN"))) == "N_FORMAT"
-    assert kind(read(mod, page(f"{PREFIX}: final NAV per share for {long_date(0)}: †1.0234 test GEN"))) == "N_FORMAT"
-    assert kind(read(mod, page(f"{PREFIX}: final NAV‡ per share for {long_date(0)}: 1.0234 test GEN"))) == "N_STATUS"  # not touching a digit: R7 decides
+    assert kind(read(mod, page(f"{PREFIX}: final NAV per share for {long_date(0)}: \u20201.0234 test GEN"))) == "N_FORMAT"
+    assert kind(read(mod, page(f"{PREFIX}: final NAV\u2021 per share for {long_date(0)}: 1.0234 test GEN"))) == "N_STATUS"  # not touching a digit: R7 decides
     html2 = f"<p>{PREFIX}: final NAV<sup>a</sup> per share for {long_date(0)}: 1.0234 test GEN</p>"
     marks2 = mod._glued_marks(html2)
     text2 = page(f"{PREFIX}: final NAVa per share for {long_date(0)}: 1.0234 test GEN")
@@ -316,16 +328,17 @@ def test_r6_wrong_numbers_refuse(mod, printed, nf):
 
 
 @pytest.mark.parametrize("line", [
-    f"{PREFIX}: final NAV per share for {long_date(0)}: −1.0234 test GEN",
+    f"{PREFIX}: final NAV per share for {long_date(0)}: \u22121.0234 test GEN",
     f"{PREFIX}: final NAV per share for {long_date(0)}: -1.0234 test GEN",
     f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234 GEN",
     f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234",
     f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234 test GEN (EUR 1.1000)",
-    f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234 test GEN €",
+    f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234 test GEN \u20ac",
     f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234 test GEN in USD",
     f"{PREFIX}: final NAV per share for {long_date(0)} as at 17:00: 1.0234 test GEN",
     f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234p test GEN",
     f"{PREFIX}: final NAV per share for {long_date(0)}: x1.0234 test GEN",
+    f"{PREFIX}: final NAV per share for {long_date(0)}: test GEN 1.0234p",  # a letter glued after, the label before
 ])
 def test_r6_minus_label_and_currency(mod, line):
     assert kind(read(mod, page(line))) == "N_FORMAT"
@@ -343,6 +356,7 @@ def test_r6_label_before_the_number_passes_r6_but_not_the_template(mod):
     f"{PREFIX}: final NAV, per share for {long_date(0)}: 1.0234 test GEN",  # a comma inside the template
     f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234 test GEN or 1.0300 test GEN",  # two numbers
     f"{PREFIX}: corrected NAV per share for {long_date(0)}: 1.0241 test GEN",  # no '(previously ...)'
+    f"{PREFIX}: corrected NAV per share for {long_date(0)}: 1.0241 test GEN (formerly 1.0234 test GEN)",
     f"{PREFIX}: corrected NAV per share for {long_date(0)}: 1.0234 test GEN (previously 1.0234 test GEN)",  # no change
     f"{PREFIX}: dealing in {CLASS} is suspended for {long_date(0)}: 1.0234 test GEN",  # a number with a suspension
     f"{PREFIX}: final NAV per share for {long_date(0)}: 1.0234 test GEN and dealing suspended",  # two templates

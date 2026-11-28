@@ -92,10 +92,10 @@ DIGITS = "0123456789"
 UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 LOWER = "abcdefghijklmnopqrstuvwxyz"
 HOST_CHARS = LOWER + DIGITS + "-"
-ZERO_WIDTH = ("​", "‌", "‍", "‎", "‏", "⁠", "⁡", "⁢", "⁣", "⁤", "᠎", "﻿", "­")
-MINUS_GLYPHS = ("−", "–", "‒", "—", "―", "﹣", "－", "‐", "‑", "﹘")
-SUPERSCRIPTS = "¹²³⁰⁴⁵⁶⁷⁸⁹⁺⁻"
-FOOT_MARKS = "*†‡"  # *, dagger, double dagger
+ZERO_WIDTH = ("\u200b", "\u200c", "\u200d", "\u200e", "\u200f", "\u2060", "\u2061", "\u2062", "\u2063", "\u2064", "\u180e", "\ufeff", "\u00ad")
+MINUS_GLYPHS = ("\u2212", "\u2013", "\u2012", "\u2014", "\u2015", "\ufe63", "\uff0d", "\u2010", "\u2011", "\ufe58")
+SUPERSCRIPTS = "\u00b9\u00b2\u00b3\u2070\u2074\u2075\u2076\u2077\u2078\u2079\u207a\u207b"
+FOOT_MARKS = "*\u2020\u2021"  # *, dagger, double dagger
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 TERMS_KEYS = ("fund_name", "class_name", "isin", "administrator", "url_template", "number_format", "currency_label", "dealing_date_0", "t0",
@@ -130,7 +130,7 @@ NEUTRAL_WORDS = ("unaudited",)  # every dealing NAV is unaudited; 'subject to au
 CURRENCY_CODES = ("gbp", "eur", "usd", "chf", "aud", "cad", "nzd", "sgd", "hkd", "jpy", "sek", "nok", "dkk", "aed", "cny", "inr", "brl",
                   "zar", "krw", "pln", "czk", "huf", "mxn", "kr", "gen", "pence", "penny", "cent", "cents", "ct", "eurocent", "eurocents",
                   "rappen", "centimes", "usdc", "usdt")
-CURRENCY_SYMBOLS = ("$", "£", "€", "¥", "₹", "₩", "₽", "₺", "₪", "¢", "zł")
+CURRENCY_SYMBOLS = ("$", "\u00a3", "\u20ac", "\u00a5", "\u20b9", "\u20a9", "\u20bd", "\u20ba", "\u20aa", "\u00a2", "z\u0142")
 
 # ---- R7: templates
 FINAL_KEYS = ("final", "official", "dealing")
@@ -452,10 +452,10 @@ def _norm(v) -> str:
     s = str(v if v is not None else "")
     for z in ZERO_WIDTH:
         s = s.replace(z, "")
-    s = s.replace(" ", " ").replace(" ", " ").replace(" ", " ").replace("\t", " | ")
+    s = s.replace("\u00a0", " ").replace("\u2009", " ").replace("\u202f", " ").replace("\t", " | ")
     for d in MINUS_GLYPHS:
         s = s.replace(d, "-")
-    s = s.replace("’", "'").replace("‘", "'").replace("`", "'")
+    s = s.replace("\u2019", "'").replace("\u2018", "'").replace("`", "'")
     return " ".join(s.split()).lower()
 
 
@@ -845,9 +845,21 @@ def _ufn(toks: list, i: int) -> int:
     return e if e >= 0 else i
 
 
-def _templates(toks: list, cls: tuple) -> list:
+def _any_class(toks: list, i: int) -> int:
+    """End of 'class <one to four words>' at i (any class, for the R4 exemption), or -1."""
+    if _seq(toks, i, ("class",)) < 0:
+        return -1
+    j = i + 1
+    while j < len(toks) and j <= i + 4 and toks[j]["t"].isalnum() and toks[j]["t"] not in ("is", "suspended", "for", "on", "until"):
+        j += 1
+    return j if j > i + 1 else -1
+
+
+def _templates(toks: list, cls: tuple, any_class: bool = False) -> list:
     """Every template match as (kind, first token, end token, [number token
-    indexes], until-further-notice token index or -1)."""
+    indexes], until-further-notice token index or -1). With any_class, the
+    suspension templates accept any 'in class X' (only used to exempt
+    'until further notice' from the refusal words)."""
     out = []
     num = lambda q, lab=True: q < len(toks) and toks[q]["t"] == "<num>" and (toks[q]["lab"] or not lab)  # noqa: E731
     for i in range(len(toks)):
@@ -868,14 +880,14 @@ def _templates(toks: list, cls: tuple) -> list:
         if w == "dealing":
             j = _fillers(toks, i + 1, cls)
             if _seq(toks, j, ("in",)) >= 0:
-                e = _seq(toks, j + 1, cls)
+                e = _any_class(toks, j + 1) if any_class else _seq(toks, j + 1, cls)
                 j = _fillers(toks, e, cls) if e >= 0 else -1
             if j >= 0 and _seq(toks, j, ("suspended",)) >= 0:
                 susp = j + 1
         elif _seq(toks, i, ("suspension", "of", "dealing")) >= 0:
             j = i + 3
             if _seq(toks, j, ("in",)) >= 0:
-                e = _seq(toks, j + 1, cls)
+                e = _any_class(toks, j + 1) if any_class else _seq(toks, j + 1, cls)
                 j = e if e >= 0 else -1
             susp = j
         elif _nav_word(toks, i) >= 0:
@@ -905,7 +917,7 @@ def _refusal(line: str, date_spans: list, cls: tuple) -> set:
     # 'until further notice' inside a suspension template is not a condition
     s = _blank(line, [(a, b) for a, b, _x in _isin_spans(line)])
     toks = _stream(s, [(a, b) for a, b, _iso in date_spans]) if "until" in w else []
-    exempt = sum(1 for m in _templates(toks, cls) if m[0] == "SUSPENDED" and m[4] >= 0) if toks else 0
+    exempt = sum(1 for m in _templates(toks, cls, any_class=True) if m[0] == "SUSPENDED" and m[4] >= 0) if toks else 0
     untils = 0
     for k, x in enumerate(w):
         nxt = w[k + 1] if k + 1 < len(w) else ""
@@ -1050,8 +1062,6 @@ def _interpret(t: dict, date: str, page: str, marks, ans) -> dict:
         part = s[xa:xb]
         if any(c in DIGITS for c in part) or any(w in CLASS_WORDS for w in _words(part)):
             return _no("N_STATUS")
-    if not (ca <= mine[0][0] and mine[0][1] <= cb):
-        return _no("N_STATUS")
     if kind == "SUSPENDED":
         return {"kind": "SUSPENDED", "reason": "", "nav": 0, "prev": 0, "date": date}
     nav = values.get(toks[nums[0]]["a"])
