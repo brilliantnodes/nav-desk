@@ -1,0 +1,43 @@
+{
+ "name": "NAV Desk",
+ "one": "A tokenized fund's dealing desk: orders fill at the next published NAV, read by GenLayer validators from the administrator's own notice, with the dealing rules in code.",
+ "desc": "Tokenized funds held $37.8bn in early November 2026 (Token Terminal data, reported by CryptoBriefing), yet they still deal the old way: an order placed before the cut-off is filled at the next NAV per share the fund administrator publishes. Often, someone reads that notice and types the number into the token contract. But the notice says more than a number: estimated, suspended, corrected (previously ...). Those words decide where the investors' money goes.\n\nNAV Desk is a dealing desk on GenLayer. Validators read the administrator's public NAV notice themselves, with no integration. The model only copies the lines that name the share class, and its copy must equal the page; plain Python applies the fund's dealing rules (forward pricing, suspension, a correction window, netting, settlement and refunds) and computes every amount exactly. A live page lets anyone deal in a fictional fund with a temporary account and no wallet.",
+ "demo": "https://youtu.be/kALK8i9HjDo",
+ "steps": [
+  [
+   "Get an account",
+   "Open https://nav-desk.brilliantnodes.com in a normal (not private) browser window and keep it for the whole path. Under Accounts, on the Investor A row, click \"Use a temporary account\", then \"Get test GEN\"."
+  ],
+  [
+   "Place an order",
+   "Under \"Place an order on the open day\", choose Investor A, leave 2 in \"Subscribe (test GEN)\" and click \"Subscribe\" before the cut-off (the page counts down). The order appears under \"Days with orders\"."
+  ],
+  [
+   "Strike the day",
+   "After the notice is published (cut-off + 2 min), click \"First reading (strike)\" before cut-off + 8 min. A reading takes 1 to 3 min; if it ends without a majority, send it again inside the window. An ordinary day is struck at the final NAV."
+  ],
+  [
+   "Correction window",
+   "Between cut-off + 8 and + 14 min you may click \"Read again (correction window)\" to see the figure confirmed. After cut-off + 14 min, click \"Close the day\"."
+  ],
+  [
+   "Settle and withdraw",
+   "When the decision is finalized (1 to 11 min on Studio), click \"Settle the next day\". It settles the earliest unsettled day first: if it names an earlier day, click \"Close the day\" on that day's card or click Settle again. Investor A now holds shares; click \"Withdraw\" under Accounts for the remainder."
+  ]
+ ],
+ "outcome": "In 20 to 45 minutes the day is struck at the NAV printed on that day's notice page, Investor A holds 2 GEN / NAV in shares, rounded down to six decimals of a share, and the rest of the 2 GEN is credited and can be withdrawn. The recorded run (contract 0x1e66...F5B9) shows a netting day, a corrected day, a suspended day and an estimate then a final figure, all as expected; its check file shows every day matching the chain and the deployed code identical to the repo's contract.",
+ "contracts": [
+  "https://explorer-studio.genlayer.com/address/0x1e38F42ac275771096Cb053Dbc09D137FA501c96",
+  "https://explorer-studio.genlayer.com/address/0x1e66F1f49A9ED7FBb0B6C28a1A5d2DFAcf45F5B9"
+ ],
+ "web": "https://nav-desk.brilliantnodes.com",
+ "gh": "https://github.com/brilliantnodes/nav-desk",
+ "evidence": [
+  "https://github.com/brilliantnodes/nav-desk",
+  "https://github.com/brilliantnodes/nav-desk/blob/681123c1dc2a2df24b9cf686edfc410c0db6b95c/README.md",
+  "https://github.com/brilliantnodes/nav-desk/blob/681123c1dc2a2df24b9cf686edfc410c0db6b95c/contracts/nav_desk.py",
+  "https://github.com/brilliantnodes/nav-desk/blob/681123c1dc2a2df24b9cf686edfc410c0db6b95c/examples/live-studio-r1-check.json",
+  "https://studio.genlayer.com/?import-contract=0x1e38F42ac275771096Cb053Dbc09D137FA501c96",
+  "https://nav-desk.brilliantnodes.com/article.html"
+ ]
+}
