@@ -1,0 +1,224 @@
+import { createClient, createAccount, generatePrivateKey, abi } from "genlayer-js";
+import { studionet } from "genlayer-js/chains";
+// Studio refuses a write without a fee distribution: writes go through genlayer-js 2 with a fee estimate.
+import { createClient as createWriter, createAccount as createAccountW } from "genlayer-js-studio";
+import { studionet as studionetW } from "genlayer-js-studio/chains";
+import { TRY_ADDRESS, EXPLORER } from "./config.js";
+
+const ADDRESS = new URLSearchParams(location.search).get("contract") || TRY_ADDRESS;
+const studioFees = async (w) => { const f = await w.estimateTransactionFees(); return { distribution: f.distribution, feeValue: f.feeValue }; };
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = String(text); return n; };
+const link = (href, text) => { const a = el("a", null, text); if (/^https?:\/\//i.test(href)) { a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer nofollow"; } return a; };
+const RPC = studionet.rpcUrls.default.http[0];
+const reader = createClient({ chain: studionet });
+
+function plain(v) {
+  if (v instanceof Map) return Object.fromEntries([...v.entries()].map(([k, x]) => [k, plain(x)]));
+  if (Array.isArray(v)) return v.map(plain);
+  if (typeof v === "bigint") return Number(v) > Number.MAX_SAFE_INTEGER ? v.toString() : Number(v);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)]));
+  return v;
+}
+let readQueue = Promise.resolve();
+const read = (functionName, args = []) => {
+  const p = readQueue.then(async () => {
+    for (let i = 0; ; i++) {
+      try { return plain(await reader.readContract({ address: ADDRESS, functionName, args })); }
+      catch (e) { if (i >= 4 || !/rate limit/i.test(String(e?.message || e))) throw e; await new Promise((r) => setTimeout(r, 1500 * (i + 1))); }
+    }
+  });
+  readQueue = p.catch(() => {});
+  return p;
+};
+const short = (e) => String((e && (e.shortMessage || e.message)) || e).slice(0, 300);
+const nowS = () => Math.floor(Date.now() / 1000);
+const hhmm = (s) => new Date(s * 1000).toISOString().slice(11, 16) + " UTC";
+const rel = (s) => { const d = s - nowS(); if (d <= 0) return "passed"; return d < 90 ? `in ${d} s` : `in ${Math.round(d / 60)} min`; };
+function toWei(text) { const s = String(text).trim(); if (!/^\d+(\.\d{1,18})?$/.test(s)) return null; const [w, f = ""] = s.split("."); return BigInt(w) * 10n ** 18n + BigInt((f + "0".repeat(18)).slice(0, 18)); }
+function toMicro(text) { const s = String(text).trim(); if (!/^\d+(\.\d{1,6})?$/.test(s)) return null; const [w, f = ""] = s.split("."); return BigInt(w) * 1000000n + BigInt((f + "000000").slice(0, 6)); }
+const gen = (wei) => { const n = BigInt(wei || 0); const w = n / 10n ** 18n; const f = (n % 10n ** 18n).toString().padStart(18, "0").replace(/0+$/, ""); return `${w}${f ? "." + f : ""} GEN`; };
+const shares = (micro) => { const n = BigInt(micro || 0); const f = (n % 1000000n).toString().padStart(6, "0"); return `${n / 1000000n}.${f}`; };
+
+let T = null; // terms
+const navText = (n) => { if (!T || !n) return "—"; const d = T.number_format.decimals; const s = String(n).padStart(d + 1, "0"); return `${s.slice(0, -d)}${T.number_format.decimal_separator}${s.slice(-d)}`; };
+const t0s = () => Date.parse(T.t0.replace(" ", "T") + ":00Z") / 1000;
+const P = () => T.period_minutes * 60;
+const off = (k) => T.offsets_minutes[k] * 60;
+function times(k) { const s = t0s() + k * P(); return { cut: s, pub: s + off("publish"), sc: s + off("strike_close"), co: s + off("confirm_open"), cc: s + off("confirm_close") }; }
+function openDay() { const c = nowS(); if (c < t0s()) return 0; const k = Math.floor((c - t0s()) / P()) + 1; return k >= T.days ? -1 : k; }
+
+// ---------------------------------------------------------------- accounts
+const roles = { a: null, b: null };
+const LABEL = { a: "Investor A", b: "Investor B" };
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+function tempAccount(role) {
+  let key = store.get(`navdesk.temp.${role}`);
+  if (!key) { key = generatePrivateKey(); store.set(`navdesk.temp.${role}`, key); }
+  const account = createAccount(key);
+  roles[role] = { client: createWriter({ chain: studionetW, account: createAccountW(key) }), address: account.address, role };
+  $(`${role}-addr`).textContent = `Temporary: ${account.address}`;
+  refreshBalances();
+}
+async function faucet(address) {
+  const body = `{"jsonrpc":"2.0","id":1,"method":"sim_fundAccount","params":["${address}",20000000000000000000]}`;
+  const j = await (await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, body })).json();
+  if (j.error) throw new Error(j.error.message || "faucet error");
+}
+async function refreshBalances() {
+  for (const role of Object.keys(roles)) {
+    const r = roles[role]; const box = $(`${role}-bal`); box.textContent = "";
+    if (!r || !ADDRESS) continue;
+    try {
+      const [bal, h] = await Promise.all([reader.getBalance({ address: r.address }), read("holdings", [r.address])]);
+      box.textContent = `Wallet: ${gen(bal)}. Shares: ${shares(h.free)} free, ${shares(h.locked)} in a redemption. Credited by the contract: ${gen(h.claimable)}.`;
+      if (BigInt(h.claimable) > 0n) { const b = el("button", "secondary", "Withdraw"); b.type = "button"; b.addEventListener("click", () => send(r, "withdraw", [0], 0n, `${LABEL[role]} withdraws ${gen(h.claimable)}`)); box.append(" ", b); }
+    } catch {}
+  }
+}
+const acctError = (m) => { $("acct-error").textContent = m; $("acct-error").hidden = !m; };
+document.querySelectorAll("[data-temp]").forEach((b) => b.addEventListener("click", () => { acctError(""); tempAccount(b.dataset.temp); }));
+document.querySelectorAll("[data-fund]").forEach((b) => b.addEventListener("click", async () => {
+  const r = roles[b.dataset.fund]; acctError("");
+  if (!r) return acctError(`Choose a temporary account for ${LABEL[b.dataset.fund]} first.`);
+  b.disabled = true;
+  try { await faucet(r.address); await new Promise((x) => setTimeout(x, 1500)); await refreshBalances(); } catch (e) { acctError(`Faucet: ${short(e)}`); }
+  b.disabled = false;
+}));
+
+// ------------------------------------------------------- transaction life
+const STEPS = [
+  ["SENT", "Sent", "Signed in this browser and sent."], ["PENDING", "Queued", "Waiting for a leader."],
+  ["PROPOSING", "Leader works", "One validator runs the step; for a reading it renders the notice now."],
+  ["COMMITTING", "Validators check", "The others run it on their own, rendering the notice themselves, and vote."],
+  ["REVEALING", "Votes revealed", "Votes are opened and counted."],
+  ["ACCEPTED", "Accepted", "A majority agreed; the new state is recorded."],
+  ["FINALIZED", "Finalized", "The appeal window has passed. A withdrawal's GEN reaches the wallet now."],
+];
+const ORDER = STEPS.map((s) => s[0]);
+const BAD = { UNDETERMINED: "The validators did not agree, so nothing changed. It can be sent again.", CANCELED: "The transaction was cancelled. Nothing changed.", LEADER_TIMEOUT: "The leader did not answer in time; check the explorer before trying again.", VALIDATORS_TIMEOUT: "The validators did not answer in time; check the explorer before trying again." };
+const statusOf = (tx) => String(tx?.statusName ?? tx?.status_name ?? "").toUpperCase();
+function drawSteps(cur, failed) {
+  const ol = $("steps"); ol.replaceChildren(); const at = ORDER.indexOf(cur);
+  STEPS.forEach(([key, title, help], i) => { const li = el("li"); li.className = failed && i >= Math.max(at, 0) ? (i === Math.max(at, 0) ? "failed" : "todo") : i < at ? "done" : i === at ? (key === "FINALIZED" ? "done" : "now") : "todo"; li.append(el("strong", null, title), el("span", null, help)); ol.append(li); });
+}
+function leaderAnswer(tx) {
+  try {
+    const lr = tx?.consensus_data?.leader_receipt; const r = (Array.isArray(lr) ? lr[0] : lr)?.result; if (!r) return null; const p = r.payload;
+    if (r.status === "rollback") return { reverted: String(typeof p === "string" ? p : (p && p.readable) || "the call was refused") };
+    if (p && Array.isArray(p.raw)) { const v = plain(abi.calldata.decode(new Uint8Array(p.raw))); return v && typeof v === "object" ? v : null; }
+    return null;
+  } catch { return null; }
+}
+const READ_WORDS = { FINAL: "a final NAV", CORRECTED: "a corrected NAV", SUSPENDED: "dealing suspended", ESTIMATED: "an estimate (decides nothing)", NONE: "no reading" };
+function describe(fn, a) {
+  if (fn === "subscribe") return `Accepted. Order ${a.order} on day ${a.day} (dealing date ${a.dealing_date}), cut-off ${a.cut_off} UTC: ${gen(a.amount)}.`;
+  if (fn === "redeem") return `Accepted. Redemption ${a.order} on day ${a.day} (dealing date ${a.dealing_date}): ${shares(a.shares)} shares locked.`;
+  if (fn === "strike" || fn === "confirm") return `Accepted. The validators read ${READ_WORDS[a.kind] || a.kind}${a.reason ? ` (${a.reason})` : ""}${a.nav ? `: NAV ${navText(a.nav)}` : ""}${a.prev ? ` (previously ${navText(a.prev)})` : ""}. Day ${a.day} is now ${a.status}.${a.note ? " " + a.note : ""}`;
+  if (fn === "close") return `Accepted. Day ${a.day} is now ${a.status}${a.nav ? ` at NAV ${navText(a.nav)}` : ""}.`;
+  if (fn === "settle_next") return `Accepted. Day ${a.day} settled (${a.status}${a.unfunded ? ", unfunded: redemptions returned whole" : ""}). Subscriptions ${gen(a.cost_total)}, redemptions ${gen(a.payout_total)}; pool ${gen(a.pool_before)} → ${gen(a.pool_after)}.`;
+  if (fn === "withdraw") return `Accepted: ${gen(a.amount)} is on its way. It reaches the wallet when the transaction is finalized.`;
+  return "Accepted by a majority of validators.";
+}
+let busy = false;
+async function send(who, functionName, args, value, what) {
+  if (busy) return null; busy = true;
+  $("life").hidden = false; $("life-what").textContent = what; $("life-hash").replaceChildren(); $("life-note").textContent = "Signing in this browser…"; drawSteps("", false);
+  $("life").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  let hash, err;
+  try { hash = await who.client.writeContract({ address: ADDRESS, functionName, args, value: value || 0n, fees: await studioFees(who.client) }); } catch (e) { err = e; }
+  if (err) { drawSteps("SENT", true); $("life-note").textContent = `The network did not confirm the send (${short(err)}). It may or may not have gone out, so this page does not resend it: press Refresh in a minute and look before trying again.`; busy = false; return null; }
+  $("life-hash").append(el("span", null, "Transaction: "), el("code", null, hash), el("span", null, " · "), link(`${EXPLORER}/tx/${hash}`, "view on the explorer"));
+  drawSteps("SENT", false);
+  let last = "SENT", fin = null; const start = Date.now();
+  while (Date.now() - start < 8 * 60 * 1000) {
+    $("life-note").textContent = `Sent ${Math.round((Date.now() - start) / 1000)} s ago. An order or a withdrawal takes under a minute; a reading, where every validator renders the notice, one to three minutes.`;
+    await new Promise((r) => setTimeout(r, 3000));
+    let tx; try { tx = await reader.getTransaction({ hash }); } catch { continue; }
+    const st = statusOf(tx); if (st && st !== last && ORDER.includes(st)) { last = st; drawSteps(st, false); }
+    const noMaj = ["NO_MAJORITY", "MAJORITY_DISAGREE", "MAJORITY_TIMEOUT", "DETERMINISTIC_VIOLATION"].includes(String(tx?.resultName ?? tx?.result_name ?? "").toUpperCase());
+    if ((st === "ACCEPTED" || st === "FINALIZED") && noMaj) { fin = { ok: false, st: "UNDETERMINED" }; break; }
+    if (st === "ACCEPTED" || st === "FINALIZED") { fin = { ok: true, tx }; break; }
+    if (BAD[st]) { fin = { ok: false, st }; break; }
+  }
+  busy = false;
+  if (!fin) { $("life-note").textContent = "Not settled after eight minutes. It may still complete; press Refresh later."; return null; }
+  if (!fin.ok) { drawSteps(last, true); $("life-note").textContent = BAD[fin.st]; refreshAll(); return null; }
+  const a = leaderAnswer(fin.tx);
+  if (a && a.reverted) { drawSteps("REVEALING", true); $("life-note").textContent = `The contract refused this step: ${a.reverted}`; }
+  else if (a && a.ok === false) { drawSteps("REVEALING", true); $("life-note").textContent = `The contract refused this step and credited ${gen(a.refunded || "0")} straight back (withdraw it any time): ${a.error}`; }
+  else $("life-note").textContent = a ? describe(functionName, a) : "Accepted by a majority of validators.";
+  refreshAll();
+  return a;
+}
+const anyAccount = () => roles.a || roles.b;
+const needAccount = () => { const r = anyAccount(); if (!r) { acctError("Choose a temporary account first (Accounts, above)."); return null; } return r; };
+
+// ------------------------------------------------------------------ views
+async function loadFund() {
+  const box = $("fund"); box.replaceChildren();
+  if (!ADDRESS) { box.textContent = "The try contract is being deployed; this page will point to it shortly."; return false; }
+  try {
+    T = await read("terms");
+    const [pool, tot] = await Promise.all([read("pool"), read("totals")]);
+    $("period").textContent = String(T.period_minutes);
+    const dl = el("dl", "facts");
+    const add = (k, v) => { dl.append(el("dt", null, k)); const dd = el("dd"); typeof v === "string" ? (dd.textContent = v) : dd.append(v); dl.append(dd); };
+    add("Fund", `${T.fund_name}, ${T.class_name}`); add("ISIN", T.isin); add("Administrator", T.administrator);
+    add("Price format", `${T.number_format.decimals} decimals, "${T.number_format.decimal_separator}" as the decimal mark, in ${T.currency_label}`);
+    add("Cash pool", `${gen(pool.pool)} (floor ${gen(pool.floor)}; ${pool.release_allowed ? "the manager may release above the floor" : "release disabled on this contract"})`);
+    add("Accounts add up", `${tot.adds_up && tot.shares_add_up ? "yes" : "NO"}: ${gen(tot.held)} held = locked subscriptions ${gen(tot.locked_subscriptions)} + pool ${gen(tot.pool)} + credited ${gen(tot.credited)}; ${shares(tot.total_shares)} shares in issue.`);
+    add("Contract", link(`${EXPLORER}/address/${ADDRESS}`, ADDRESS));
+    box.append(dl);
+    return true;
+  } catch (e) { box.textContent = `Could not read the contract: ${short(e)}`; return false; }
+}
+function noticeUrl(k) { return T.url_template.replace("{k}", String(k)).replace("{date}", dateOf(k)); }
+function dateOf(k) { const d = new Date(Date.parse(T.dealing_date_0 + "T00:00:00Z") + k * 86400000); return d.toISOString().slice(0, 10); }
+function drawOpenDay() {
+  const box = $("openday"); box.replaceChildren(); if (!T) return;
+  const k = openDay(); if (k < 0) { box.textContent = "This contract has run through all its dealing days."; return; }
+  const t = times(k);
+  const p = el("p"); p.append(el("strong", null, `Day ${k}, dealing date ${dateOf(k)}`), el("span", null, ` · cut-off ${hhmm(t.cut)} (${rel(t.cut)}) · notice published ${hhmm(t.pub)} · first reading until ${hhmm(t.sc)} · correction window ${hhmm(t.co)}–${hhmm(t.cc)}`));
+  const p2 = el("p", "small"); p2.append(el("span", null, "Its notice: "), link(noticeUrl(k), "administrator's page for this day"), el("span", null, ` (it shows "not yet published" until ${hhmm(t.pub)}). ${k % 8 === 3 ? "Special day: an estimate first, then a final NAV." : k % 8 === 5 ? "Special day: the NAV is corrected inside the correction window." : k % 8 === 7 ? "Special day: dealing suspended, every order refunded." : "An ordinary day."}`));
+  box.append(p, p2);
+}
+const STATUS_WORDS = { OPEN: "waiting for the first reading", STRUCK: "struck, correction window", FINAL: "final", SUSPENDED: "suspended (refund)", CONFLICT: "contrary reading (refund)", UNDECIDED: "nothing decided in time (refund)" };
+async function loadDays() {
+  const box = $("days"); if (!T) return; box.replaceChildren();
+  let list; try { const head = await read("days_with_orders", [0, 1]); list = await read("days_with_orders", [Math.max(0, head.count - 12), 12]); } catch (e) { box.textContent = `Could not read the days: ${short(e)}`; return; }
+  const ks = list.days.slice().reverse();
+  if (!ks.length) { box.textContent = "No orders yet. Place one on the open day."; return; }
+  for (const k of ks) {
+    let d; try { d = await read("day", [k]); } catch { continue; }
+    const t = times(k); const card = el("div", "check");
+    const head = el("p"); head.append(el("strong", null, `Day ${k} · ${dateOf(k)} · ${d.orders} order${d.orders === 1 ? "" : "s"} · ${STATUS_WORDS[d.status] || d.status}${d.settled ? " · settled" : ""}${d.unfunded ? " · unfunded" : ""}`));
+    card.append(head);
+    const facts = [];
+    if (d.struck) facts.push(`struck at ${navText(d.struck.n1)}`);
+    if (d.decided) facts.push(`decided ${d.decided.status}${d.decided.nav ? " at " + navText(d.decided.nav) : ""}${d.decided.why ? " (" + d.decided.why + ")" : ""}`);
+    if (d.correction) facts.push(`corrected ${navText(d.correction.from)} → ${navText(d.correction.to)}`);
+    if (d.status !== "OPEN" && d.status !== "STRUCK") facts.push(`finality marks: ${d.marks.decision ? "decision seen" : "waiting for the decision to finalize"}`);
+    if (facts.length) card.append(el("p", "small", facts.join(" · ")));
+    const acts = el("p"); const c = nowS(); const r = anyAccount();
+    const btn = (label, fn, arg, what) => { const b = el("button", "secondary", label); b.type = "button"; b.addEventListener("click", () => { const w = needAccount(); if (w) send(w, fn, arg, 0n, what); }); acts.append(b, " "); };
+    if (d.status === "OPEN" && c >= t.pub && c < t.sc) btn("First reading (strike)", "strike", [k], `Strike day ${k}: the validators read its notice`);
+    if (d.status === "OPEN" && c < t.pub) acts.append(el("span", "small", `First reading opens ${hhmm(t.pub)} (${rel(t.pub)}). `));
+    if (d.status === "STRUCK" && c >= t.co && c < t.cc) btn("Read again (correction window)", "confirm", [k], `Read day ${k}'s notice again in the correction window`);
+    if ((d.status === "OPEN" && c >= t.sc) || (d.status === "STRUCK" && c >= t.cc)) btn("Close the day", "close", [k], `Close day ${k}`);
+    if (d.status !== "OPEN" && d.status !== "STRUCK" && !d.settled && !d.marks.decision && r) btn("Re-post the finality mark", "remark", [k], `Re-post day ${k}'s finality marks`);
+    if (acts.childNodes.length) card.append(acts);
+    if (d.settlement) card.append(el("p", "small", `Settled: subscriptions ${gen(d.settlement.cost_total)}, redemptions ${gen(d.settlement.payout_total)}, pool ${gen(d.settlement.pool_before)} → ${gen(d.settlement.pool_after)}.`));
+    card.append(link(noticeUrl(k), "the notice for this day"));
+    box.append(card);
+  }
+}
+async function refreshAll() { if (await loadFund()) { drawOpenDay(); await loadDays(); } refreshBalances(); }
+$("btn-refresh").addEventListener("click", refreshAll);
+$("btn-settle").addEventListener("click", () => { const w = needAccount(); if (w) send(w, "settle_next", [], 0n, "Settle the earliest unsettled day with orders"); });
+$("btn-sub").addEventListener("click", () => { const r = roles[$("who").value]; if (!r) return acctError(`Choose a temporary account for ${LABEL[$("who").value]} first.`); const v = toWei($("sub-amt").value); if (!v) return acctError("Enter an amount in test GEN, for example 2 or 1.5."); send(r, "subscribe", [], v, `${LABEL[r.role]} subscribes ${gen(v)} on day ${openDay()}`); });
+$("btn-red").addEventListener("click", () => { const r = roles[$("who").value]; if (!r) return acctError(`Choose a temporary account for ${LABEL[$("who").value]} first.`); const m = toMicro($("red-amt").value); if (!m) return acctError("Enter shares with up to 6 decimals, for example 0.5."); send(r, "redeem", [m], 0n, `${LABEL[r.role]} redeems ${shares(m)} shares on day ${openDay()}`); });
+for (const role of Object.keys(roles)) if (store.get(`navdesk.temp.${role}`)) tempAccount(role);
+refreshAll();
+setInterval(drawOpenDay, 15000);
+setInterval(() => { if (!busy) refreshAll(); }, 60000);

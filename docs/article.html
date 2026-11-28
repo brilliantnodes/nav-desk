@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The price nobody knows yet: dealing a tokenized fund at the published NAV · NAV Desk</title>
+<meta name="description" content="Why tokenized funds still depend on one person typing in the NAV, and how NAV Desk lets GenLayer validators read the administrator's notice and apply the dealing rules in code." />
+<link rel="icon" href="./logo.svg" type="image/svg+xml" />
+<style>
+body{font-family:Georgia,'Times New Roman',serif;max-width:720px;margin:48px auto;padding:0 20px;color:#1d2330;line-height:1.65;background:#fbfaf7}
+h1{font-size:32px;line-height:1.25;margin-bottom:6px}h2{font-size:22px;margin-top:36px}.meta{color:#5a6070;font-size:15px}
+a{color:#14527a}code{font-family:ui-monospace,monospace;font-size:14px;background:#eef0f3;padding:1px 4px;border-radius:3px}
+blockquote{border-left:3px solid #7fd1c7;margin:20px 0;padding:4px 16px;color:#33394a;background:#f1f6f5}
+.note{font-size:14px;color:#5a6070;border-top:1px solid #ddd;margin-top:40px;padding-top:12px}
+</style>
+</head>
+<body>
+<p class="meta"><a href="./">NAV Desk</a> · Brilliant Nodes · November 2026</p>
+<h1>The price nobody knows yet: dealing a tokenized fund at the published NAV</h1>
+
+<p>Tokenized funds reached a market capitalisation of $37.8 billion in early November 2026, according to Token Terminal data reported by <a href="https://cryptobriefing.com/tokenized-funds-37-8b-tbill-funds-lead/">CryptoBriefing</a>. The token is new. The way the fund deals is not: an investor sends money before a cut-off, and the order is filled at a price that does not exist yet, the next net asset value per share the fund administrator publishes.</p>
+
+<p>That rule, forward pricing, is what stops anyone buying yesterday's price after today's news. It is also where tokenized funds still rely on one person. Somebody reads the administrator's NAV notice and types the number into the token contract. Everything that happens to the money afterwards depends on that one entry.</p>
+
+<h2>What the notice really says</h2>
+<p>Anyone who has worked on the dealing desk of a fund knows that the notice is not just a number. On a given day it can say:</p>
+<ul>
+<li>"Final NAV per share for 7 December: 1.0234" — the price to deal at;</li>
+<li>"Estimated NAV" or "indicative NAV" — a figure nobody may deal on;</li>
+<li>"Dealing in Class A suspended for 7 December" — every order for that day must be handed back;</li>
+<li>"Corrected NAV 1.0298 (previously 1.0301)" — the day must be re-priced.</li>
+</ul>
+<p>A price feed carries the number. It does not carry the words around it, and those words decide what should happen to the investors' money.</p>
+
+<h2>How NAV Desk deals</h2>
+<p>NAV Desk is a contract on GenLayer that runs the dealing cycle of one share class. Orders go to the open dealing day, and the cut-off is checked against each transaction's own time. After the notice is published, anyone can ask for the first reading. Each GenLayer validator opens the administrator's public page itself.</p>
+<blockquote>The model only copies the lines that carry the share class's ISIN, and its copy must equal the page. Code does the rest: the date, the format of the number, and whether the line is a final figure, an estimate, a suspension or a correction.</blockquote>
+<p>The validators must agree exactly on what decides the money: the kind of notice, the NAV and the date. An earlier contract of ours, which allowed a small tolerance between readings, was rejected by GenLayer's reviewers for exactly that reason, and they were right: if two acceptable readings can pay differently, the leader chooses who gets paid.</p>
+<p>Then comes a correction window. Anyone can make the validators read the notice again. A correction printed in the agreed form re-prices the day; any other contrary reading, such as a suspension or a different number with no correction wording, refunds it. Silence means the published NAV stands. Settlement waits until the network has finalized the decision, and it is exact to the wei: shares are rounded down to a micro-share and the remainder goes back to the subscriber. Redemptions are paid from the day's subscriptions first, then from the fund's cash pool. If the pool cannot cover them, all of that day's redemptions are returned whole rather than paying some investors ahead of others.</p>
+
+<h2>Why this needs validators, not a feed</h2>
+<p>NAV feeds exist, and they work when an administrator integrates with them. Most funds publish a notice and nothing else. NAV Desk needs no integration: it reads what an investor would read, including the wording a feed leaves out, and it puts the fund's own rules — cut-off, suspension, correction, equal treatment — into code anyone can check. The model never decides anything; it is a careful copier whose work is checked line by line.</p>
+
+<h2>What it does not do</h2>
+<p>The administrator's page is trusted: whoever controls it controls the price. The contract cannot force the manager to invest or to keep cash in the pool. The order book is public before the strike. A correction outside the window, or in a form the rules do not know, is not applied. This version handles accumulation share classes without swing pricing; redemption gates, a second NAV source and settlement in a stablecoin are the next steps.</p>
+
+<h2>Try it</h2>
+<p>The <a href="./">live page</a> runs a fictional fund on GenLayer Studio, with a new dealing day every 20 minutes and temporary accounts, so no wallet is needed. Subscribe on the open day, ask for the reading once the notice is out, watch the correction window, and settle. The code, the tests and every live transaction are on <a href="https://github.com/brilliantnodes/nav-desk">GitHub</a>.</p>
+
+<p class="note">The fund, its administrator and its ISIN are fictional. Only test GEN moves. Nothing here is investment advice.</p>
+</body>
+</html>

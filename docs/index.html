@@ -1,4 +1,100 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NAV Desk · Brilliant Nodes</title></head>
-<body style="font-family:system-ui,sans-serif;max-width:640px;margin:60px auto;padding:0 20px;color:#1d2330">
-<h1>NAV Desk</h1><p>Tokenized fund orders filled at the published NAV per share, read by GenLayer validators. The live page is being built. Fictional funds, test GEN only.</p>
-<p><a href="https://github.com/brilliantnodes/nav-desk">Code on GitHub</a> · <a href="https://brilliantnodes.com">Brilliant Nodes</a></p></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NAV Desk · fund orders filled at the published NAV, read by GenLayer validators</title>
+    <meta name="description" content="NAV Desk: a tokenized fund's subscriptions and redemptions are filled at the next published NAV per share. GenLayer validators read the administrator's notice; code applies the dealing rules. Fictional fund, test GEN." />
+    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+    <script type="module" crossorigin src="./assets/main-szc90Iap.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/main-Y4sBN98J.css">
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <img src="./logo.svg" alt="" width="40" height="40" />
+        <div>
+          <h1>NAV Desk</h1>
+          <p class="sub">Fund orders filled at the published NAV, read by GenLayer validators</p>
+        </div>
+      </div>
+      <div class="net">GenLayer Studio</div>
+    </header>
+
+    <main>
+      <section class="card intro">
+        <p>
+          A fund deals at a price nobody knows yet: orders placed before the <strong>cut-off</strong> are filled at the next
+          <strong>net asset value (NAV) per share</strong> the fund administrator publishes. Today a token issuer reads that notice and types the number in.
+          Here, GenLayer validators each read the administrator's public notice for the dealing day; the model only copies the lines that carry the share
+          class's ISIN, and its copy must equal the page; code applies the fund's dealing rules and moves the money.
+        </p>
+        <ol class="how">
+          <li><strong>Order.</strong> Subscribe test GEN, or redeem shares, before the open day's cut-off. The cut-off is checked against each transaction's own time.</li>
+          <li><strong>Strike.</strong> After the notice is published, anyone sends the first reading. A final NAV strikes the day; an estimate decides nothing; a suspension refunds every order.</li>
+          <li><strong>Correction window.</strong> Anyone can make the validators read the notice again. A correction printed as "corrected NAV … (previously …)" re-prices the day; any other contrary reading refunds it. If nothing contrary is read, the struck NAV stands when the window closes.</li>
+          <li><strong>Settle.</strong> Once the network has finalized the decision, anyone settles the day: shares = amount ÷ price rounded down to a micro-share, the remainder back; redemptions paid from the day's subscriptions, then from the fund's cash pool, or returned whole if the pool cannot cover them.</li>
+        </ol>
+        <p class="small"><strong>Fictional fund, test GEN only, not investment advice.</strong> The administrator's page is trusted. Full rules, tests and live runs: <a id="repo-link" href="https://github.com/brilliantnodes/nav-desk">GitHub</a> · <a href="./article.html">Article</a></p>
+      </section>
+
+      <section class="card" aria-labelledby="fund-h">
+        <h2 id="fund-h">The fund</h2>
+        <div id="fund">Loading the contract…</div>
+      </section>
+
+      <section class="card" aria-labelledby="day-h">
+        <h2 id="day-h">The open dealing day</h2>
+        <p class="small">A new dealing day opens every <span id="period">20</span> minutes. Each one stands for one calendar day of the fund. Special days follow a published rule: day numbers ending at 3 after dividing by 8 start with an estimate that becomes final, at 5 the NAV is corrected inside the correction window, at 7 dealing is suspended.</p>
+        <div id="openday"></div>
+      </section>
+
+      <section class="card" aria-labelledby="acct-h">
+        <h2 id="acct-h">Accounts</h2>
+        <p class="small">Temporary accounts live in this browser only and hold test GEN from Studio's faucet. Use a normal (not private) window and keep it for the whole path.</p>
+        <div class="acct"><strong>Investor A</strong> <span class="addr" id="a-addr">No account</span>
+          <span class="acct-actions"><button type="button" class="secondary" data-temp="a">Use a temporary account</button> <button type="button" class="secondary" data-fund="a">Get test GEN</button></span>
+          <p class="small" id="a-bal"></p></div>
+        <div class="acct"><strong>Investor B</strong> <span class="addr" id="b-addr">No account</span>
+          <span class="acct-actions"><button type="button" class="secondary" data-temp="b">Use a temporary account</button> <button type="button" class="secondary" data-fund="b">Get test GEN</button></span>
+          <p class="small" id="b-bal"></p></div>
+        <p class="error" id="acct-error" hidden></p>
+      </section>
+
+      <section class="card" aria-labelledby="order-h">
+        <h2 id="order-h">Place an order on the open day</h2>
+        <div class="row">
+          <label>Account <select id="who"><option value="a">Investor A</option><option value="b">Investor B</option></select></label>
+          <label>Subscribe (test GEN) <input id="sub-amt" value="2" inputmode="decimal" /></label>
+          <button type="button" id="btn-sub">Subscribe</button>
+        </div>
+        <div class="row">
+          <label>Redeem (shares, up to 6 decimals) <input id="red-amt" value="0.5" inputmode="decimal" /></label>
+          <button type="button" id="btn-red">Redeem</button>
+        </div>
+        <p class="small">One subscription and one redemption per account per day; up to 40 orders a day. Shares come from an earlier day's subscription.</p>
+      </section>
+
+      <section class="card" id="life" hidden aria-labelledby="life-h">
+        <h2 id="life-h">Transaction progress</h2>
+        <p id="life-what"></p>
+        <p class="small" id="life-hash"></p>
+        <ol class="steps" id="steps"></ol>
+        <p id="life-note"></p>
+      </section>
+
+      <section class="card" aria-labelledby="days-h">
+        <h2 id="days-h">Days with orders</h2>
+        <p class="small">Every action here is open to anyone. Settlement waits for the network to finalize the deciding reading; on Studio that takes 1 to 11 minutes, and this list refreshes every minute.</p>
+        <div id="days"></div>
+        <p><button type="button" class="secondary" id="btn-refresh">Refresh</button> <button type="button" id="btn-settle">Settle the next day</button></p>
+      </section>
+
+      <section class="card" aria-labelledby="rec-h">
+        <h2 id="rec-h">The recorded run</h2>
+        <div id="record">One full run on its own contract: a netting day, a corrected day, a suspended day and an estimate that became final. Links and every transaction are in the <a href="https://github.com/brilliantnodes/nav-desk#live-run-on-studio">README</a>.</div>
+      </section>
+    </main>
+    <footer class="small">Built by <a href="https://www.brilliantnodes.com">Brilliant Nodes</a> on GenLayer. Fictional fund, administrator and ISIN. Test GEN only.</footer>
+  </body>
+</html>
