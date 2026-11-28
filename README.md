@@ -1,8 +1,16 @@
 # NAV Desk
 
-A tokenized fund's dealing desk on GenLayer: subscriptions and redemptions are filled at the next published NAV per share, which five validators read from the fund administrator's public NAV notice. The model only copies lines from the page; plain Python applies the fund's dealing rules and computes every amount. Fictional fund, administrator and figures; test GEN only; not investment advice.
+A tokenized fund's dealing desk on GenLayer: subscriptions and redemptions are filled at the next published NAV per share, which GenLayer validators read from the fund administrator's public NAV notice. The model only copies lines from the page; plain Python applies the fund's dealing rules and computes every amount. Fictional fund, administrator and figures; test GEN only; not investment advice.
 
-This is the contract part (draft for phase 1). The web page and the article are written separately.
+**Try it:** https://nav-desk.brilliantnodes.com (GenLayer Studio, temporary accounts, no wallet; a new dealing day every 20 minutes) · **Article:** https://nav-desk.brilliantnodes.com/article.html · **Try contract:** [`0x1e38F42ac275771096Cb053Dbc09D137FA501c96`](https://studio.genlayer.com/?import-contract=0x1e38F42ac275771096Cb053Dbc09D137FA501c96) · **Recorded run:** [`0x1e66F1f49A9ED7FBb0B6C28a1A5d2DFAcf45F5B9`](https://studio.genlayer.com/?import-contract=0x1e66F1f49A9ED7FBb0B6C28a1A5d2DFAcf45F5B9) (4 of 4 cases as expected, 0 mismatches against the chain, deployed code identical to `contracts/nav_desk.py`). Fictional fund, administrator and ISIN; test GEN only; not investment advice.
+
+### Reviewer path (about 40 minutes)
+1. Open https://nav-desk.brilliantnodes.com. Under **Accounts**, click **Use a temporary account** and **Get test GEN** for Investor A.
+2. Under **Place an order on the open day**, subscribe 2 test GEN before the open day's cut-off (the page counts down). The order appears under **Days with orders**.
+3. After the notice is published (cut-off + 2 minutes), click **First reading (strike)**. An ordinary day reads a final NAV and the day is struck. (Special days: day number mod 8 = 3 estimate then final, 5 corrected in the correction window, 7 suspended.)
+4. In the correction window (cut-off + 8 to + 14 minutes) click **Read again** to see the figure confirmed, or wait; then **Close the day**.
+5. When the decision is finalized (1 to 11 minutes on Studio; the list refreshes every minute) click **Settle the next day**. Investor A now holds shares; the remainder of the 2 GEN is credited and can be withdrawn. Redeem those shares on a later day to see a redemption paid.
+
 
 ## The problem
 
