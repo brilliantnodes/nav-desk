@@ -848,9 +848,6 @@ def _interpret(t: dict, date: str, page: str, marks, ans) -> dict:
  if len(found_t) != 1:
   return _no('N_STATUS')
  kind, first, end, nums, _u = found_t[0]
- allowed = set(_name_words(t['fund_name']).split()) | set(cls) | set(CLOSED_LINE_WORDS)
- if any((q < first or q >= end for q, tk in enumerate(toks) if tk['t'] not in allowed and tk['t'] not in CLOSED_LINE_MARKS)):
-  return _no('N_STATUS')
  all_nums = [q for q, tk in enumerate(toks) if tk['t'] == '<num>']
  if all_nums != nums:
   return _no('N_STATUS')
@@ -866,6 +863,9 @@ def _interpret(t: dict, date: str, page: str, marks, ans) -> dict:
   if any((c in DIGITS for c in part)) or any((w in CLASS_WORDS for w in _words(part))):
    return _no('N_STATUS')
  if not any((toks[q]['t'] == '<date>' and toks[q - 1]['t'] in ('for', 'on') for q in range(first + 1, end))):
+  return _no('N_STATUS')
+ allowed = set(_name_words(t['fund_name']).split()) | set(cls) | set(CLOSED_LINE_WORDS)
+ if any((q < first or q >= end for q, tk in enumerate(toks) if tk['t'] not in allowed and tk['t'] not in CLOSED_LINE_MARKS)):
   return _no('N_STATUS')
  for x in D:
   if x == ln:

@@ -122,25 +122,36 @@ caught  121 letter glued after a number
 caught  122 other currency allowed
 caught  123 thousands grouping not enforced
 caught  124 leading zero allowed
-caught  125 two templates allowed
-caught  126 extra numbers allowed
-caught  127 '(previously' not required
-caught  128 correction to the same figure allowed
-caught  129 class words in other clauses allowed
-caught  130 every '. ' cuts
-caught  131 '!' does not cut
-caught  132 'is' not filler
-caught  133 date need not be inside the template
-caught  134 'on <date>' not accepted
-caught  135 R4b off
-caught  136 R4b ignores suspensions
-caught  137 R4b refuses a suspension beside a suspension
-caught  138 R4b also on the NAV line
-caught  139 R4b without 'amend'
-caught  140 R4b without 'restat'
-caught  141 R4b 'suspend' misses 'suspension'
-caught  142 validator ignores the NAV
-caught  143 validator tolerates one unit
-caught  144 leader's date not checked
-caught  145 leader's correction not checked
-145 of 145 mutants caught
+caught  125 '(previously' not required
+caught  126 correction to the same figure allowed
+caught  127 every '. ' cuts
+caught  128 '!' does not cut
+caught  129 'is' not filler
+caught  130 'on <date>' not accepted
+caught  131 R4b off
+caught  132 R4b ignores suspensions
+caught  133 R4b refuses a suspension beside a suspension
+caught  134 R4b also on the NAV line
+caught  135 R4b without 'amend'
+caught  136 R4b without 'restat'
+caught  137 R4b 'suspend' misses 'suspension'
+caught  138 closed NAV line off
+caught  139 closed line checked before the template only
+caught  140 class words not allowed outside the template
+caught  141 any mark allowed outside the template
+caught  142 withdrawal prefixes off
+caught  143 withdrawal words off
+caught  144 'lift*' not refused
+caught  145 '(previously' never exempt
+caught  146 'previously' exempt anywhere
+caught  147 a second line for the class allowed
+caught  148 'unaudited' not filler
+caught  149 no wind-down release
+caught  150 wind-down before the last window closes
+caught  151 wind-down with a day unsettled
+caught  152 release beside redemptions on the open day
+caught  153 validator ignores the NAV
+caught  154 validator tolerates one unit
+caught  155 leader's date not checked
+caught  156 leader's correction not checked
+156 of 156 mutants caught

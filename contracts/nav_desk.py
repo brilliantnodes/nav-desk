@@ -1062,10 +1062,6 @@ def _interpret(t: dict, date: str, page: str, marks, ans) -> dict:
     if len(found_t) != 1:
         return _no("N_STATUS")
     kind, first, end, nums, _u = found_t[0]
-    # the closed NAV line: outside the template only the fund's and the class's own words, 'isin', 'unaudited' and ( ) : - |
-    allowed = set(_name_words(t["fund_name"]).split()) | set(cls) | set(CLOSED_LINE_WORDS)
-    if any(q < first or q >= end for q, tk in enumerate(toks) if tk["t"] not in allowed and tk["t"] not in CLOSED_LINE_MARKS):
-        return _no("N_STATUS")
     all_nums = [q for q, tk in enumerate(toks) if tk["t"] == "<num>"]
     if all_nums != nums:
         return _no("N_STATUS")
@@ -1083,6 +1079,10 @@ def _interpret(t: dict, date: str, page: str, marks, ans) -> dict:
             return _no("N_STATUS")
     if not any(toks[q]["t"] == "<date>" and toks[q - 1]["t"] in ("for", "on") for q in range(first + 1, end)):
         return _no("N_STATUS")  # the dealing date must be inside the template, as 'for <date>' or 'on <date>'
+    # the closed NAV line: outside the template only the fund's and the class's own words, 'isin', 'unaudited' and ( ) : - |
+    allowed = set(_name_words(t["fund_name"]).split()) | set(cls) | set(CLOSED_LINE_WORDS)
+    if any(q < first or q >= end for q, tk in enumerate(toks) if tk["t"] not in allowed and tk["t"] not in CLOSED_LINE_MARKS):
+        return _no("N_STATUS")
     # R4b status words on the other dated lines: a correction or an amendment elsewhere always refuses;
     # a suspension elsewhere refuses unless this line itself reads SUSPENDED (both mean a refund)
     for x in D:

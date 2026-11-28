@@ -111,10 +111,10 @@ Reused, with credit: DividendDeclared (`gp-dividend/dividend-declared`) for the 
 ## Tests
 
 ```
-PYTHONPATH=. /home/claude/lcc-venv02/bin/python -m pytest tests/direct -q          # GenVM v0.2 (Studio): 283 passed
+PYTHONPATH=. /home/claude/lcc-venv02/bin/python -m pytest tests/direct -q          # GenVM v0.2 (Studio): 323 passed
 python3 tools/port_bradbury.py contracts/nav_desk.py bradbury/build/nav_desk.py --phase3
-tools/test_v6.sh /home/claude/lcc-venv06                                           # GenVM v0.6.0-rc17 (Bradbury): 283 passed
-PYTHONPATH=. /home/claude/lcc-venv02/bin/python tools/mutate.py --jobs 2           # mutation check: 145 of 145 caught (2 equivalent mutants listed in the tool)
+tools/test_v6.sh /home/claude/lcc-venv06                                           # GenVM v0.6.0-rc17 (Bradbury): 323 passed
+PYTHONPATH=. /home/claude/lcc-venv02/bin/python tools/mutate.py --jobs 2           # mutation check: 156 of 156 caught (6 equivalent mutants listed in the tool)
 python3 model/worked_example.py --write                                            # the arithmetic test table
 ```
 

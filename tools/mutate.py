@@ -158,16 +158,12 @@ MUTANTS = [
     ("thousands grouping not enforced", "if len(groups) == 1 and thou and len(whole) > 3:", "if False:"),
     ("leading zero allowed", 'if len(whole) > 1 and whole[0] == "0" and len(groups) == 1:', "if False:"),
     # R7, R8
-    ("two templates allowed", "if len(found_t) != 1:", "if len(found_t) < 1:"),
-    ("extra numbers allowed", "if all_nums != nums:", "if False:"),
     ("'(previously' not required", '_seq(toks, f + 1, ("(", "previously")) == f + 3 and ', '_seq(toks, f + 1, ("(",)) == f + 2 and '),
     ("correction to the same figure allowed", "if prev == nav:", "if False:"),
-    ("class words in other clauses allowed", "if any(c in DIGITS for c in part) or any(w in CLASS_WORDS for w in _words(part)):", "if any(c in DIGITS for c in part):"),
     ("every '. ' cuts", 'cut = ln[k:i].strip(".") not in ABBREVIATIONS', "cut = True"),
     ("'!' does not cut", 'cut = ch in ";?!"', 'cut = ch in ";?"'),
     ("'is' not filler", '(":",), ("=",), ("is",))', '(":",), ("=",))'),
     # decisions after phase 1: the date inside the template, R4b
-    ("date need not be inside the template", 'if not any(toks[q]["t"] == "<date>" and toks[q - 1]["t"] in ("for", "on") for q in range(first + 1, end)):', "if False:"),
     ("'on <date>' not accepted", 'toks[q - 1]["t"] in ("for", "on")', 'toks[q - 1]["t"] in ("for",)'),
     ("R4b off", 'if any(w.startswith(STATUS_PREFIXES) for w in ws) or (kind != "SUSPENDED" and any(w.startswith(SUSPEND_PREFIX) for w in ws)):', "if False:"),
     ("R4b ignores suspensions", ' or (kind != "SUSPENDED" and any(w.startswith(SUSPEND_PREFIX) for w in ws)):', ":"),
@@ -204,6 +200,11 @@ MUTANTS = [
 # - "digits in other clauses allowed" (R8): every digit on the NAV line outside the ISIN is a number counted by the
 #   template check or the dealing date, which must stand inside the template; R8's digit rule stays as a second guard.
 # - "any word before the date will do": a <date> token can enter a template only through the 'for/on <date>' filler.
+# - since the closed NAV line (code review 1), which runs last and refuses with the same reason (N_STATUS), four earlier
+#   checks are a second guard only: "two templates allowed" (the second template's words lie outside the first),
+#   "extra numbers allowed" (a number outside the template is not an allowed word), "class words in other clauses
+#   allowed" (another clause's other words refuse the line) and "date need not be inside the template" (a date outside
+#   the template is not an allowed word). Each is kept in the contract; each case is still tested.
 
 
 def run(i, label, src, old, new, tmp, env):
