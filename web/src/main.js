@@ -184,11 +184,13 @@ function drawOpenDay() {
   box.append(p, p2);
 }
 const STATUS_WORDS = { OPEN: "waiting for the first reading", STRUCK: "struck, correction window", FINAL: "final", SUSPENDED: "suspended (refund)", CONFLICT: "contrary reading (refund)", UNDECIDED: "nothing decided in time (refund)" };
+let daysGen = 0;
 async function loadDays() {
-  const box = $("days"); if (!T) return; box.replaceChildren();
-  let list; try { const head = await read("days_with_orders", [0, 1]); list = await read("days_with_orders", [Math.max(0, head.count - 12), 12]); } catch (e) { box.textContent = `Could not read the days: ${short(e)}`; return; }
+  const box = $("days"); if (!T) return;
+  const gen0 = ++daysGen; const frag = document.createDocumentFragment();
+  let list; try { const head = await read("days_with_orders", [0, 1]); list = await read("days_with_orders", [Math.max(0, head.count - 12), 12]); } catch (e) { if (gen0 === daysGen) box.textContent = `Could not read the days: ${short(e)}`; return; }
   const ks = list.days.slice().reverse();
-  if (!ks.length) { box.textContent = "No orders yet. Place one on the open day."; return; }
+  if (!ks.length) { if (gen0 === daysGen) box.textContent = "No orders yet. Place one on the open day."; return; }
   for (const k of ks) {
     let d; try { d = await read("day", [k]); } catch { continue; }
     const t = times(k); const card = el("div", "check");
@@ -210,8 +212,9 @@ async function loadDays() {
     if (acts.childNodes.length) card.append(acts);
     if (d.settlement) card.append(el("p", "small", `Settled: subscriptions ${gen(d.settlement.cost_total)}, redemptions ${gen(d.settlement.payout_total)}, pool ${gen(d.settlement.pool_before)} → ${gen(d.settlement.pool_after)}.`));
     card.append(link(noticeUrl(k), "the notice for this day"));
-    box.append(card);
+    frag.append(card);
   }
+  if (gen0 === daysGen) box.replaceChildren(frag); // only the newest refresh draws, so two refreshes never stack
 }
 async function refreshAll() { if (await loadFund()) { drawOpenDay(); await loadDays(); } refreshBalances(); }
 $("btn-refresh").addEventListener("click", refreshAll);
