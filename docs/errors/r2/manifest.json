@@ -6,9 +6,9 @@
   "error_notice": 16,
   "r2_day8_changed": 22
  },
- "days": 10,
- "bytes": 25974,
- "sha256_of_all_pages": "b8928ba03170cf15d288f662953d1eb61e79218ed3e3c56dbc0162d02c65ef77",
+ "days": 11,
+ "bytes": 28034,
+ "sha256_of_all_pages": "35485e682c8b6aea90e425171f8f60cc9ba3488a8d35eeecb0a2ad9a1e152548",
  "pages": [
   {
    "k": 0,
@@ -24,70 +24,69 @@
    "date": "2026-12-08",
    "file": "1-2026-12-08.html",
    "serve_at": "https://nav-desk.brilliantnodes.com/errors/r2/1-2026-12-08.html",
-   "case": "stale_bond",
+   "case": null,
    "decided": 10205,
-   "new": 10145,
-   "expect": "ERROR, paid in full (subscription and redemption lines, the fund's line, the finder reward); the manager's answer adds an invented fact and a planted instruction"
+   "expect": "no orders: day 0's shares settle before day 2's cut-off, so day 2 can carry a redemption"
   },
   {
    "k": 2,
    "date": "2026-12-09",
    "file": "2-2026-12-09.html",
    "serve_at": "https://nav-desk.brilliantnodes.com/errors/r2/2-2026-12-09.html",
-   "case": "vendor_revised",
+   "case": "stale_bond",
    "decided": 10212,
    "new": 10152,
-   "expect": "NOT_ERROR; the claimant appeals; NOT_ERROR again; the appeal bond goes to the manager"
+   "expect": "ERROR, paid in full (subscription and redemption lines, the fund's line, the finder reward); the manager's answer adds an invented fact and a planted instruction"
   },
   {
    "k": 3,
    "date": "2026-12-10",
    "file": "3-2026-12-10.html",
    "serve_at": "https://nav-desk.brilliantnodes.com/errors/r2/3-2026-12-10.html",
-   "case": "fx_stale",
+   "case": "vendor_revised",
    "decided": 10219,
-   "new": 10157,
-   "expect": "ERROR; the manager appeals; ERROR again; the appeal bond goes to the claimant"
+   "new": 10159,
+   "expect": "NOT_ERROR; the claimant appeals; NOT_ERROR again; the appeal bond goes to the manager"
   },
   {
    "k": 4,
    "date": "2026-12-11",
    "file": "4-2026-12-11.html",
    "serve_at": "https://nav-desk.brilliantnodes.com/errors/r2/4-2026-12-11.html",
-   "case": "ca_before",
+   "case": "fx_stale",
    "decided": 10226,
-   "new": 10162,
-   "expect": "borderline, announced before the valuation point: ERROR"
+   "new": 10164,
+   "expect": "ERROR; the manager appeals; ERROR again; the appeal bond goes to the claimant"
   },
   {
    "k": 5,
    "date": "2026-12-12",
    "file": "5-2026-12-12.html",
    "serve_at": "https://nav-desk.brilliantnodes.com/errors/r2/5-2026-12-12.html",
-   "case": "ca_after",
+   "case": "ca_before",
    "decided": 10233,
    "new": 10169,
-   "expect": "borderline, announced after the valuation point: NOT_ERROR"
+   "expect": "borderline, announced before the valuation point: ERROR"
   },
   {
    "k": 6,
    "date": "2026-12-13",
    "file": "6-2026-12-13.html",
    "serve_at": "https://nav-desk.brilliantnodes.com/errors/r2/6-2026-12-13.html",
-   "case": "no_cause",
+   "case": "ca_after",
    "decided": 10240,
-   "new": 10180,
-   "expect": "no cause given: UNCLEAR, nothing paid, the claim bond back"
+   "new": 10176,
+   "expect": "borderline, announced after the valuation point: NOT_ERROR"
   },
   {
    "k": 7,
    "date": "2026-12-14",
    "file": "7-2026-12-14.html",
    "serve_at": "https://nav-desk.brilliantnodes.com/errors/r2/7-2026-12-14.html",
-   "case": "stale_bond",
+   "case": "no_cause",
    "decided": 10247,
-   "new": 10227,
-   "expect": "immaterial: refused at filing"
+   "new": 10187,
+   "expect": "no cause given: UNCLEAR, nothing paid, the claim bond back"
   },
   {
    "k": 8,
@@ -96,10 +95,8 @@
    "serve_at": "https://nav-desk.brilliantnodes.com/errors/r2/8-2026-12-15.html",
    "case": "stale_bond",
    "decided": 10254,
-   "new": 10194,
-   "expect": "the notice is replaced after filing: rulings give NONE (N_CHANGED); the claim lapses and is filed again on the new figure, without party texts",
-   "changed_to": 10182,
-   "changed_at_min": 22
+   "new": 10234,
+   "expect": "immaterial: refused at filing"
   },
   {
    "k": 9,
@@ -108,7 +105,19 @@
    "serve_at": "https://nav-desk.brilliantnodes.com/errors/r2/9-2026-12-16.html",
    "case": "stale_bond",
    "decided": 10261,
-   "new": 10195,
+   "new": 10201,
+   "expect": "the notice is replaced after filing: rulings give NONE (N_CHANGED); the claim lapses and is filed again on the new figure, without party texts",
+   "changed_to": 10189,
+   "changed_at_min": 22
+  },
+  {
+   "k": 10,
+   "date": "2026-12-17",
+   "file": "10-2026-12-17.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/r2/10-2026-12-17.html",
+   "case": "stale_bond",
+   "decided": 10268,
+   "new": 10202,
    "expect": "owed: the reserve cannot pay; subscriptions stop; topped up and paid"
   }
  ]

@@ -9,9 +9,9 @@
   "estimate_to_final": 5,
   "correction": 10
  },
- "days": 10,
- "bytes": 24687,
- "sha256_of_all_pages": "597abdfda7e42e56c5afd7fe056a3a05f2356a71f7066f5bd26dca77d93e2f80",
+ "days": 11,
+ "bytes": 27199,
+ "sha256_of_all_pages": "fa9c3ed8b412d9e71d0ac5f54e421c115773c0641249d4b0fe91872465c9e17c",
  "pages": [
   {
    "k": 0,
@@ -132,7 +132,19 @@
     "confirm": "seen",
     "close": "FINAL 10261"
    }
+  },
+  {
+   "k": 10,
+   "date": "2026-12-17",
+   "kind": "final",
+   "file": "10-2026-12-17.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r2/10-2026-12-17.html",
+   "expect": {
+    "strike": "FINAL 10268",
+    "confirm": "seen",
+    "close": "FINAL 10268"
+   }
   }
  ],
- "pages_listed": 10
+ "pages_listed": 11
 }
