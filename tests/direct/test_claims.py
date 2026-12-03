@@ -10,6 +10,7 @@ import json
 
 import pytest
 
+from tests.direct.common import ISIN_B, FUND, answer  # noqa: F401
 from tests.direct.common_v2 import (  # noqa: F401
     env2, mod2, accounts, make_env2, terms2, policy, terms, err_page, page, corrected_line, final_line, estimated_line, verdict_json, cal,
     long_date, G, MILLI, ISIN, POLICY, POLICY_TEXT, ERR_TPL, CLAIM_BOND, APPEAL_BOND, REWARD, CAUSE_STALE, CAUSE_LATE, JUDGE_RE, ERR_HEAD,
@@ -20,6 +21,7 @@ from tests.direct.common_v2 import (  # noqa: F401
 ANN_OWED = 26_382_645_000_000_000  # 4,885,675 micro-shares x (1,023,400,000,000 - 1,018,000,000,000)
 POOL_OWED = 10_800_000_000_000_000  # Bob's 2,000,000 micro-shares x 5,400,000,000
 ANN_SHARES = 4_885_675
+OUTCOME = {"ERROR": "REMEDIATE", "NOT_ERROR": "NOT_ERROR", "UNCLEAR": "UNCLEAR"}
 
 
 def claimed(e, statement="", **kw):
@@ -146,12 +148,13 @@ def test_withdrawal_locked_by_a_live_claim(env2):
 
 def test_filing_admits_a_material_correction_and_binds_it(env2):
     worked_day(env2)
+    deposit(env2, "carol", CLAIM_BOND)
     before = claim_amt(env2, "carol")
     r = file(env2, 1, "carol", statement="The bond price was stale.")
     assert r["ok"] is True and (r["new"], r["prev"]) == (10180, 10234) and r["no_texts"] is False
     c = env2.c.error_claim(1)
     assert c["status"] == "OPEN" and c["claimant"] == env2.hex["carol"] and c["statement"] == "The bond price was stale."
-    assert claim_amt(env2, "carol") == before + CLAIM_BOND - CLAIM_BOND  # the deposit moved into escrow
+    assert claim_amt(env2, "carol") == before - CLAIM_BOND  # the deposit moved into escrow
     t = balanced2(env2)
     assert t["bonds_held"] == str(CLAIM_BOND) and t["live_claims"] == 1
     assert env2.c.error_claims()["claims"][0]["k"] == 1
@@ -172,6 +175,9 @@ def test_filing_refusals_before_any_reading(env2):
     w1 = env2.c.day(1)["settled_at"] + POLICY["claim_window"] * 60
     with pytest.raises(Exception, match="can be claimed from"):
         call(env2, "file_claim", 1, "", who="ann", when=w1)
+    k = sub(env2, "bob", G)["day"]  # an order on the open day, not yet struck
+    with pytest.raises(Exception, match=f"day {k} is not settled yet"):
+        call(env2, "file_claim", k, "", who="ann")
 
 
 def test_refunded_and_unfilled_days_cannot_be_claimed(env2):
@@ -180,7 +186,7 @@ def test_refunded_and_unfilled_days_cannot_be_claimed(env2):
     deliver(env2)
     call(env2, "settle_next")
     deposit(env2, "carol", CLAIM_BOND)
-    with pytest.raises(Exception, match="not settled at a NAV"):
+    with pytest.raises(Exception, match="was settled as SUSPENDED"):
         call(env2, "file_claim", 0, "")
     sub(env2, "ann", 10**11, when=cal(1)["cut_off"] - 60)  # less than one micro-share: refunded at settlement
     final(env2, 1, "1.0234")
@@ -199,6 +205,9 @@ NOT_ADMITTED = [
     (lambda: err_page(extra=["Revised again to 1.0190."]), "N_OTHER_FIGURE"),
     (lambda: err_page(extra=["Revised again to 1.019 test GEN."]), "N_OTHER_FIGURE"),
     (lambda: err_page(extra=["The rate used was EUR/USD 1.0843."]), "N_OTHER_FIGURE"),
+    (lambda: err_page(extra=["The difference was 0.5300% of the NAV."]), "N_OTHER_FIGURE"),
+    (lambda: err_page(extra=["Paid at test GEN 1.02 per share."]), "N_OTHER_FIGURE"),
+    (lambda: err_page(extra=[f"{FUND} Class B Acc (ISIN {ISIN_B}): corrected NAV per share 1.0100 test GEN"]), "N_OTHER_FIGURE"),
     (lambda: err_page(extra=[f"The error affected the NAV for {long_date(1)} only."]), "N_STATUS"),
 ]
 
@@ -241,13 +250,15 @@ def test_de_minimis_at_equality(direct_vm, direct_deploy, accounts, de_minimis, 
     assert r["ok"] is admitted and (admitted or r["reason"] == "NO_INVESTOR_LOSS")
 
 
-def test_a_day_is_decided_once(env2):
+@pytest.mark.parametrize("verdict", ["ERROR", "NOT_ERROR", "UNCLEAR"])
+def test_a_day_is_decided_once(env2, verdict):
     claimed(env2)
     with pytest.raises(Exception, match="already has a claim"):
         file(env2, 1, "ann")
-    rule(env2, 1, "NOT_ERROR")
+    rule(env2, 1, verdict)
     deliver(env2)
-    close_claim(env2, 1)
+    r = close_claim(env2, 1)
+    assert r["outcome"] == OUTCOME[verdict] and (verdict != "ERROR" or r["remediation"] == "PAID")
     with pytest.raises(Exception, match="decided once"):
         file(env2, 1, "ann")
 
@@ -298,13 +309,18 @@ NONES = [
     (lambda: page(final_line("1.0180", k=1), head=ERR_HEAD), None, "N_NOT_CORRECTION"),
     (lambda: err_page(), "The answer is ERROR because the price was stale.", "N_JUDGMENT"),
     (lambda: err_page(), "maybe", "N_JUDGMENT"),
+    (lambda: err_page(), "COPY_WRONG", "N_INCOMPLETE"),
 ]
 
 
 @pytest.mark.parametrize("make,raw,reason", NONES, ids=[r for _m, _x, r in NONES])
 def test_a_none_binds_nothing(env2, make, raw, reason):
     claimed(env2)
-    r = rule(env2, 1, "ERROR", text=make(), judge_raw=raw)
+    if raw == "COPY_WRONG":  # the model's copy of the ISIN lines does not equal the page
+        emocks(env2, make(), "ERROR", ans=answer(["something else"]))
+        r = call(env2, "rule", 1, who="ann", when=max(env2.now, rule_start(env2, 1)))
+    else:
+        r = rule(env2, 1, "ERROR", text=make(), judge_raw=raw)
     assert r["ok"] is False and r["reason"] == reason and r["status"] == "OPEN"
     c = env2.c.error_claim(1)
     assert c["status"] == "OPEN" and c["none_count"] == 1 and c["nones"][0]["reason"] == reason and not env2.msgs
@@ -661,7 +677,7 @@ def test_close_waits_for_the_ruling_marks(env2):
     with pytest.raises(Exception, match="only this contract"):
         call(env2, "mark_claim", 1, "ruling", "00")
     deliver(env2)
-    assert msgs  # the first posting existed too; delivering the re-posted pair is enough
+    assert len(msgs) == 2  # the first postings (ruling and appeal) existed too; delivering the re-posted pair is enough
     assert close_claim(env2, 1)["outcome"] == "NOT_ERROR"
 
 
@@ -694,7 +710,7 @@ def test_claimable_view(env2):
 def test_the_appeal_ruling_adds_the_statement_and_replaces_nothing(env2):
     claimed(env2, statement="Stale at the valuation point.")
     respond(env2, 1, "Revised by the vendor later.")
-    ra = rule(env2, 1, "NOT_ERROR")
+    rule(env2, 1, "NOT_ERROR")
     ra = env2.c.error_claim(1)["ruling"]["at"]
     appeal(env2, 1, "ann", "The vendor had already published the new price.", when=ra + POLICY["appeal_window"] * 30)
     all_three = (r"(?s).*You decide one question.*=====CLAIMANT STATEMENT BEGIN=====\nStale at the valuation point\..*"
@@ -702,5 +718,171 @@ def test_the_appeal_ruling_adds_the_statement_and_replaces_nothing(env2):
                  r"=====APPEAL STATEMENT BY THE INVESTOR BEGIN=====\nThe vendor had already published the new price\..*")
     emocks(env2, err_page(), "ERROR", judge_re=all_three)
     r = call(env2, "rule_appeal", 1, who="ann")
-    assert r["status"] == "DECIDED" and r["outcome"] == "REMEDIATE"  # had any block been dropped, no mock would match: NONE
+    assert r["status"] == "APPEAL_DECIDED" and r["outcome"] == "REMEDIATE"  # had any block been dropped, no mock would match: NONE
+
+
+# ------------------------------------------------------------------ review 1: further cases
+
+
+def test_a_late_claim_that_lapses_can_be_filed_again_after_its_window(env2):
+    """A claim filed in the last minutes of the claim window, stalled by a split
+    vote, lapses after the window: the day may be filed again for one ruling
+    window (without party texts), so the stall cannot keep a real error unpaid."""
+    worked_day(env2)
+    w1 = env2.c.day(1)["settled_at"] + POLICY["claim_window"] * 60
+    assert file(env2, 1, "carol", when=w1 - 60)["ok"] is True
+    respond(env2, 1, "Written to split the validators.")
+    deadline = w1 - 60 + (POLICY["response_window"] + POLICY["ruling_window"]) * 60
+    r = call(env2, "lapse", 1, when=deadline)
+    refile_until = deadline + POLICY["ruling_window"] * 60
+    assert refile_until > w1 and env2.c.error_claim(1)["refile_until"] == refile_until
+    assert [x["k"] for x in env2.c.claimable()["days"]] == [1]
+    assert env2.c.error_policy()["claimable_until"] >= refile_until
+    r = file(env2, 1, "ann", when=refile_until - 1)
+    assert r["ok"] is True and r["no_texts"] is True
+    assert rule(env2, 1, "ERROR")["outcome"] == "REMEDIATE"
+
+
+def test_refiling_closes_one_ruling_window_after_a_late_lapse(env2):
+    worked_day(env2)
+    w1 = env2.c.day(1)["settled_at"] + POLICY["claim_window"] * 60
+    file(env2, 1, "carol", when=w1 - 60)
+    deadline = w1 - 60 + (POLICY["response_window"] + POLICY["ruling_window"]) * 60
+    call(env2, "lapse", 1, when=deadline)
+    with pytest.raises(Exception, match="can be claimed from"):
+        file(env2, 1, "ann", when=deadline + POLICY["ruling_window"] * 60)
+
+
+def test_pay_owed_pays_at_most_its_cap_per_call(direct_vm, direct_deploy, accounts):
+    e = make_env2(direct_vm, direct_deploy, accounts, t=terms2(policy(min_error_reserve_wei=str(REWARD)), days=4), reserve_wei=REWARD)
+    m = [x for x in __import__("sys").modules.values() if getattr(x, "NavDesk", None) is not None and hasattr(x, "_compensation")][0]
+    worked_day(e)
+    sub(e, "ann", 2 * G, when=cal(2)["cut_off"] - 60)
+    file(e, 1, "carol")
+    rule(e, 1, "ERROR")
+    final(e, 2, "1.0234")
+    close_claim(e, 1)
+    file(e, 2, "carol", text=err_page(k=2))
+    rule(e, 2, "ERROR", text=err_page(k=2))
+    deliver(e)
+    close_claim(e, 2)
+    ereserve(e, 10 * G)
+    cap = m.OWED_PER_CALL
+    try:
+        m.OWED_PER_CALL = 1
+        assert call(e, "pay_owed")["paid_days"] == [1]
+        assert call(e, "pay_owed")["paid_days"] == [2]
+    finally:
+        m.OWED_PER_CALL = cap
+    assert cap == 5
+
+
+def test_de_minimis_on_the_redemption_side(mod2):
+    orders = [{"i": 0, "who": "r", "side": "R", "result": "FILLED", "shares": "0", "amount": "10"}]
+    owed = 10 * 5_400_000_000  # understated: the redeemer was underpaid
+    lines, _pool = mod2._compensation(orders, 10180, 10234, 4, owed)
+    assert lines[0]["payable"] is False
+    lines, _pool = mod2._compensation(orders, 10180, 10234, 4, owed - 1)
+    assert lines[0]["payable"] is True
+
+
+def test_an_investor_whose_order_was_refunded_cannot_appeal(direct_vm, direct_deploy, accounts):
+    e = make_env2(direct_vm, direct_deploy, accounts)
+    sub(e, "bob", 3 * G, when=cal(0)["cut_off"] - 60)
+    final(e, 0, "1.0000")
+    sub(e, "ann", 5 * G, when=cal(1)["cut_off"] - 60)
+    sub(e, "carol", 10**11)  # less than one micro-share: REFUNDED at settlement
+    final(e, 1, "1.0234")
+    assert file(e, 1, "ann")["ok"] is True
+    rule(e, 1, "NOT_ERROR")
+    ra = e.c.error_claim(1)["ruling"]["at"]
+    with pytest.raises(Exception, match="only the claimant or an investor"):
+        appeal(e, 1, "carol", when=ra + POLICY["appeal_window"] * 30)
+
+
+def test_the_funds_own_line_alone_locks_release_and_the_reserve(direct_vm, direct_deploy, accounts):
+    half = POOL_OWED // 2
+    e = make_env2(direct_vm, direct_deploy, accounts, reserve_wei=G + ANN_OWED + REWARD + half)
+    claimed(e)
+    rule(e, 1, "ERROR")
+    deliver(e)
+    close_claim(e, 1)
+    call(e, "pay_owed")
+    t = balanced2(e)
+    assert t["owed_claims"] == 0 and t["pool_due"] == str(POOL_OWED - half) and t["live_claims"] == 0
+    with pytest.raises(Exception, match="error compensation is owed"):
+        call(e, "release", 1, who="manager")
+    with pytest.raises(Exception, match="error compensation is owed"):
+        call(e, "withdraw_error_reserve", 1, who="manager")
+
+
+def test_release_after_the_last_cut_off_despite_the_funds_line(direct_vm, direct_deploy, accounts):
+    """Once the fund no longer deals, an unpaid pool line (circular: it is owed to
+    the pool the manager may take at wind-down) does not lock the pool."""
+    half = POOL_OWED // 2
+    e = make_env2(direct_vm, direct_deploy, accounts, t=terms2(days=2), reserve_wei=G + ANN_OWED + REWARD + half)
+    claimed(e)
+    rule(e, 1, "ERROR")
+    deliver(e)
+    close_claim(e, 1)  # after the last cut-off (T0 + 20 min)
+    p = call(e, "pay_owed")
+    assert p["pool_due"] == "0" and p["moved_to_pool"] == str(POOL_OWED)  # after the last cut-off the floor is not kept
+    assert call(e, "release", 1, who="manager")["ok"] is True
+
+
+def test_the_funds_line_alone_does_not_lock_release_after_the_last_cut_off(direct_vm, direct_deploy, accounts):
+    e = make_env2(direct_vm, direct_deploy, accounts, t=terms2(days=2))
+    claimed(e)
+    rule(e, 1, "ERROR")
+    deliver(e)
+    close_claim(e, 1)  # after the last cut-off: investors paid at once, the fund's line still due
+    pol = e.c.error_policy()
+    assert pol["pool_due"] == str(POOL_OWED) and pol["owed_claims"] == 0 and pol["live_claims"] == 0
+    assert call(e, "release", 1, who="manager")["ok"] is True
+
+
+def test_claim_horizon_only_for_days_with_a_fill(env2):
+    sub(env2, "ann", 10**11, when=cal(0)["cut_off"] - 60)  # refunded at settlement
+    final(env2, 0, "1.0234")
+    assert env2.c.error_policy()["claimable_until"] == 0 and env2.c.claimable()["days"] == []
+    assert env2.c.day(0)["filled"] is False
+
+
+def test_claimable_view_drops_closed_windows(env2):
+    worked_day(env2)
+    w1 = env2.c.day(1)["settled_at"] + POLICY["claim_window"] * 60
+    call(env2, "deposit", who="carol", when=w1)  # moves the stored clock past day 1's window
+    assert env2.c.claimable()["days"] == []
+
+
+def test_control_and_direction_characters_are_stripped(env2):
+    claimed(env2)
+    respond(env2, 1, "Bell\x07 escape\x1b del\x7fx C1\x85 csi\x9bx pad\x80x rtl\u202eoverride\u2066 end")
+    a = env2.c.error_claim(1)["answer"]
+    assert a == "Bell escape del x C1 csi x pad x rtloverride end"
+
+
+def test_the_appeal_mark_needs_its_hash(env2):
+    ra = ruled(env2, "NOT_ERROR")
+    appeal(env2, 1, "carol", when=ra + 60)
+    rule_appeal(env2, 1, "NOT_ERROR")
+    env2.vm.sender = env2.vm._contract_address
+    assert env2.c.mark_claim(1, "appeal", "ab" * 32)["ok"] is False
+
+
+def test_only_the_last_nones_are_kept(env2):
+    claimed(env2)
+    for _ in range(21):
+        rule(env2, 1, "ERROR", text="")
+    c = env2.c.error_claim(1)
+    assert c["none_count"] == 21 and len(c["nones"]) == 20
+
+
+def test_a_forged_leader_ruling_is_checked_for_its_figures(mod2):
+    good = {"kind": "RULING", "verdict": "ERROR", "reason": "", "nav": 10180, "prev": 10234, "date": "2026-12-08"}
+    assert mod2._check_ruling(good, "2026-12-08", 10180, 10234)["verdict"] == "ERROR"
+    for bad in ({**good, "nav": 10100}, {**good, "prev": 10240}, {**good, "date": "2026-12-09"}, {**good, "verdict": "error"},
+                {**good, "reason": "x"}, {"kind": "NONE", "verdict": "", "reason": "N_NOPE", "nav": 0, "prev": 0, "date": ""}):
+        with pytest.raises(Exception):
+            mod2._check_ruling(bad, "2026-12-08", 10180, 10234)
 

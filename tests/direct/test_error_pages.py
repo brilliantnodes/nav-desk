@@ -30,29 +30,20 @@ def T(m):
 
 
 def read(m, body, k, at):
-    """(reading, admission reason) as file_claim would see it."""
+    """The reading file_claim would agree on: v1's reader plus R9, both the contract's own code."""
     t = T(m)
     text = render(m, body, at)
     r = m._interpret(t, mp.day_date(k), text, m._glued_marks(body), {"lines": isin_lines(text)})
-    if r["kind"] == "CORRECTED":
-        lines = m._lines(text)
-        forms = m._date_forms(mp.day_date(k))
-        nav_line = [ln for ln in lines if t["isin"] in m._isins(ln) and m._shows_date(ln, forms)][0]
-        if m._other_figure(t, lines, nav_line):
-            r = m._no("N_OTHER_FIGURE")
-    return r
+    return m._r9(t, mp.day_date(k), text, r)
+
+
+ONE_SUBSCRIPTION = [{"i": 0, "who": "0xinvestor", "side": "S", "result": "FILLED", "shares": "1000000", "amount": "0"}]
 
 
 def admission(m, r, decided):
-    if r["kind"] == "NONE":
-        return r["reason"]
-    if r["kind"] != "CORRECTED":
-        return "N_NOT_CORRECTION"
-    if r["prev"] != decided:
-        return "NOT_DECIDED_NAV"
-    if not m._material(r["prev"], r["nav"], 50):
-        return "IMMATERIAL"
-    return "ADMITTED"
+    """file_claim's own admission check, on a day with one filled subscription of 1,000,000 micro-shares."""
+    reason, _why = m._admit(r, decided, T(m)["error_policy"], ONE_SUBSCRIPTION, 4)
+    return reason or "ADMITTED"
 
 
 def test_try_error_pages_at_every_moment(mod2):

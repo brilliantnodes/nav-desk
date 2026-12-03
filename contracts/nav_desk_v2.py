@@ -91,7 +91,7 @@ MAX_NAV = 10**18
 MIN_DECIMALS, MAX_DECIMALS = 2, 6
 MAX_NAME_LEN = 80
 MAX_URL_LEN = 300
-MAX_TERMS_CHARS = 4000
+MAX_TERMS_CHARS = 6000  # v1: 4000; v2 terms can carry a policy of up to 1,500 characters
 ANCHOR_LINES = 8  # the administrator's name must be printed in the page's first lines
 MAX_ISIN_LINES = 12
 MAX_LINE_CHARS = 600
@@ -139,8 +139,7 @@ OWED_PER_CALL = 5
 LINES_PAGE = 20
 VERDICTS = ("ERROR", "NOT_ERROR", "UNCLEAR")
 OUTCOME_OF = {"ERROR": "REMEDIATE", "NOT_ERROR": "NOT_ERROR", "UNCLEAR": "UNCLEAR"}
-CLAIM_STATUSES = ("OPEN", "RULED", "APPEALED", "DECIDED", "CLOSED", "LAPSED")
-LIVE = ("OPEN", "RULED", "APPEALED", "DECIDED")
+BIDI = ("‪", "‫", "‬", "‭", "‮", "⁦", "⁧", "⁨", "⁩")  # direction overrides, stripped from party texts
 
 MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 MONTH_ABBR = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
@@ -1344,9 +1343,11 @@ def _read(t: dict, k: int, date: str) -> dict:
     return _interpret(t, date, page, marks, ans)
 
 
-def _consensus(t: dict, k: int, date: str) -> dict:
+def _consensus_on(read, date: str) -> dict:
+    """Exact agreement on a reading: each validator runs read() on its own render
+    and accepts the leader's result only if it is exactly its own."""
     def leader_fn() -> dict:
-        return _read(t, k, date)
+        return read()
 
     def validator_fn(leader_result) -> bool:
         if not isinstance(leader_result, gl.vm.Return):
@@ -1355,9 +1356,13 @@ def _consensus(t: dict, k: int, date: str) -> dict:
             leader = _check_result(leader_result.calldata, date)
         except Exception:
             return False
-        return _same(leader, _read(t, k, date))
+        return _same(leader, read())
 
     return _check_result(gl.vm.run_nondet_unsafe(leader_fn, validator_fn), date)
+
+
+def _consensus(t: dict, k: int, date: str) -> dict:
+    return _consensus_on(lambda: _read(t, k, date), date)
 
 
 # ----------------------------------------------------------------- v2: error notices and rulings
@@ -1393,31 +1398,22 @@ def _read_error(t: dict, k: int, date: str) -> tuple:
         ans = _parse_llm_json(gl.nondet.exec_prompt(_prompt(t, page)))
     except Exception:
         ans = None
-    r = _interpret(t, date, page, marks, ans)
-    if r["kind"] == "CORRECTED":
-        lines = _lines(page)
-        forms = _date_forms(date)
-        nav_line = [ln for ln in lines if t["isin"] in _isins(ln) and _shows_date(ln, forms)][0]
-        if _other_figure(t, lines, nav_line):
-            return _no("N_OTHER_FIGURE"), page
-    return r, page
+    return _r9(t, date, page, _interpret(t, date, page, marks, ans)), page
+
+
+def _r9(t: dict, date: str, page: str, r: dict) -> dict:
+    """R9 on a CORRECTED reading of an error notice; any other reading passes through."""
+    if r["kind"] != "CORRECTED":
+        return r
+    lines = _lines(page)
+    forms = _date_forms(date)
+    nav_line = [ln for ln in lines if t["isin"] in _isins(ln) and _shows_date(ln, forms)][0]
+    return _no("N_OTHER_FIGURE") if _other_figure(t, lines, nav_line) else r
 
 
 def _consensus_error(t: dict, k: int, date: str) -> dict:
     """The evidence reading at filing: exact agreement, as v1's strike."""
-    def leader_fn() -> dict:
-        return _read_error(t, k, date)[0]
-
-    def validator_fn(leader_result) -> bool:
-        if not isinstance(leader_result, gl.vm.Return):
-            return False
-        try:
-            leader = _check_result(leader_result.calldata, date)
-        except Exception:
-            return False
-        return _same(leader, _read_error(t, k, date)[0])
-
-    return _check_result(gl.vm.run_nondet_unsafe(leader_fn, validator_fn), date)
+    return _consensus_on(lambda: _read_error(t, k, date)[0], date)
 
 
 def _clean_text(v, cap: int, required: bool) -> tuple:
@@ -1428,9 +1424,9 @@ def _clean_text(v, cap: int, required: bool) -> tuple:
         v = ""
     if not isinstance(v, str):
         return "", "the text must be a string"
-    for z in ZERO_WIDTH:
+    for z in ZERO_WIDTH + BIDI:
         v = v.replace(z, "")
-    v = "".join(c if ord(c) >= 32 and ord(c) != 127 else " " for c in v)
+    v = "".join(c if ord(c) >= 32 and not 127 <= ord(c) <= 159 else " " for c in v)
     while "==" in v:
         v = v.replace("==", "=")
     v = " ".join(v.split())
@@ -1576,6 +1572,22 @@ def _compensation(orders: list, prev: int, new: int, decimals: int, de_minimis: 
             else:
                 pool += n * (qw - qc)
     return lines, pool
+
+
+def _admit(r: dict, decided: int, pol: dict, orders: list, decimals: int) -> tuple:
+    """(reason, why) for an agreed evidence reading at filing; ("", "") admits it."""
+    if r["kind"] == "NONE":
+        return r["reason"], "the error notice gave no reading"
+    if r["kind"] != "CORRECTED":
+        return "N_NOT_CORRECTION", f"the error notice reads {r['kind']}, not a correction"
+    if r["prev"] != decided:
+        return "NOT_DECIDED_NAV", f"the notice corrects {r['prev']}, but the day was settled at {decided}"
+    if not _material(r["prev"], r["nav"], pol["tolerance_bps"]):
+        return "IMMATERIAL", f"the correction {r['prev']} -> {r['nav']} is below the tolerance of {pol['tolerance_bps']} bps of the corrected NAV"
+    lines, _pool = _compensation(orders, r["prev"], r["nav"], decimals, int(pol["de_minimis_wei"]))
+    if not any(ln["payable"] for ln in lines):
+        return "NO_INVESTOR_LOSS", "no investor is owed more than the de minimis at the corrected NAV"
+    return "", ""
 
 
 def _claim_hash(k: int, c: dict, which: str) -> str:
@@ -1762,7 +1774,7 @@ class NavDesk(gl.Contract):
                 problem = f"the minimum subscription is {t['min_subscription_wei']} wei"
             if not problem and t.get("error_policy") is not None:
                 if int(self.owed_head) < int(self.owed_tail):
-                    problem = "subscriptions are closed while error compensation is owed and the reserve cannot pay it"
+                    problem = "subscriptions are closed while error compensation is owed (pay_owed pays it once the error reserve covers it)"
                 elif int(self.error_reserve_wei) < int(t["error_policy"]["min_error_reserve_wei"]):
                     problem = "subscriptions are closed while the error reserve is below its floor"
         except Exception:
@@ -1829,7 +1841,7 @@ class NavDesk(gl.Contract):
         t = self._t()
         if gl.message.sender_address.as_hex.lower() != self.manager:
             raise gl.vm.UserError("only the manager can release pool cash")
-        if int(self.live_claims) > 0 or int(self.owed_head) < int(self.owed_tail) or int(self.pool_due_wei) > 0:
+        if int(self.live_claims) > 0 or int(self.owed_head) < int(self.owed_tail) or (int(self.pool_due_wei) > 0 and _open_day(t, now) is not None):
             raise gl.vm.UserError("no release while an error claim is open or error compensation is owed")
         r, floor = int(self.pool_wei), int(t["pool_floor_wei"])
         wound_down = int(self.next_settle) == int(self.day_count) and now >= _cal(t, t["days"] - 1)["confirm_close"]
@@ -2055,8 +2067,9 @@ class NavDesk(gl.Contract):
         self.pool_wei = u256(new_pool)
         d["settled"] = True
         d["settled_at"] = now
+        d["filled"] = any(o["result"] == "FILLED" for o in orders)
         pol = t.get("error_policy")
-        if pol is not None and d["status"] == "FINAL" and any(o["result"] == "FILLED" for o in orders):
+        if pol is not None and d["status"] == "FINAL" and d["filled"]:
             self.claimable_until = u256(max(int(self.claimable_until), now + pol["claim_window"] * 60))
         d["settlement"] = {**summary, "pool_before": _s(r), "pool_after": _s(new_pool), "orders": len(orders)}
         self._save(k, d)
@@ -2137,7 +2150,7 @@ class NavDesk(gl.Contract):
         if len(c["nones"]) > MAX_NONES_KEPT:
             c["nones"] = c["nones"][-MAX_NONES_KEPT:]
 
-    def _pay_tier(self, c: dict) -> None:
+    def _pay_tier(self, c: dict, now: int) -> None:
         """Credit a REMEDIATE claim's investor lines and finder reward from the reserve."""
         for ln in c["lines"]:
             if ln["payable"]:
@@ -2145,7 +2158,7 @@ class NavDesk(gl.Contract):
         if int(c["reward"]) > 0:
             self._credit(c["reward_to"], int(c["reward"]))
         self.error_reserve_wei = u256(int(self.error_reserve_wei) - int(c["tier"]))
-        c["remediation"] = "PAID"
+        c["remediation"], c["paid_at"] = "PAID", now
 
     @gl.public.write.payable
     def deposit(self) -> dict:
@@ -2225,17 +2238,20 @@ class NavDesk(gl.Contract):
             raise gl.vm.UserError("statement: " + problem)
         d = self._day(k)
         now = self._tick()
-        if not d["settled"] or d["status"] != "FINAL":
-            raise gl.vm.UserError(f"day {k} is not settled at a NAV (status {d['status']}, settled {d['settled']})")
+        if not d["settled"]:
+            raise gl.vm.UserError(f"day {k} is not settled yet")
+        if d["status"] != "FINAL":
+            raise gl.vm.UserError(f"day {k} was settled as {d['status']}: nobody was dealt at a NAV")
         orders = [json.loads(self.order_book[f"{k}:{j}"]) for j in range(d["orders"])]
         if not any(o["result"] == "FILLED" for o in orders):
             raise gl.vm.UserError(f"day {k} has no filled order: nobody was dealt at its NAV")
-        w0, w1 = d["settled_at"], d["settled_at"] + pol["claim_window"] * 60
-        if not w0 <= now < w1:
-            raise gl.vm.UserError(f"day {k} can be claimed from {_fmt(w0)} until {_fmt(w1)} UTC")
         old = json.loads(self.eclaims[str(k)]) if str(k) in self.eclaims else None
         if old is not None and old["status"] != "LAPSED":
             raise gl.vm.UserError(f"day {k} already has a claim ({old['status']}): a day is decided once")
+        w0 = d["settled_at"]
+        w1 = max(w0 + pol["claim_window"] * 60, old["refile_until"] if old is not None else 0)  # a claim that lapsed late may be filed again
+        if not w0 <= now < w1:
+            raise gl.vm.UserError(f"day {k} can be claimed from {_fmt(w0)} until {_fmt(w1)} UTC")
         bond = int(pol["claim_bond_wei"])
         have = int(self.claims.get(me) or 0)
         if have < bond:
@@ -2244,20 +2260,7 @@ class NavDesk(gl.Contract):
         r = _consensus_error(t, k, c["date"])
         n = int(self.filing_attempts.get(str(k)) or 0) + 1
         self.filing_attempts[str(k)] = u256(n)
-        reason, why = "", ""
-        decided = d["decided"]["nav"]
-        if r["kind"] == "NONE":
-            reason, why = r["reason"], "the error notice gave no reading"
-        elif r["kind"] != "CORRECTED":
-            reason, why = "N_NOT_CORRECTION", f"the error notice reads {r['kind']}, not a correction"
-        elif r["prev"] != decided:
-            reason, why = "NOT_DECIDED_NAV", f"the notice corrects {r['prev']}, but day {k} was settled at {decided}"
-        elif not _material(r["prev"], r["nav"], pol["tolerance_bps"]):
-            reason, why = "IMMATERIAL", f"the correction {r['prev']} -> {r['nav']} is below the tolerance of {pol['tolerance_bps']} bps of the corrected NAV"
-        else:
-            lines, _pool = _compensation(orders, r["prev"], r["nav"], t["number_format"]["decimals"], int(pol["de_minimis_wei"]))
-            if not any(ln["payable"] for ln in lines):
-                reason, why = "NO_INVESTOR_LOSS", "no investor is owed more than the de minimis at the corrected NAV"
+        reason, why = _admit(r, d["decided"]["nav"], pol, orders, t["number_format"]["decimals"])
         if reason:
             return {"ok": False, "day": k, "reason": reason, "error": why, "reading": r, "filing_attempts": n}
         self._take_bond(me, bond, "claim bond")
@@ -2266,7 +2269,7 @@ class NavDesk(gl.Contract):
                  "statement": "" if lapses else st, "answer": "", "answered_at": 0, "no_texts": lapses > 0, "lapses": lapses,
                  "nones": [], "none_count": 0, "ruling": None, "first": "", "appeal": None, "outcome": "",
                  "marks": {"ruling": False, "appeal": False}, "closed_at": 0, "lines": [], "pool_line": "0", "reward": "0", "reward_to": "",
-                 "tier": "0", "remediation": "", "bonds": {}}
+                 "tier": "0", "remediation": "", "bonds": {}, "refile_until": 0, "paid_at": 0}
         if old is None:
             self.eclaim_days[str(int(self.eclaim_count))] = u256(k)
             self.eclaim_count = u256(int(self.eclaim_count) + 1)
@@ -2351,10 +2354,13 @@ class NavDesk(gl.Contract):
         if now < end:
             raise gl.vm.UserError(f"the claim can be ruled until {_fmt(end)} UTC")
         self._pay_bond(c["claimant"], int(c["claim_bond"]))
+        d = self._day(k)
+        c["refile_until"] = max(d["settled_at"] + pol["claim_window"] * 60, now + pol["ruling_window"] * 60)
+        self.claimable_until = u256(max(int(self.claimable_until), c["refile_until"]))
         c["status"], c["lapses"], c["closed_at"] = "LAPSED", c["lapses"] + 1, now
         self._save_claim(k, c)
         self.live_claims = u256(int(self.live_claims) - 1)
-        return {"ok": True, "day": k, "status": "LAPSED", "lapses": c["lapses"]}
+        return {"ok": True, "day": k, "status": "LAPSED", "lapses": c["lapses"], "refile_until": _fmt(c["refile_until"])}
 
     @gl.public.write
     def appeal(self, day: int, statement: str = "") -> dict:
@@ -2382,12 +2388,12 @@ class NavDesk(gl.Contract):
                 raise gl.vm.UserError("the manager cannot appeal a ruling that pays nothing")
             if me == c["claimant"]:
                 role = "claimant"
-            elif now >= half and self._filled_on(k, me):
-                role = "investor"
-            elif now < half:
-                raise gl.vm.UserError(f"the claimant alone may appeal until {_fmt(half)} UTC")
-            else:
+            elif not self._filled_on(k, me):
                 raise gl.vm.UserError("only the claimant or an investor with a filled order on that day may appeal")
+            elif now < half:
+                raise gl.vm.UserError(f"the claimant alone may appeal until {_fmt(half)} UTC; investors with a filled order that day from then")
+            else:
+                role = "investor"
         st, problem = _clean_text(statement, MAX_STATEMENT, False)
         if problem:
             raise gl.vm.UserError("statement: " + problem)
@@ -2420,11 +2426,11 @@ class NavDesk(gl.Contract):
             self._save_claim(k, c)
             return {"ok": False, "day": k, "status": "APPEALED", "reason": r["reason"], "note": "this ruling binds nothing; send rule_appeal again before the deadline"}
         c["appeal"]["verdict"], c["appeal"]["ruled_at"] = r["verdict"], now
-        c["status"] = "DECIDED"
+        c["status"] = "APPEAL_DECIDED"
         self._post_claim(k, "appeal", _claim_hash(k, c, "appeal"))
         self._save_claim(k, c)
         final = c["first"] if r["verdict"] == "UNCLEAR" else OUTCOME_OF[r["verdict"]]
-        return {"ok": True, "day": k, "status": "DECIDED", "verdict": r["verdict"], "outcome": final}
+        return {"ok": True, "day": k, "status": "APPEAL_DECIDED", "verdict": r["verdict"], "outcome": final}
 
     @gl.public.write
     def lapse_appeal(self, day: int) -> dict:
@@ -2440,9 +2446,9 @@ class NavDesk(gl.Contract):
         if now < end:
             raise gl.vm.UserError(f"the appeal can be ruled until {_fmt(end)} UTC")
         c["appeal"]["lapsed"] = True
-        c["status"] = "DECIDED"
+        c["status"] = "APPEAL_DECIDED"
         self._save_claim(k, c)
-        return {"ok": True, "day": k, "status": "DECIDED", "outcome": c["first"], "note": "the appeal lapsed: the first ruling stands"}
+        return {"ok": True, "day": k, "status": "APPEAL_DECIDED", "outcome": c["first"], "note": "the appeal lapsed: the first ruling stands"}
 
     @gl.public.write
     def mark_claim(self, day: int, which: str, h: str) -> dict:
@@ -2493,7 +2499,7 @@ class NavDesk(gl.Contract):
             end = c["ruling"]["at"] + pol["appeal_window"] * 60
             if now < end:
                 raise gl.vm.UserError(f"the appeal window is open until {_fmt(end)} UTC")
-        elif c["status"] != "DECIDED":
+        elif c["status"] != "APPEAL_DECIDED":
             raise gl.vm.UserError(f"the claim on day {k} is {c['status']}: nothing to close")
         if not c["marks"]["ruling"] or (a is not None and a["ruled_at"] and not c["marks"]["appeal"]):
             raise gl.vm.UserError(f"the claim on day {k} is waiting for its finality mark (the network delivers it once the ruling is finalized; see remark_claim)")
@@ -2525,7 +2531,7 @@ class NavDesk(gl.Contract):
             c.update(lines=lines, pool_line=str(pool_line), reward=str(reward), reward_to=reward_to, tier=str(tier))
             self.pool_due_wei = u256(int(self.pool_due_wei) + pool_line)
             if int(self.owed_head) == int(self.owed_tail) and int(self.error_reserve_wei) >= tier:
-                self._pay_tier(c)
+                self._pay_tier(c, now)
             else:
                 c["remediation"] = "OWED"
                 self.owed_queue[str(int(self.owed_tail))] = u256(k)
@@ -2549,8 +2555,7 @@ class NavDesk(gl.Contract):
             c = self._claim(k)
             if int(self.error_reserve_wei) < int(c["tier"]):
                 break
-            self._pay_tier(c)
-            c["paid_at"] = now
+            self._pay_tier(c, now)
             self._save_claim(k, c)
             self.owed_head = u256(int(self.owed_head) + 1)
             paid.append(k)
@@ -2625,15 +2630,13 @@ class NavDesk(gl.Contract):
         for i in range(start, min(n, start + count)):
             k = int(self.day_keys[str(i)])
             d = json.loads(self.days[str(k)])
-            if not d["settled"] or d["status"] != "FINAL" or "settled_at" not in d:
-                continue
-            until = d["settled_at"] + pol["claim_window"] * 60
-            if now >= until:
+            if not d["settled"] or d["status"] != "FINAL" or not d.get("filled"):
                 continue
             c = json.loads(self.eclaims[str(k)]) if str(k) in self.eclaims else None
             if c is not None and c["status"] != "LAPSED":
                 continue
-            if not any(json.loads(self.order_book[f"{k}:{j}"])["result"] == "FILLED" for j in range(d["orders"])):
+            until = max(d["settled_at"] + pol["claim_window"] * 60, c["refile_until"] if c is not None else 0)
+            if now >= until:
                 continue
             rows.append({"k": k, "date": _cal(t, k)["date"], "nav": d["decided"]["nav"], "claim_until": _fmt(until), "lapses": c["lapses"] if c else 0})
         return {"count": n, "days": rows}
@@ -2706,9 +2709,10 @@ class NavDesk(gl.Contract):
 
     @gl.public.view
     def totals(self) -> dict:
-        """paid_in - withdrawn = locked_subscriptions + pool + credited; the
-        contract's balance equals the right side once withdrawals are
-        finalized. free + locked shares = total shares."""
+        """paid_in - withdrawn = locked_subscriptions + pool + credited +
+        error_reserve + bonds_held; the contract's balance equals the right
+        side once withdrawals are finalized. free + locked shares = total
+        shares."""
         pi, w, ls, r, c = int(self.paid_in), int(self.withdrawn), int(self.locked_subs), int(self.pool_wei), int(self.credited)
         er, bh = int(self.error_reserve_wei), int(self.bonds_held_wei)
         ts, sl, sf = int(self.total_shares), int(self.shares_locked), int(self.shares_free)
@@ -2753,5 +2757,11 @@ class NavDesk(gl.Contract):
                 "appeal": "once: the manager against REMEDIATE; against NOT_ERROR or UNCLEAR the claimant alone in the first half of the window, then also any investor with a filled order that day",
                 "compensation": "q_w = prev x 10^(12 - d), q_c = new x 10^(12 - d); subscription n shares: investor owed n(q_w - q_c) if q_w > q_c, else pool owed n(q_c - q_w); redemption n shares: investor owed n(q_c - q_w) if q_w < q_c, else pool owed n(q_w - q_c); investor lines at or below the de minimis not paid; nobody repays",
                 "payment": "from the error reserve; investor lines and the finder reward first, first owed first paid; the pool line after them, never below the floor while the fund deals",
+                "admission_reasons": ["NOT_DECIDED_NAV", "IMMATERIAL", "NO_INVESTOR_LOSS", "N_NOT_CORRECTION", "and every reading reason"],
+                "windows": "half-open, from the terms (minutes): claim from settled_at; answer from filing; ruling after the answer or the response window; appeal from the ruling (its first half the claimant's); appeal ruling from the appeal",
+                "lapse": "no ruling by the deadline: the claim bond back; the day may be filed again until max(its claim window, the lapse + one ruling window); a claim filed again is ruled on the policy and the notice alone",
+                "bonds": "claim bond to the manager only if the final outcome is NOT_ERROR and the first ruling was not UNCLEAR, else back to the claimant; appeal bond to the claimant if the manager's appeal ends ERROR, to the manager if another appellant's ends NOT_ERROR, else back; finder reward to a successful non-manager appellant, else the claimant",
+                "reserve_lock": "no withdrawal while a claim is live, anything is owed, a day with orders is unsettled or a settled day can still be claimed; not below the floor while the fund deals",
+                "gates": "subscribe refuses (credited back) while the reserve is below its floor or a claim is owed; release refuses while a claim is live or owed, or while the fund's line is owed and the fund deals",
             },
         }
