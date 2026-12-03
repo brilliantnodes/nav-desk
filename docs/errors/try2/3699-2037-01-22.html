@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corvane Fund Administration Ltd - NAV error notices</title>
+<meta name="robots" content="noindex">
+<style>body{font-family:Georgia,'Times New Roman',serif;max-width:760px;margin:40px auto;padding:0 20px;color:#1d2330;background:#fbfaf7;line-height:1.55}header{border-bottom:2px solid #1d2330;margin-bottom:20px}h1{font-size:26px;margin:0}h2{font-size:17px;font-weight:normal;margin:6px 0 12px}section{border-top:1px solid #d8d4ca;padding:8px 0}p{margin:6px 0}.small{font-size:13px;color:#666}footer{margin-top:36px;padding-top:10px;border-top:1px solid #d8d4ca;color:#777;font-size:13px}</style>
+</head>
+<body>
+<header><h1>Corvane Fund Administration Ltd</h1><h2>NAV error notices - Harbourline Global Balanced Fund</h2></header>
+<section id="notice">
+<p>Harbourline Global Balanced Fund Class A Acc (ISIN QZHRBLGB0A10): the NAV per share for this dealing day is published after the valuation point</p>
+<p>Harbourline Global Balanced Fund Class B Acc (ISIN QZHRBLGB0B19): the NAV per share for this dealing day is published after the valuation point</p>
+</section>
+
+<footer>Fictional fund and administrator, published for a GenLayer NAV Desk demonstration by Brilliant Nodes. Test figures only; no investment information.</footer>
+<script>
+(function () {
+  var NOTICE = {"k": 3699, "states": [{"from": 0, "html": "PHA+SGFyYm91cmxpbmUgR2xvYmFsIEJhbGFuY2VkIEZ1bmQgQ2xhc3MgQSBBY2MgKElTSU4gUVpIUkJMR0IwQTEwKTogbm8gTkFWIGVycm9yIG5vdGljZSBmb3IgdGhpcyBkZWFsaW5nIGRheTwvcD4="}]};
+  var q = new URLSearchParams(location.search), t0 = Number(q.get("t0")), p = Number(q.get("p"));
+  if (!t0 || !p) return;
+  var s = t0 + NOTICE.k * p * 60, now = Date.now() / 1000, pick = null;
+  for (var i = 0; i < NOTICE.states.length; i++) if (now >= s + NOTICE.states[i].from * 60) pick = NOTICE.states[i];
+  if (pick) document.getElementById("notice").innerHTML = decodeURIComponent(escape(atob(pick.html)));
+})();
+</script>
+</body>
+</html>

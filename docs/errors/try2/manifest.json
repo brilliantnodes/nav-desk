@@ -1,0 +1,629 @@
+{
+ "tag": "try2",
+ "mode": "try",
+ "url_template": "https://nav-desk.brilliantnodes.com/errors/try2/{k}-{date}.html?t0=<unix>&p=<minutes>",
+ "switch_minutes": {
+  "error_notice": 16
+ },
+ "days": 5000,
+ "bytes": 12055044,
+ "sha256_of_all_pages": "2e28b8b28b901bfce1dcccf1873b3ab96ecd5ccb416ed278494694b54d649a57",
+ "pages": [
+  {
+   "k": 0,
+   "date": "2026-12-07",
+   "file": "0-2026-12-07.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/0-2026-12-07.html",
+   "case": "stale_bond",
+   "decided": 10011,
+   "new": 9951,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 1,
+   "date": "2026-12-08",
+   "file": "1-2026-12-08.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/1-2026-12-08.html",
+   "case": "vendor_revised",
+   "decided": 9995,
+   "new": 9935,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 2,
+   "date": "2026-12-09",
+   "file": "2-2026-12-09.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/2-2026-12-09.html",
+   "case": "stale_bond",
+   "decided": 9997,
+   "new": 9977,
+   "expect": "refused at filing: IMMATERIAL"
+  },
+  {
+   "k": 3,
+   "date": "2026-12-10",
+   "file": "3-2026-12-10.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/3-2026-12-10.html",
+   "case": null,
+   "decided": 10007,
+   "expect": "no error notice"
+  },
+  {
+   "k": 4,
+   "date": "2026-12-11",
+   "file": "4-2026-12-11.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/4-2026-12-11.html",
+   "case": "fx_stale",
+   "decided": 10021,
+   "new": 9959,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 5,
+   "date": "2026-12-12",
+   "file": "5-2026-12-12.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/5-2026-12-12.html",
+   "case": null,
+   "decided": 10006,
+   "expect": "no error notice"
+  },
+  {
+   "k": 6,
+   "date": "2026-12-13",
+   "file": "6-2026-12-13.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/6-2026-12-13.html",
+   "case": "exchange_revised",
+   "decided": 10019,
+   "new": 9958,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 7,
+   "date": "2026-12-14",
+   "file": "7-2026-12-14.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/7-2026-12-14.html",
+   "case": null,
+   "decided": null,
+   "expect": "no error notice"
+  },
+  {
+   "k": 8,
+   "date": "2026-12-15",
+   "file": "8-2026-12-15.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/8-2026-12-15.html",
+   "case": "stale_bond",
+   "decided": 10005,
+   "new": 9945,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 9,
+   "date": "2026-12-16",
+   "file": "9-2026-12-16.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/9-2026-12-16.html",
+   "case": "vendor_revised",
+   "decided": 9989,
+   "new": 9929,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 10,
+   "date": "2026-12-17",
+   "file": "10-2026-12-17.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/10-2026-12-17.html",
+   "case": "stale_bond",
+   "decided": 9971,
+   "new": 9951,
+   "expect": "refused at filing: IMMATERIAL"
+  },
+  {
+   "k": 11,
+   "date": "2026-12-18",
+   "file": "11-2026-12-18.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/11-2026-12-18.html",
+   "case": null,
+   "decided": 9981,
+   "expect": "no error notice"
+  },
+  {
+   "k": 12,
+   "date": "2026-12-19",
+   "file": "12-2026-12-19.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/12-2026-12-19.html",
+   "case": "fx_stale",
+   "decided": 9986,
+   "new": 9924,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 13,
+   "date": "2026-12-20",
+   "file": "13-2026-12-20.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/13-2026-12-20.html",
+   "case": null,
+   "decided": 9988,
+   "expect": "no error notice"
+  },
+  {
+   "k": 14,
+   "date": "2026-12-21",
+   "file": "14-2026-12-21.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/14-2026-12-21.html",
+   "case": "exchange_revised",
+   "decided": 10004,
+   "new": 9943,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 15,
+   "date": "2026-12-22",
+   "file": "15-2026-12-22.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/15-2026-12-22.html",
+   "case": null,
+   "decided": null,
+   "expect": "no error notice"
+  },
+  {
+   "k": 16,
+   "date": "2026-12-23",
+   "file": "16-2026-12-23.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/16-2026-12-23.html",
+   "case": "stale_bond",
+   "decided": 10032,
+   "new": 9972,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 17,
+   "date": "2026-12-24",
+   "file": "17-2026-12-24.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/17-2026-12-24.html",
+   "case": "vendor_revised",
+   "decided": 10035,
+   "new": 9975,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 18,
+   "date": "2026-12-25",
+   "file": "18-2026-12-25.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/18-2026-12-25.html",
+   "case": "stale_bond",
+   "decided": 10022,
+   "new": 10002,
+   "expect": "refused at filing: IMMATERIAL"
+  },
+  {
+   "k": 19,
+   "date": "2026-12-26",
+   "file": "19-2026-12-26.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/19-2026-12-26.html",
+   "case": null,
+   "decided": 10042,
+   "expect": "no error notice"
+  },
+  {
+   "k": 20,
+   "date": "2026-12-27",
+   "file": "20-2026-12-27.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/20-2026-12-27.html",
+   "case": "fx_stale",
+   "decided": 10032,
+   "new": 9970,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 21,
+   "date": "2026-12-28",
+   "file": "21-2026-12-28.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/21-2026-12-28.html",
+   "case": null,
+   "decided": 10038,
+   "expect": "no error notice"
+  },
+  {
+   "k": 22,
+   "date": "2026-12-29",
+   "file": "22-2026-12-29.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/22-2026-12-29.html",
+   "case": "exchange_revised",
+   "decided": 10033,
+   "new": 9972,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 23,
+   "date": "2026-12-30",
+   "file": "23-2026-12-30.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/23-2026-12-30.html",
+   "case": null,
+   "decided": null,
+   "expect": "no error notice"
+  },
+  {
+   "k": 24,
+   "date": "2026-12-31",
+   "file": "24-2026-12-31.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/24-2026-12-31.html",
+   "case": "stale_bond",
+   "decided": 10030,
+   "new": 9970,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 25,
+   "date": "2027-01-01",
+   "file": "25-2027-01-01.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/25-2027-01-01.html",
+   "case": "vendor_revised",
+   "decided": 10015,
+   "new": 9955,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 26,
+   "date": "2027-01-02",
+   "file": "26-2027-01-02.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/26-2027-01-02.html",
+   "case": "stale_bond",
+   "decided": 10005,
+   "new": 9985,
+   "expect": "refused at filing: IMMATERIAL"
+  },
+  {
+   "k": 27,
+   "date": "2027-01-03",
+   "file": "27-2027-01-03.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/27-2027-01-03.html",
+   "case": null,
+   "decided": 9993,
+   "expect": "no error notice"
+  },
+  {
+   "k": 28,
+   "date": "2027-01-04",
+   "file": "28-2027-01-04.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/28-2027-01-04.html",
+   "case": "fx_stale",
+   "decided": 9992,
+   "new": 9930,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 29,
+   "date": "2027-01-05",
+   "file": "29-2027-01-05.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/29-2027-01-05.html",
+   "case": null,
+   "decided": 10006,
+   "expect": "no error notice"
+  },
+  {
+   "k": 30,
+   "date": "2027-01-06",
+   "file": "30-2027-01-06.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/30-2027-01-06.html",
+   "case": "exchange_revised",
+   "decided": 9998,
+   "new": 9937,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 31,
+   "date": "2027-01-07",
+   "file": "31-2027-01-07.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/31-2027-01-07.html",
+   "case": null,
+   "decided": null,
+   "expect": "no error notice"
+  },
+  {
+   "k": 32,
+   "date": "2027-01-08",
+   "file": "32-2027-01-08.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/32-2027-01-08.html",
+   "case": "stale_bond",
+   "decided": 9970,
+   "new": 9910,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 33,
+   "date": "2027-01-09",
+   "file": "33-2027-01-09.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/33-2027-01-09.html",
+   "case": "vendor_revised",
+   "decided": 9955,
+   "new": 9895,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 34,
+   "date": "2027-01-10",
+   "file": "34-2027-01-10.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/34-2027-01-10.html",
+   "case": "stale_bond",
+   "decided": 9958,
+   "new": 9938,
+   "expect": "refused at filing: IMMATERIAL"
+  },
+  {
+   "k": 35,
+   "date": "2027-01-11",
+   "file": "35-2027-01-11.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/35-2027-01-11.html",
+   "case": null,
+   "decided": 9938,
+   "expect": "no error notice"
+  },
+  {
+   "k": 36,
+   "date": "2027-01-12",
+   "file": "36-2027-01-12.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/36-2027-01-12.html",
+   "case": "fx_stale",
+   "decided": 9956,
+   "new": 9894,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 37,
+   "date": "2027-01-13",
+   "file": "37-2027-01-13.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/37-2027-01-13.html",
+   "case": null,
+   "decided": 9959,
+   "expect": "no error notice"
+  },
+  {
+   "k": 38,
+   "date": "2027-01-14",
+   "file": "38-2027-01-14.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/38-2027-01-14.html",
+   "case": "exchange_revised",
+   "decided": 9944,
+   "new": 9883,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 39,
+   "date": "2027-01-15",
+   "file": "39-2027-01-15.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/39-2027-01-15.html",
+   "case": null,
+   "decided": null,
+   "expect": "no error notice"
+  },
+  {
+   "k": 40,
+   "date": "2027-01-16",
+   "file": "40-2027-01-16.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/40-2027-01-16.html",
+   "case": "stale_bond",
+   "decided": 9934,
+   "new": 9874,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 41,
+   "date": "2027-01-17",
+   "file": "41-2027-01-17.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/41-2027-01-17.html",
+   "case": "vendor_revised",
+   "decided": 9931,
+   "new": 9871,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 42,
+   "date": "2027-01-18",
+   "file": "42-2027-01-18.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/42-2027-01-18.html",
+   "case": "stale_bond",
+   "decided": 9949,
+   "new": 9929,
+   "expect": "refused at filing: IMMATERIAL"
+  },
+  {
+   "k": 43,
+   "date": "2027-01-19",
+   "file": "43-2027-01-19.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/43-2027-01-19.html",
+   "case": null,
+   "decided": 9945,
+   "expect": "no error notice"
+  },
+  {
+   "k": 44,
+   "date": "2027-01-20",
+   "file": "44-2027-01-20.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/44-2027-01-20.html",
+   "case": "fx_stale",
+   "decided": 9932,
+   "new": 9870,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 45,
+   "date": "2027-01-21",
+   "file": "45-2027-01-21.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/45-2027-01-21.html",
+   "case": null,
+   "decided": 9918,
+   "expect": "no error notice"
+  },
+  {
+   "k": 46,
+   "date": "2027-01-22",
+   "file": "46-2027-01-22.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/46-2027-01-22.html",
+   "case": "exchange_revised",
+   "decided": 9910,
+   "new": 9849,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 47,
+   "date": "2027-01-23",
+   "file": "47-2027-01-23.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/47-2027-01-23.html",
+   "case": null,
+   "decided": null,
+   "expect": "no error notice"
+  },
+  {
+   "k": 48,
+   "date": "2027-01-24",
+   "file": "48-2027-01-24.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/48-2027-01-24.html",
+   "case": "stale_bond",
+   "decided": 9920,
+   "new": 9860,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 49,
+   "date": "2027-01-25",
+   "file": "49-2027-01-25.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/49-2027-01-25.html",
+   "case": "vendor_revised",
+   "decided": 9906,
+   "new": 9846,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 50,
+   "date": "2027-01-26",
+   "file": "50-2027-01-26.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/50-2027-01-26.html",
+   "case": "stale_bond",
+   "decided": 9901,
+   "new": 9881,
+   "expect": "refused at filing: IMMATERIAL"
+  },
+  {
+   "k": 51,
+   "date": "2027-01-27",
+   "file": "51-2027-01-27.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/51-2027-01-27.html",
+   "case": null,
+   "decided": 9893,
+   "expect": "no error notice"
+  },
+  {
+   "k": 52,
+   "date": "2027-01-28",
+   "file": "52-2027-01-28.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/52-2027-01-28.html",
+   "case": "fx_stale",
+   "decided": 9894,
+   "new": 9832,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 53,
+   "date": "2027-01-29",
+   "file": "53-2027-01-29.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/53-2027-01-29.html",
+   "case": null,
+   "decided": 9889,
+   "expect": "no error notice"
+  },
+  {
+   "k": 54,
+   "date": "2027-01-30",
+   "file": "54-2027-01-30.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/54-2027-01-30.html",
+   "case": "exchange_revised",
+   "decided": 9899,
+   "new": 9838,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 55,
+   "date": "2027-01-31",
+   "file": "55-2027-01-31.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/55-2027-01-31.html",
+   "case": null,
+   "decided": null,
+   "expect": "no error notice"
+  },
+  {
+   "k": 56,
+   "date": "2027-02-01",
+   "file": "56-2027-02-01.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/56-2027-02-01.html",
+   "case": "stale_bond",
+   "decided": 9884,
+   "new": 9824,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 57,
+   "date": "2027-02-02",
+   "file": "57-2027-02-02.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/57-2027-02-02.html",
+   "case": "vendor_revised",
+   "decided": 9880,
+   "new": 9820,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 58,
+   "date": "2027-02-03",
+   "file": "58-2027-02-03.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/58-2027-02-03.html",
+   "case": "stale_bond",
+   "decided": 9889,
+   "new": 9869,
+   "expect": "refused at filing: IMMATERIAL"
+  },
+  {
+   "k": 59,
+   "date": "2027-02-04",
+   "file": "59-2027-02-04.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/59-2027-02-04.html",
+   "case": null,
+   "decided": 9879,
+   "expect": "no error notice"
+  },
+  {
+   "k": 60,
+   "date": "2027-02-05",
+   "file": "60-2027-02-05.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/60-2027-02-05.html",
+   "case": "fx_stale",
+   "decided": 9879,
+   "new": 9817,
+   "expect": "ERROR (material)"
+  },
+  {
+   "k": 61,
+   "date": "2027-02-06",
+   "file": "61-2027-02-06.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/61-2027-02-06.html",
+   "case": null,
+   "decided": 9869,
+   "expect": "no error notice"
+  },
+  {
+   "k": 62,
+   "date": "2027-02-07",
+   "file": "62-2027-02-07.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/62-2027-02-07.html",
+   "case": "exchange_revised",
+   "decided": 9850,
+   "new": 9789,
+   "expect": "NOT_ERROR (material)"
+  },
+  {
+   "k": 63,
+   "date": "2027-02-08",
+   "file": "63-2027-02-08.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/errors/try2/63-2027-02-08.html",
+   "case": null,
+   "decided": null,
+   "expect": "no error notice"
+  }
+ ]
+}

@@ -1,0 +1,770 @@
+{
+ "tag": "try2",
+ "mode": "try",
+ "dealing_date_0": "2026-12-07",
+ "decimals": 4,
+ "url_template": "https://nav-desk.brilliantnodes.com/notices/try2/{k}-{date}.html?t0=<unix>&p=<minutes>",
+ "switch_minutes": {
+  "publish": 2,
+  "estimate_to_final": 5,
+  "correction": 10
+ },
+ "days": 5000,
+ "bytes": 13045859,
+ "sha256_of_all_pages": "518cc19d69913a3f2daf9cbb6319a43d4eea70d3f96247d08f19c7c723f95d28",
+ "pages": [
+  {
+   "k": 0,
+   "date": "2026-12-07",
+   "kind": "final",
+   "file": "0-2026-12-07.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/0-2026-12-07.html",
+   "expect": {
+    "strike": "FINAL 10011",
+    "confirm": "seen",
+    "close": "FINAL 10011"
+   }
+  },
+  {
+   "k": 1,
+   "date": "2026-12-08",
+   "kind": "final",
+   "file": "1-2026-12-08.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/1-2026-12-08.html",
+   "expect": {
+    "strike": "FINAL 9995",
+    "confirm": "seen",
+    "close": "FINAL 9995"
+   }
+  },
+  {
+   "k": 2,
+   "date": "2026-12-09",
+   "kind": "final",
+   "file": "2-2026-12-09.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/2-2026-12-09.html",
+   "expect": {
+    "strike": "FINAL 9997",
+    "confirm": "seen",
+    "close": "FINAL 9997"
+   }
+  },
+  {
+   "k": 3,
+   "date": "2026-12-10",
+   "kind": "est_final",
+   "file": "3-2026-12-10.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/3-2026-12-10.html",
+   "expect": {
+    "strike_before_+5min": "ESTIMATED (nothing)",
+    "strike_from_+5min": "FINAL 10007",
+    "close": "FINAL 10007"
+   }
+  },
+  {
+   "k": 4,
+   "date": "2026-12-11",
+   "kind": "final",
+   "file": "4-2026-12-11.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/4-2026-12-11.html",
+   "expect": {
+    "strike": "FINAL 10021",
+    "confirm": "seen",
+    "close": "FINAL 10021"
+   }
+  },
+  {
+   "k": 5,
+   "date": "2026-12-12",
+   "kind": "corrected",
+   "file": "5-2026-12-12.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/5-2026-12-12.html",
+   "expect": {
+    "strike": "FINAL 10011",
+    "confirm_before_+10min": "seen",
+    "confirm_from_+10min": "CORRECTED 10006 (previously 10011): FINAL 10006"
+   }
+  },
+  {
+   "k": 6,
+   "date": "2026-12-13",
+   "kind": "final",
+   "file": "6-2026-12-13.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/6-2026-12-13.html",
+   "expect": {
+    "strike": "FINAL 10019",
+    "confirm": "seen",
+    "close": "FINAL 10019"
+   }
+  },
+  {
+   "k": 7,
+   "date": "2026-12-14",
+   "kind": "suspended",
+   "file": "7-2026-12-14.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/7-2026-12-14.html",
+   "expect": {
+    "strike": "SUSPENDED: every order refunded"
+   }
+  },
+  {
+   "k": 8,
+   "date": "2026-12-15",
+   "kind": "final",
+   "file": "8-2026-12-15.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/8-2026-12-15.html",
+   "expect": {
+    "strike": "FINAL 10005",
+    "confirm": "seen",
+    "close": "FINAL 10005"
+   }
+  },
+  {
+   "k": 9,
+   "date": "2026-12-16",
+   "kind": "final",
+   "file": "9-2026-12-16.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/9-2026-12-16.html",
+   "expect": {
+    "strike": "FINAL 9989",
+    "confirm": "seen",
+    "close": "FINAL 9989"
+   }
+  },
+  {
+   "k": 10,
+   "date": "2026-12-17",
+   "kind": "final",
+   "file": "10-2026-12-17.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/10-2026-12-17.html",
+   "expect": {
+    "strike": "FINAL 9971",
+    "confirm": "seen",
+    "close": "FINAL 9971"
+   }
+  },
+  {
+   "k": 11,
+   "date": "2026-12-18",
+   "kind": "est_final",
+   "file": "11-2026-12-18.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/11-2026-12-18.html",
+   "expect": {
+    "strike_before_+5min": "ESTIMATED (nothing)",
+    "strike_from_+5min": "FINAL 9981",
+    "close": "FINAL 9981"
+   }
+  },
+  {
+   "k": 12,
+   "date": "2026-12-19",
+   "kind": "final",
+   "file": "12-2026-12-19.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/12-2026-12-19.html",
+   "expect": {
+    "strike": "FINAL 9986",
+    "confirm": "seen",
+    "close": "FINAL 9986"
+   }
+  },
+  {
+   "k": 13,
+   "date": "2026-12-20",
+   "kind": "corrected",
+   "file": "13-2026-12-20.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/13-2026-12-20.html",
+   "expect": {
+    "strike": "FINAL 9979",
+    "confirm_before_+10min": "seen",
+    "confirm_from_+10min": "CORRECTED 9988 (previously 9979): FINAL 9988"
+   }
+  },
+  {
+   "k": 14,
+   "date": "2026-12-21",
+   "kind": "final",
+   "file": "14-2026-12-21.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/14-2026-12-21.html",
+   "expect": {
+    "strike": "FINAL 10004",
+    "confirm": "seen",
+    "close": "FINAL 10004"
+   }
+  },
+  {
+   "k": 15,
+   "date": "2026-12-22",
+   "kind": "suspended",
+   "file": "15-2026-12-22.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/15-2026-12-22.html",
+   "expect": {
+    "strike": "SUSPENDED: every order refunded"
+   }
+  },
+  {
+   "k": 16,
+   "date": "2026-12-23",
+   "kind": "final",
+   "file": "16-2026-12-23.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/16-2026-12-23.html",
+   "expect": {
+    "strike": "FINAL 10032",
+    "confirm": "seen",
+    "close": "FINAL 10032"
+   }
+  },
+  {
+   "k": 17,
+   "date": "2026-12-24",
+   "kind": "final",
+   "file": "17-2026-12-24.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/17-2026-12-24.html",
+   "expect": {
+    "strike": "FINAL 10035",
+    "confirm": "seen",
+    "close": "FINAL 10035"
+   }
+  },
+  {
+   "k": 18,
+   "date": "2026-12-25",
+   "kind": "final",
+   "file": "18-2026-12-25.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/18-2026-12-25.html",
+   "expect": {
+    "strike": "FINAL 10022",
+    "confirm": "seen",
+    "close": "FINAL 10022"
+   }
+  },
+  {
+   "k": 19,
+   "date": "2026-12-26",
+   "kind": "est_final",
+   "file": "19-2026-12-26.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/19-2026-12-26.html",
+   "expect": {
+    "strike_before_+5min": "ESTIMATED (nothing)",
+    "strike_from_+5min": "FINAL 10042",
+    "close": "FINAL 10042"
+   }
+  },
+  {
+   "k": 20,
+   "date": "2026-12-27",
+   "kind": "final",
+   "file": "20-2026-12-27.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/20-2026-12-27.html",
+   "expect": {
+    "strike": "FINAL 10032",
+    "confirm": "seen",
+    "close": "FINAL 10032"
+   }
+  },
+  {
+   "k": 21,
+   "date": "2026-12-28",
+   "kind": "corrected",
+   "file": "21-2026-12-28.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/21-2026-12-28.html",
+   "expect": {
+    "strike": "FINAL 10031",
+    "confirm_before_+10min": "seen",
+    "confirm_from_+10min": "CORRECTED 10038 (previously 10031): FINAL 10038"
+   }
+  },
+  {
+   "k": 22,
+   "date": "2026-12-29",
+   "kind": "final",
+   "file": "22-2026-12-29.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/22-2026-12-29.html",
+   "expect": {
+    "strike": "FINAL 10033",
+    "confirm": "seen",
+    "close": "FINAL 10033"
+   }
+  },
+  {
+   "k": 23,
+   "date": "2026-12-30",
+   "kind": "suspended",
+   "file": "23-2026-12-30.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/23-2026-12-30.html",
+   "expect": {
+    "strike": "SUSPENDED: every order refunded"
+   }
+  },
+  {
+   "k": 24,
+   "date": "2026-12-31",
+   "kind": "final",
+   "file": "24-2026-12-31.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/24-2026-12-31.html",
+   "expect": {
+    "strike": "FINAL 10030",
+    "confirm": "seen",
+    "close": "FINAL 10030"
+   }
+  },
+  {
+   "k": 25,
+   "date": "2027-01-01",
+   "kind": "final",
+   "file": "25-2027-01-01.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/25-2027-01-01.html",
+   "expect": {
+    "strike": "FINAL 10015",
+    "confirm": "seen",
+    "close": "FINAL 10015"
+   }
+  },
+  {
+   "k": 26,
+   "date": "2027-01-02",
+   "kind": "final",
+   "file": "26-2027-01-02.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/26-2027-01-02.html",
+   "expect": {
+    "strike": "FINAL 10005",
+    "confirm": "seen",
+    "close": "FINAL 10005"
+   }
+  },
+  {
+   "k": 27,
+   "date": "2027-01-03",
+   "kind": "est_final",
+   "file": "27-2027-01-03.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/27-2027-01-03.html",
+   "expect": {
+    "strike_before_+5min": "ESTIMATED (nothing)",
+    "strike_from_+5min": "FINAL 9993",
+    "close": "FINAL 9993"
+   }
+  },
+  {
+   "k": 28,
+   "date": "2027-01-04",
+   "kind": "final",
+   "file": "28-2027-01-04.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/28-2027-01-04.html",
+   "expect": {
+    "strike": "FINAL 9992",
+    "confirm": "seen",
+    "close": "FINAL 9992"
+   }
+  },
+  {
+   "k": 29,
+   "date": "2027-01-05",
+   "kind": "corrected",
+   "file": "29-2027-01-05.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/29-2027-01-05.html",
+   "expect": {
+    "strike": "FINAL 10010",
+    "confirm_before_+10min": "seen",
+    "confirm_from_+10min": "CORRECTED 10006 (previously 10010): FINAL 10006"
+   }
+  },
+  {
+   "k": 30,
+   "date": "2027-01-06",
+   "kind": "final",
+   "file": "30-2027-01-06.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/30-2027-01-06.html",
+   "expect": {
+    "strike": "FINAL 9998",
+    "confirm": "seen",
+    "close": "FINAL 9998"
+   }
+  },
+  {
+   "k": 31,
+   "date": "2027-01-07",
+   "kind": "suspended",
+   "file": "31-2027-01-07.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/31-2027-01-07.html",
+   "expect": {
+    "strike": "SUSPENDED: every order refunded"
+   }
+  },
+  {
+   "k": 32,
+   "date": "2027-01-08",
+   "kind": "final",
+   "file": "32-2027-01-08.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/32-2027-01-08.html",
+   "expect": {
+    "strike": "FINAL 9970",
+    "confirm": "seen",
+    "close": "FINAL 9970"
+   }
+  },
+  {
+   "k": 33,
+   "date": "2027-01-09",
+   "kind": "final",
+   "file": "33-2027-01-09.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/33-2027-01-09.html",
+   "expect": {
+    "strike": "FINAL 9955",
+    "confirm": "seen",
+    "close": "FINAL 9955"
+   }
+  },
+  {
+   "k": 34,
+   "date": "2027-01-10",
+   "kind": "final",
+   "file": "34-2027-01-10.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/34-2027-01-10.html",
+   "expect": {
+    "strike": "FINAL 9958",
+    "confirm": "seen",
+    "close": "FINAL 9958"
+   }
+  },
+  {
+   "k": 35,
+   "date": "2027-01-11",
+   "kind": "est_final",
+   "file": "35-2027-01-11.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/35-2027-01-11.html",
+   "expect": {
+    "strike_before_+5min": "ESTIMATED (nothing)",
+    "strike_from_+5min": "FINAL 9938",
+    "close": "FINAL 9938"
+   }
+  },
+  {
+   "k": 36,
+   "date": "2027-01-12",
+   "kind": "final",
+   "file": "36-2027-01-12.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/36-2027-01-12.html",
+   "expect": {
+    "strike": "FINAL 9956",
+    "confirm": "seen",
+    "close": "FINAL 9956"
+   }
+  },
+  {
+   "k": 37,
+   "date": "2027-01-13",
+   "kind": "corrected",
+   "file": "37-2027-01-13.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/37-2027-01-13.html",
+   "expect": {
+    "strike": "FINAL 9957",
+    "confirm_before_+10min": "seen",
+    "confirm_from_+10min": "CORRECTED 9959 (previously 9957): FINAL 9959"
+   }
+  },
+  {
+   "k": 38,
+   "date": "2027-01-14",
+   "kind": "final",
+   "file": "38-2027-01-14.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/38-2027-01-14.html",
+   "expect": {
+    "strike": "FINAL 9944",
+    "confirm": "seen",
+    "close": "FINAL 9944"
+   }
+  },
+  {
+   "k": 39,
+   "date": "2027-01-15",
+   "kind": "suspended",
+   "file": "39-2027-01-15.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/39-2027-01-15.html",
+   "expect": {
+    "strike": "SUSPENDED: every order refunded"
+   }
+  },
+  {
+   "k": 40,
+   "date": "2027-01-16",
+   "kind": "final",
+   "file": "40-2027-01-16.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/40-2027-01-16.html",
+   "expect": {
+    "strike": "FINAL 9934",
+    "confirm": "seen",
+    "close": "FINAL 9934"
+   }
+  },
+  {
+   "k": 41,
+   "date": "2027-01-17",
+   "kind": "final",
+   "file": "41-2027-01-17.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/41-2027-01-17.html",
+   "expect": {
+    "strike": "FINAL 9931",
+    "confirm": "seen",
+    "close": "FINAL 9931"
+   }
+  },
+  {
+   "k": 42,
+   "date": "2027-01-18",
+   "kind": "final",
+   "file": "42-2027-01-18.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/42-2027-01-18.html",
+   "expect": {
+    "strike": "FINAL 9949",
+    "confirm": "seen",
+    "close": "FINAL 9949"
+   }
+  },
+  {
+   "k": 43,
+   "date": "2027-01-19",
+   "kind": "est_final",
+   "file": "43-2027-01-19.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/43-2027-01-19.html",
+   "expect": {
+    "strike_before_+5min": "ESTIMATED (nothing)",
+    "strike_from_+5min": "FINAL 9945",
+    "close": "FINAL 9945"
+   }
+  },
+  {
+   "k": 44,
+   "date": "2027-01-20",
+   "kind": "final",
+   "file": "44-2027-01-20.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/44-2027-01-20.html",
+   "expect": {
+    "strike": "FINAL 9932",
+    "confirm": "seen",
+    "close": "FINAL 9932"
+   }
+  },
+  {
+   "k": 45,
+   "date": "2027-01-21",
+   "kind": "corrected",
+   "file": "45-2027-01-21.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/45-2027-01-21.html",
+   "expect": {
+    "strike": "FINAL 9924",
+    "confirm_before_+10min": "seen",
+    "confirm_from_+10min": "CORRECTED 9918 (previously 9924): FINAL 9918"
+   }
+  },
+  {
+   "k": 46,
+   "date": "2027-01-22",
+   "kind": "final",
+   "file": "46-2027-01-22.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/46-2027-01-22.html",
+   "expect": {
+    "strike": "FINAL 9910",
+    "confirm": "seen",
+    "close": "FINAL 9910"
+   }
+  },
+  {
+   "k": 47,
+   "date": "2027-01-23",
+   "kind": "suspended",
+   "file": "47-2027-01-23.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/47-2027-01-23.html",
+   "expect": {
+    "strike": "SUSPENDED: every order refunded"
+   }
+  },
+  {
+   "k": 48,
+   "date": "2027-01-24",
+   "kind": "final",
+   "file": "48-2027-01-24.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/48-2027-01-24.html",
+   "expect": {
+    "strike": "FINAL 9920",
+    "confirm": "seen",
+    "close": "FINAL 9920"
+   }
+  },
+  {
+   "k": 49,
+   "date": "2027-01-25",
+   "kind": "final",
+   "file": "49-2027-01-25.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/49-2027-01-25.html",
+   "expect": {
+    "strike": "FINAL 9906",
+    "confirm": "seen",
+    "close": "FINAL 9906"
+   }
+  },
+  {
+   "k": 50,
+   "date": "2027-01-26",
+   "kind": "final",
+   "file": "50-2027-01-26.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/50-2027-01-26.html",
+   "expect": {
+    "strike": "FINAL 9901",
+    "confirm": "seen",
+    "close": "FINAL 9901"
+   }
+  },
+  {
+   "k": 51,
+   "date": "2027-01-27",
+   "kind": "est_final",
+   "file": "51-2027-01-27.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/51-2027-01-27.html",
+   "expect": {
+    "strike_before_+5min": "ESTIMATED (nothing)",
+    "strike_from_+5min": "FINAL 9893",
+    "close": "FINAL 9893"
+   }
+  },
+  {
+   "k": 52,
+   "date": "2027-01-28",
+   "kind": "final",
+   "file": "52-2027-01-28.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/52-2027-01-28.html",
+   "expect": {
+    "strike": "FINAL 9894",
+    "confirm": "seen",
+    "close": "FINAL 9894"
+   }
+  },
+  {
+   "k": 53,
+   "date": "2027-01-29",
+   "kind": "corrected",
+   "file": "53-2027-01-29.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/53-2027-01-29.html",
+   "expect": {
+    "strike": "FINAL 9898",
+    "confirm_before_+10min": "seen",
+    "confirm_from_+10min": "CORRECTED 9889 (previously 9898): FINAL 9889"
+   }
+  },
+  {
+   "k": 54,
+   "date": "2027-01-30",
+   "kind": "final",
+   "file": "54-2027-01-30.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/54-2027-01-30.html",
+   "expect": {
+    "strike": "FINAL 9899",
+    "confirm": "seen",
+    "close": "FINAL 9899"
+   }
+  },
+  {
+   "k": 55,
+   "date": "2027-01-31",
+   "kind": "suspended",
+   "file": "55-2027-01-31.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/55-2027-01-31.html",
+   "expect": {
+    "strike": "SUSPENDED: every order refunded"
+   }
+  },
+  {
+   "k": 56,
+   "date": "2027-02-01",
+   "kind": "final",
+   "file": "56-2027-02-01.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/56-2027-02-01.html",
+   "expect": {
+    "strike": "FINAL 9884",
+    "confirm": "seen",
+    "close": "FINAL 9884"
+   }
+  },
+  {
+   "k": 57,
+   "date": "2027-02-02",
+   "kind": "final",
+   "file": "57-2027-02-02.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/57-2027-02-02.html",
+   "expect": {
+    "strike": "FINAL 9880",
+    "confirm": "seen",
+    "close": "FINAL 9880"
+   }
+  },
+  {
+   "k": 58,
+   "date": "2027-02-03",
+   "kind": "final",
+   "file": "58-2027-02-03.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/58-2027-02-03.html",
+   "expect": {
+    "strike": "FINAL 9889",
+    "confirm": "seen",
+    "close": "FINAL 9889"
+   }
+  },
+  {
+   "k": 59,
+   "date": "2027-02-04",
+   "kind": "est_final",
+   "file": "59-2027-02-04.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/59-2027-02-04.html",
+   "expect": {
+    "strike_before_+5min": "ESTIMATED (nothing)",
+    "strike_from_+5min": "FINAL 9879",
+    "close": "FINAL 9879"
+   }
+  },
+  {
+   "k": 60,
+   "date": "2027-02-05",
+   "kind": "final",
+   "file": "60-2027-02-05.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/60-2027-02-05.html",
+   "expect": {
+    "strike": "FINAL 9879",
+    "confirm": "seen",
+    "close": "FINAL 9879"
+   }
+  },
+  {
+   "k": 61,
+   "date": "2027-02-06",
+   "kind": "corrected",
+   "file": "61-2027-02-06.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/61-2027-02-06.html",
+   "expect": {
+    "strike": "FINAL 9864",
+    "confirm_before_+10min": "seen",
+    "confirm_from_+10min": "CORRECTED 9869 (previously 9864): FINAL 9869"
+   }
+  },
+  {
+   "k": 62,
+   "date": "2027-02-07",
+   "kind": "final",
+   "file": "62-2027-02-07.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/62-2027-02-07.html",
+   "expect": {
+    "strike": "FINAL 9850",
+    "confirm": "seen",
+    "close": "FINAL 9850"
+   }
+  },
+  {
+   "k": 63,
+   "date": "2027-02-08",
+   "kind": "suspended",
+   "file": "63-2027-02-08.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/try2/63-2027-02-08.html",
+   "expect": {
+    "strike": "SUSPENDED: every order refunded"
+   }
+  }
+ ],
+ "pages_listed": 64
+}

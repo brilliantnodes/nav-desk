@@ -1,0 +1,138 @@
+{
+ "tag": "r2",
+ "mode": "run2",
+ "dealing_date_0": "2026-12-07",
+ "decimals": 4,
+ "url_template": "https://nav-desk.brilliantnodes.com/notices/r2/{k}-{date}.html?t0=<unix>&p=<minutes>",
+ "switch_minutes": {
+  "publish": 2,
+  "estimate_to_final": 5,
+  "correction": 10
+ },
+ "days": 10,
+ "bytes": 24687,
+ "sha256_of_all_pages": "597abdfda7e42e56c5afd7fe056a3a05f2356a71f7066f5bd26dca77d93e2f80",
+ "pages": [
+  {
+   "k": 0,
+   "date": "2026-12-07",
+   "kind": "final",
+   "file": "0-2026-12-07.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r2/0-2026-12-07.html",
+   "expect": {
+    "strike": "FINAL 10198",
+    "confirm": "seen",
+    "close": "FINAL 10198"
+   }
+  },
+  {
+   "k": 1,
+   "date": "2026-12-08",
+   "kind": "final",
+   "file": "1-2026-12-08.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r2/1-2026-12-08.html",
+   "expect": {
+    "strike": "FINAL 10205",
+    "confirm": "seen",
+    "close": "FINAL 10205"
+   }
+  },
+  {
+   "k": 2,
+   "date": "2026-12-09",
+   "kind": "final",
+   "file": "2-2026-12-09.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r2/2-2026-12-09.html",
+   "expect": {
+    "strike": "FINAL 10212",
+    "confirm": "seen",
+    "close": "FINAL 10212"
+   }
+  },
+  {
+   "k": 3,
+   "date": "2026-12-10",
+   "kind": "final",
+   "file": "3-2026-12-10.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r2/3-2026-12-10.html",
+   "expect": {
+    "strike": "FINAL 10219",
+    "confirm": "seen",
+    "close": "FINAL 10219"
+   }
+  },
+  {
+   "k": 4,
+   "date": "2026-12-11",
+   "kind": "final",
+   "file": "4-2026-12-11.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r2/4-2026-12-11.html",
+   "expect": {
+    "strike": "FINAL 10226",
+    "confirm": "seen",
+    "close": "FINAL 10226"
+   }
+  },
+  {
+   "k": 5,
+   "date": "2026-12-12",
+   "kind": "final",
+   "file": "5-2026-12-12.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r2/5-2026-12-12.html",
+   "expect": {
+    "strike": "FINAL 10233",
+    "confirm": "seen",
+    "close": "FINAL 10233"
+   }
+  },
+  {
+   "k": 6,
+   "date": "2026-12-13",
+   "kind": "final",
+   "file": "6-2026-12-13.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r2/6-2026-12-13.html",
+   "expect": {
+    "strike": "FINAL 10240",
+    "confirm": "seen",
+    "close": "FINAL 10240"
+   }
+  },
+  {
+   "k": 7,
+   "date": "2026-12-14",
+   "kind": "final",
+   "file": "7-2026-12-14.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r2/7-2026-12-14.html",
+   "expect": {
+    "strike": "FINAL 10247",
+    "confirm": "seen",
+    "close": "FINAL 10247"
+   }
+  },
+  {
+   "k": 8,
+   "date": "2026-12-15",
+   "kind": "final",
+   "file": "8-2026-12-15.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r2/8-2026-12-15.html",
+   "expect": {
+    "strike": "FINAL 10254",
+    "confirm": "seen",
+    "close": "FINAL 10254"
+   }
+  },
+  {
+   "k": 9,
+   "date": "2026-12-16",
+   "kind": "final",
+   "file": "9-2026-12-16.html",
+   "serve_at": "https://nav-desk.brilliantnodes.com/notices/r2/9-2026-12-16.html",
+   "expect": {
+    "strike": "FINAL 10261",
+    "confirm": "seen",
+    "close": "FINAL 10261"
+   }
+  }
+ ],
+ "pages_listed": 10
+}
