@@ -1,0 +1,103 @@
+caught    1 policy keys not checked
+caught    2 error template may equal the notice template
+caught    3 error template on another host
+caught    4 policy text length not checked
+caught    5 runs of '=' allowed in the policy
+caught    6 tolerance 0 allowed
+caught    7 odd appeal window allowed
+caught    8 zero claim bond allowed
+caught    9 reward above the claim bond
+caught   10 floor below the reward
+caught   11 owed claims do not stop subscriptions
+caught   12 reserve floor does not gate subscriptions
+caught   13 release beside a live claim
+caught   14 settled_at not recorded
+caught   15 claim horizon not recorded
+caught   16 anyone posts to the reserve
+caught   17 deposit not credited
+caught   18 anyone withdraws the reserve
+caught   19 reserve withdrawn beside a live claim
+caught   20 reserve withdrawn while owed
+caught   21 reserve withdrawn beside an unsettled day
+caught   22 reserve withdrawn inside a claim window
+caught   23 reserve below the floor while dealing
+caught   24 reserve withdrawal not credited
+caught   25 the manager may file
+caught   26 a refunded day may be claimed
+caught   27 a day without fills may be claimed
+caught   28 claim window end included
+caught   29 a closed day may be claimed again
+caught   30 a non-correction admitted
+caught   31 previous NAV not checked
+caught   32 materiality not checked
+caught   33 materiality strict
+caught   34 materiality on the struck NAV
+caught   35 no-investor-loss not checked
+caught   36 R9 off
+caught   37 R9 misses labelled figures
+caught   38 R9 misses unlabelled figures
+caught   39 statement kept after a lapse
+caught   40 party texts kept after a lapse
+caught   41 claim bond not taken
+caught   42 live claims not counted
+caught   43 anyone answers
+caught   44 answered twice
+caught   45 answered after the window
+caught   46 answered after a lapse
+caught   47 party text keeps runs of '='
+caught   48 zero-width characters kept
+caught   49 ruled before the answer window ends
+caught   50 ruled after the deadline
+caught   51 a NONE binds
+caught   52 UNCLEAR read as NOT_ERROR
+caught   53 ruling mark not posted
+caught   54 changed figures accepted
+caught   55 a non-correction ruled
+caught   56 an unreadable answer read as UNCLEAR
+caught   57 validator ignores the verdict
+caught   58 validator accepts any NONE
+caught   59 verdict found inside prose
+caught   60 appeal statement replaces the others
+caught   61 party texts sent after a lapse
+caught   62 lapsed early
+caught   63 a lapse keeps the bond
+caught   64 anyone appeals a payout
+caught   65 the manager appeals a refusal
+caught   66 investors in the claimant's half
+caught   67 outsiders in the second half
+caught   68 the half is the whole window
+caught   69 appeal window end included
+caught   70 appeal bond not taken
+caught   71 appeal ruled after its deadline
+caught   72 an appeal NONE binds
+caught   73 appeal mark not posted
+caught   74 appeal lapsed early
+caught   75 closed inside the appeal window
+caught   76 closed without finality
+caught   77 closed without the appeal's finality
+caught   78 the appeal ruling ignored
+caught   79 an UNCLEAR appeal overturns
+caught   80 claim bond to the manager after a first UNCLEAR
+caught   81 claim bond always back to the claimant
+caught   82 a losing manager's appeal bond back
+caught   83 a losing appellant's bond back
+caught   84 reward always to the claimant
+caught   85 reward to an appealing manager
+caught   86 live claims not released at close
+caught   87 paid at once although others are owed
+caught   88 the fund's line not owed
+caught   89 lines at the de minimis counted
+caught   90 no finder reward
+caught   91 subscription direction flipped
+caught   92 redemption direction flipped
+caught   93 de minimis paid at equality
+caught   94 refunded and returned orders compensated
+caught   95 price unit off by ten
+caught   96 an unfunded head paid anyway
+caught   97 the fund's line before investors
+caught   98 floor not kept while dealing
+caught   99 floor kept after the last cut-off
+caught  100 investor tier not paid
+caught  101 anyone marks finality
+caught  102 any hash marks the ruling
+102 of 102 mutants caught
