@@ -354,6 +354,9 @@ def main():
     REC["contract"] = {"address": addr, "deploy_tx": tx, "deploy_status": r.get("status"), "code_sha256": hashlib.sha256(code.encode()).hexdigest(),
                        "terms": terms()}
     log(f"[{NAME}] contract deployed at {addr} ({tx})")
+    if r.get("execution") != "SUCCESS":
+        save()
+        raise SystemExit(f"[{NAME}] the deploy failed: {r.get('execution')} {str(r.get('result'))[:200]}")
     for k in range(11):
         case, delta, expect = me.RUN_CASES[k]
         REC["cases"][str(k)] = {"case": case, "correction_units": delta, "expect": expect, "orders": ORDERS.get(k, []),
