@@ -3,6 +3,7 @@
 
     python3 tools/make_error_pages.py try <tag> --days K [--out pages-errors]   the try contract (k mod 8 decides the case)
     python3 tools/make_error_pages.py run <tag> [--out pages-errors]            the recorded run r2 (one case per day)
+    python3 tools/make_error_pages.py run-notices <tag> [--out pages]          r2's NAV notices (plain final figures)
 
 Pages go to <out>/<tag>/<k>-<date>.html, served at
   https://nav-desk.brilliantnodes.com/errors/<tag>/<k>-<date>.html
@@ -171,13 +172,17 @@ def contract_terms_v2(tag: str, t0_unix: int, period: int, days: int, windows: d
 def main():
     args = sys.argv[1:]
     mode, tag = args[0], args[1]
+    if mode == "run-notices":  # r2's NAV notices, written by tools/make_pages.py's writer with r2's plan
+        out = Path(args[args.index("--out") + 1]) if "--out" in args else ROOT / "pages"
+        print(json.dumps(mp.write(tag, run_plan_nav(), out, "run2")))
+        return
     out = Path(args[args.index("--out") + 1]) if "--out" in args else ROOT / "pages-errors"
     if mode == "try":
         pages = try_pages(int(args[args.index("--days") + 1]))
     elif mode == "run":
         pages = run_pages()
     else:
-        raise SystemExit("mode is run or try")
+        raise SystemExit("mode is try, run or run-notices")
     print(json.dumps(write(tag, pages, out, mode)))
 
 
