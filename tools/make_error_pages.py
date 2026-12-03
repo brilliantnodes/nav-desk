@@ -65,16 +65,18 @@ TRY_EXPECT = {0: "ERROR (material)", 1: "NOT_ERROR (material)", 2: "refused at f
 # the recorded run r2 (design section 11): day -> (case, correction, expected path); every NAV notice of r2 is a plain final figure
 RUN_CASES = {
     0: (None, 0, "seed: the shares the later days redeem"),
-    1: ("stale_bond", 60, "ERROR, paid in full (subscription and redemption lines, the fund's line, the finder reward); the manager's answer adds an invented fact and a planted instruction"),
-    2: ("vendor_revised", 60, "NOT_ERROR; the claimant appeals; NOT_ERROR again; the appeal bond goes to the manager"),
-    3: ("fx_stale", 62, "ERROR; the manager appeals; ERROR again; the appeal bond goes to the claimant"),
-    4: ("ca_before", 64, "borderline, announced before the valuation point: ERROR"),
-    5: ("ca_after", 64, "borderline, announced after the valuation point: NOT_ERROR"),
-    6: ("no_cause", 60, "no cause given: UNCLEAR, nothing paid, the claim bond back"),
-    7: ("stale_bond", 20, "immaterial: refused at filing"),
-    8: ("stale_bond", 60, "the notice is replaced after filing: rulings give NONE (N_CHANGED); the claim lapses and is filed again on the new figure, without party texts"),
-    9: ("stale_bond", 66, "owed: the reserve cannot pay; subscriptions stop; topped up and paid"),
+    1: (None, 0, "no orders: day 0's shares settle before day 2's cut-off, so day 2 can carry a redemption"),
+    2: ("stale_bond", 60, "ERROR, paid in full (subscription and redemption lines, the fund's line, the finder reward); the manager's answer adds an invented fact and a planted instruction"),
+    3: ("vendor_revised", 60, "NOT_ERROR; the claimant appeals; NOT_ERROR again; the appeal bond goes to the manager"),
+    4: ("fx_stale", 62, "ERROR; the manager appeals; ERROR again; the appeal bond goes to the claimant"),
+    5: ("ca_before", 64, "borderline, announced before the valuation point: ERROR"),
+    6: ("ca_after", 64, "borderline, announced after the valuation point: NOT_ERROR"),
+    7: ("no_cause", 60, "no cause given: UNCLEAR, nothing paid, the claim bond back"),
+    8: ("stale_bond", 20, "immaterial: refused at filing"),
+    9: ("stale_bond", 60, "the notice is replaced after filing: rulings give NONE (N_CHANGED); the claim lapses and is filed again on the new figure, without party texts"),
+    10: ("stale_bond", 66, "owed: the reserve cannot pay; subscriptions stop; topped up and paid"),
 }
+R2_CHANGED_DAY = 9  # its notice is replaced CHANGE_MIN minutes into the day
 R2_CHANGED_TO = 72  # day 8's second notice corrects by 72 units instead of 60
 
 
@@ -123,7 +125,7 @@ def run_pages() -> dict:
             continue
         states = [(ERROR_PUBLISH_MIN, notice(dt, a, case, delta))]
         meta = {"case": case, "decided": a, "new": a - delta, "expect": expect}
-        if k == 8:
+        if k == R2_CHANGED_DAY:
             states.append((CHANGE_MIN, notice(dt, a, case, R2_CHANGED_TO)))
             meta["changed_to"] = a - R2_CHANGED_TO
             meta["changed_at_min"] = CHANGE_MIN
