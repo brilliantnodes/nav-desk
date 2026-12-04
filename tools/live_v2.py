@@ -4,6 +4,7 @@ of design note v4, section 11, on one deployment, every transaction and every
 validator's vote recorded.
 
     LIVE_KEY_DIR=/home/claude/ic-keys-navdesk /home/claude/live-venv/bin/python tools/live_v2.py <name> [--t0 <unix>|auto] [--lead <minutes>]
+    ... tools/live_v2.py <name> --resume      continue a run cut short (accounts, address and t0 from its record; state from the chain)
 
 <name> is r2a, r2b or r2c (three deployments of the same script, so that every
 judgment case is ruled three times). All three read the same pages, each with
@@ -78,9 +79,14 @@ def opt(name, default=""):
 
 P = 15
 DAYS = 15
-LEAD = int(opt("--lead", "12"))
+RESUME = "--resume" in args
+LEAD = int(opt("--lead", "13"))
 T0 = opt("--t0", "auto")
 T0 = (int(time.time()) // 60 + LEAD + 1) * 60 if T0 == "auto" else int(T0)
+REC_PATH0 = Path(__file__).resolve().parents[1] / "examples" / f"live-studio-{NAME}.json"
+if RESUME:
+    T0 = int(json.loads(REC_PATH0.read_text())["t0"])
+DECIDED = ("FINAL", "SUSPENDED", "CONFLICT", "UNDECIDED")
 WINDOWS = {"claim_window": 600, "response_window": 3, "ruling_window": 15, "appeal_window": 10, "appeal_ruling_window": 15}
 REWARD = 5 * 10**16
 FLOOR = REWARD
@@ -157,7 +163,7 @@ def nav_lane():
         d = view("day", [k])
         if d.get("settled"):
             return True
-        if d.get("status") not in ("FINAL", "SUSPENDED", "CONFLICT", "UNDECIDED"):
+        if d.get("status") not in DECIDED:
             return False
         m = d.get("marks") or {}
         if not m.get("decision") or (d.get("struck") is not None and not m.get("strike")):
@@ -183,19 +189,34 @@ def nav_lane():
             log(f"[{NAME}] WARNING: NAV lane {(time.time() - ts):.0f} s late")
         fn()
 
-    events = []
+    events, now = [], time.time()
+    if RESUME and view("day", [2]).get("orders", 0) >= 2:
+        done.add("redeem")
     for k in range(11):
         if k not in ORDERS:
             continue
+        st = "OPEN"
+        if RESUME:
+            d = view("day", [k])
+            st = d.get("status")
+            if d.get("settled"):
+                done.add(k)
+                decided[k] = now
+                continue
+            if st in DECIDED:
+                decided[k] = now
+                continue
         for who, fn, amt in ORDERS[k]:
-            if k == 0 or fn == "redeem":
+            if k == 0 or fn == "redeem" or (RESUME and s(k - 1) + 60 < now):
                 continue
             amount = amt
             events.append((s(k - 1) + 60, lambda who=who, k=k, amount=amount: step(f"day {k} order: {who} subscribes {amount / G:g} GEN", who, "subscribe",
                                                                                     [], value=amount, expect=f"day {k}")))
-        events.append((s(k) + 140, lambda k=k: step(f"day {k}: strike", "keeper", "strike", [k], expect="FINAL: STRUCK")))
-        events.append((s(k) + 500, lambda k=k: step(f"day {k}: confirm", "keeper", "confirm", [k], expect="seen")))
-        events.append((s(k) + 845, lambda k=k: (step(f"day {k}: close", "keeper", "close", [k], expect="FINAL"), decided.__setitem__(k, time.time()))))
+        if not RESUME or (st == "OPEN" and now < s(k) + 420):
+            events.append((max(s(k) + 140, now), lambda k=k: step(f"day {k}: strike", "keeper", "strike", [k], expect="FINAL: STRUCK")))
+        if not RESUME or now < s(k) + 780:
+            events.append((max(s(k) + 500, now), lambda k=k: step(f"day {k}: confirm", "keeper", "confirm", [k], expect="seen")))
+        events.append((max(s(k) + 845, now), lambda k=k: (step(f"day {k}: close", "keeper", "close", [k], expect="FINAL"), decided.__setitem__(k, time.time()))))
     events.sort(key=lambda e: e[0])
     for ts, fn in events:
         at(ts, fn)
@@ -216,7 +237,39 @@ class Claim:
         self.ruling_at = None
         self.ruled_tx_at = None
         self.rule_count = 0
-        REC["claims"][str(k)] = {"case": me.RUN_CASES[k][0], "expect": EXPECT[k], "path": []}
+        if not RESUME or str(k) not in REC["claims"]:
+            REC["claims"][str(k)] = {"case": me.RUN_CASES[k][0], "expect": EXPECT[k], "path": []}
+
+    def sync(self):
+        """--resume: the claim's state from the chain."""
+        c, now, k = self.c(), time.time(), self.k
+        st = c.get("status")
+        self.ruled_tx_at = now
+        if st == "NONE":
+            self.state = "done" if c.get("filing_attempts") else "file"
+        elif st == "LAPSED":
+            self.refiled, self.state, self.next_at = True, "file", now
+        elif st == "OPEN":
+            self.refiled = bool(c.get("no_texts"))
+            if c.get("no_texts") or c.get("answered_at") or now >= int(c["filed_at"]) + WINDOWS["response_window"] * 60 - 20:
+                self.state = "rule"
+                self.next_at = max(now, s(k) + me.CHANGE_MIN * 60 + 45) if (k == me.R2_CHANGED_DAY and not self.refiled) else now
+            else:
+                self.state, self.next_at = "respond", now
+        elif st == "RULED":
+            self.ruling_at = int(c["ruling"]["at"])
+            if k in APPEALS and c.get("appeal") is None and now < self.ruling_at + WINDOWS["appeal_window"] * 60 - 60:
+                self.state, self.next_at = "appeal", now
+            else:
+                self.state, self.next_at = "close", max(now, self.ruling_at + WINDOWS["appeal_window"] * 60 + 15)
+        elif st == "APPEALED":
+            self.ruling_at, self.state, self.next_at = int(c["ruling"]["at"]), "rule_appeal", now
+        elif st == "APPEAL_DECIDED":
+            self.ruling_at, self.state, self.next_at = int(c["ruling"]["at"]), "close", now
+        elif st == "CLOSED":
+            owed = int(view("error_policy", []).get("owed_claims") or 0) > 0
+            self.state, self.next_at = ("owed" if c.get("remediation") == "OWED" and owed else "done"), now
+        self.note(f"resumed: on chain {st}, next {self.state}")
 
     def note(self, what):
         with LOCK:
@@ -325,7 +378,10 @@ class Claim:
 
 def claims_lane():
     claims = [Claim(k) for k in range(2, 11)]
-    refused_once = [False]
+    if RESUME:
+        for c in claims:
+            c.sync()
+    refused_once = [RESUME and any(st.get("fn") == "withdraw_error_reserve" for st in REC["steps"])]
     while any(c.state != "done" for c in claims):
         due = sorted((c for c in claims if c.state != "done" and c.next_at <= time.time()), key=lambda c: c.next_at)
         if not due:
@@ -343,8 +399,21 @@ def claims_lane():
 # ------------------------------------------------------------------ main
 
 
+def resume():
+    REC.update(json.loads(REC_PATH.read_text()))
+    for role in REC["accounts"]:
+        S.load_account(REC_PATH.stem, role)
+    ADDR[0] = REC["contract"]["address"]
+    REC.setdefault("resumed", []).append(utc())
+    log(f"[{NAME}] resumed: contract {ADDR[0]}, t0 {minute(T0)} UTC")
+    save()
+
+
 def main():
     log(f"[{NAME}] t0 = {minute(T0)} UTC, P = {P} min, {DAYS} days")
+    if RESUME:
+        resume()
+        return lanes_and_final()
     REC["accounts"] = S.make_accounts(REC_PATH.stem, ("manager", "keeper", "bob", "carol", "dan"), fund=100)
     REC["accounts"].update(S.make_accounts(REC_PATH.stem, ("ann",), fund=200))
     save()
@@ -369,6 +438,10 @@ def main():
     step("bonds: the claimant deposits 3 GEN", "carol", "deposit", [], value=3 * G, expect="credited")
     step("bonds: the manager deposits 1 GEN (an appeal bond)", "manager", "deposit", [], value=G, expect="credited")
     step("day 0 order: Bob subscribes 3 GEN", "bob", "subscribe", [], value=3 * G, expect="day 0")
+    lanes_and_final()
+
+
+def lanes_and_final():
     lanes = [threading.Thread(target=nav_lane, name="nav"), threading.Thread(target=claims_lane, name="claims")]
     for t in lanes:
         t.start()
