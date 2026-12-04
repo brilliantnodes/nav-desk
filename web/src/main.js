@@ -200,7 +200,7 @@ async function loadFund() {
     add("Fund", `${T.fund_name}, ${T.class_name}`); add("ISIN", T.isin); add("Administrator", T.administrator);
     add("Price format", `${T.number_format.decimals} decimals, "${T.number_format.decimal_separator}" as the decimal mark, in ${T.currency_label}`);
     add("Cash pool", `${gen(pool.pool)} (floor ${gen(pool.floor)}; ${pool.release_allowed ? "the manager may release above the floor" : "release disabled on this contract"})`);
-    add("Accounts add up", `${tot.adds_up && tot.shares_add_up ? "yes" : "NO"}: ${gen(tot.held)} held = locked subscriptions ${gen(tot.locked_subscriptions)} + pool ${gen(tot.pool)} + credited ${gen(tot.credited)}; ${shares(tot.total_shares)} shares in issue.`);
+    add("Accounts add up", `${tot.adds_up && tot.shares_add_up ? "yes" : "NO"}: ${gen(tot.held)} held = locked subscriptions ${gen(tot.locked_subscriptions)} + pool ${gen(tot.pool)} + credited ${gen(tot.credited)}${tot.error_reserve !== undefined ? ` + error reserve ${gen(tot.error_reserve)} + bonds held ${gen(tot.bonds_held)}` : ""}; ${shares(tot.total_shares)} shares in issue.`);
     add("Contract", link(`${EXPLORER}/address/${ADDRESS}`, ADDRESS));
     box.append(dl);
     return true;
@@ -287,13 +287,14 @@ async function loadClaims() {
   const cb = $("claimable"); const frag = document.createDocumentFragment();
   try {
     const head = await read("days_with_orders", [0, 1]); const lst = await read("claimable", [Math.max(0, head.count - 50), 50]);
-    const days = lst.days.slice().reverse();
+    const days = lst.days.filter((d) => Date.parse(d.claim_until.replace(" ", "T") + ":00Z") / 1000 > nowS()).reverse();
     if (!days.length) frag.append(el("p", "small", "No settled day can be claimed right now. Days with orders are seeded every day; or place your own order and settle it."));
     for (const d of days) {
       const row = el("div", "act");
       row.append(el("span", null, `Day ${d.k} (${d.date}), dealt at ${navText(d.nav)}, claimable until ${d.claim_until} UTC${d.lapses ? " (a claim lapsed: filed again, it is ruled without party texts)" : ""}. Its error notice: ${CAUSE[d.k % 8] || "no error notice for this day"}. `));
       row.append(link(errorUrl(d.k), "error notice"), " ");
       if (CAUSE[d.k % 8] && nowS() >= times(d.k).cc + 120) { const b = el("button", "secondary", "File a claim"); b.type = "button"; b.addEventListener("click", () => fileClaim(d.k)); row.append(b); }
+      if (d.k % 8 === 1 || d.k % 8 === 6) row.append(el("span", "small", " A revision by the source after the valuation point is not an error under the policy: if the validators rule NOT_ERROR, the claim bond goes to the manager."));
       frag.append(row);
     }
   } catch (e) { frag.append(el("p", "small", `Could not read the claimable days: ${short(e)}`)); }
@@ -322,11 +323,14 @@ async function loadClaims() {
       }
       if (c.status === "RULED") {
         const ra = c.ruling.at, half = ra + aw / 2, end = ra + aw;
-        if (now < end) { const b = el("button", "secondary", "Appeal (with the statement above)"); b.type = "button"; b.addEventListener("click", () => appealClaim(k)); acts.append(b, el("span", "small", ` ${c.first === "REMEDIATE" ? "Only the manager may appeal a payout." : now < half ? `The claimant alone until ${hhmm(half)}; then investors with a filled order that day.` : "The claimant or an investor with a filled order that day."} Appeal window ends ${hhmm(end)} (${rel(end)}). `)); }
-        else if (c.marks.ruling) btn("Close the claim", "close_claim", `Close the claim on day ${k}`);
+        const me = (claimWho() || {}).address || ""; const isClaimant = me.toLowerCase() === String(c.claimant).toLowerCase();
+        if (now < end && c.first === "REMEDIATE") acts.append(el("span", "small", `Only the manager may appeal a payout, until ${hhmm(end)}. `));
+        if (now < end && c.first !== "REMEDIATE" && now < half && !isClaimant) acts.append(el("span", "small", `The claimant alone may appeal until ${hhmm(half)}; then investors with a filled order that day, until ${hhmm(end)}. `));
+        if (now < end && c.first !== "REMEDIATE" && (isClaimant || now >= half)) { const b = el("button", "secondary", "Appeal (with the statement above)"); b.type = "button"; b.addEventListener("click", () => appealClaim(k)); acts.append(b, el("span", "small", ` ${c.first === "REMEDIATE" ? "Only the manager may appeal a payout." : now < half ? `The claimant alone until ${hhmm(half)}; then investors with a filled order that day.` : "The claimant or an investor with a filled order that day."} Appeal window ends ${hhmm(end)} (${rel(end)}). `)); }
+        if (now >= end && c.marks.ruling) btn("Close the claim", "close_claim", `Close the claim on day ${k}`);
       }
       if (c.status === "APPEALED") { if (now < c.appeal.at + arw) btn("Rule on the appeal", "rule_appeal", `Rule on the appeal on day ${k}`); else btn("Lapse the appeal", "lapse_appeal", `Lapse the appeal on day ${k}`); }
-      if (c.status === "APPEAL_DECIDED" && c.marks.ruling && c.marks.appeal) btn("Close the claim", "close_claim", `Close the claim on day ${k}`);
+      if (c.status === "APPEAL_DECIDED" && c.marks.ruling && (!c.appeal.ruled_at || c.marks.appeal)) btn("Close the claim", "close_claim", `Close the claim on day ${k}`);
       if ((c.status === "RULED" || c.status === "APPEAL_DECIDED") && (!c.marks.ruling || (c.appeal && c.appeal.ruled_at && !c.marks.appeal))) {
         acts.append(el("span", "small", "Waiting for the ruling to be finalized (its finality mark). "));
         if (now - ((c.appeal && c.appeal.ruled_at) || c.ruling.at) > 180) btn("Re-post the finality mark", "remark_claim", `Re-post the finality mark for day ${k}`);
