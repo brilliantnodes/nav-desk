@@ -15,7 +15,7 @@
 - Exact compensation (CSSF Circular 24/856 shape: tolerance, Tables 4 and 5 directions, de minimis that never applies to the fund): investors paid first, a first-owed first-paid queue when the reserve cannot pay, the fund's line last.
 
 **Evidence:**
-- Recorded runs on Studio: r2a (verified: 104 transactions, all match the chain; 10 binding rulings plus 1 NONE, 33 validator votes for, 0 against, across 13 different models), r2b, r2c — RESULTS
+- Three recorded runs on Studio (r2a, r2b, r2c), the same eleven-day script on three contracts: every case as designed in all three; 311 transactions, every one matching the chain (tools/verify_v2.py); 30 binding rulings plus 3 NONE; 99 validator votes for, 3 against, across 12 different models; deployed code identical to the repo; every payout equal to an independent computation to the wei.
 - Judgment probe: 41 of 41 rulings as expected across eight notice types.
 - Tests: 469 pass on GenVM v0.2 and on v0.6 (packed Bradbury build); v1's 323 tests pass on v2 with a policy; mutation check 123 of 123 caught.
 - Two independent design reviews plus a confirmation pass, and an independent code review with every finding fixed and tested.

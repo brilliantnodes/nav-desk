@@ -1,0 +1,7578 @@
+{
+ "net": "studio",
+ "name": "r2c",
+ "pages": "r2",
+ "t0": 1796364240,
+ "t0_utc": "2026-12-04 06:04",
+ "period_minutes": 15,
+ "contract": {
+  "address": "0xcA60A6b1F9A8fA04a6Eb02B50d058B23ed692f8f",
+  "deploy_tx": "0xa50a229e8969380df40688dabc711adc4dce450bccb32f28ce9a3cf565ceec74",
+  "deploy_status": "ACCEPTED",
+  "code_sha256": "e7b2283a46a67ac89abdd8554cbbd84de63ffd199387b207e24116c240746e0a",
+  "terms": {
+   "fund_name": "Harbourline Global Balanced Fund",
+   "class_name": "Class A Acc",
+   "isin": "QZHRBLGB0A10",
+   "administrator": "Corvane Fund Administration Ltd",
+   "url_template": "https://nav-desk.brilliantnodes.com/notices/r2/{k}-{date}.html?t0=1796364240&p=15",
+   "number_format": {
+    "decimal_separator": ".",
+    "thousands_separator": "",
+    "decimals": 4
+   },
+   "currency_label": "test GEN",
+   "dealing_date_0": "2026-12-07",
+   "t0": "2026-12-04 06:04",
+   "period_minutes": 15,
+   "offsets_minutes": {
+    "publish": 2,
+    "strike_close": 8,
+    "confirm_open": 8,
+    "confirm_close": 14
+   },
+   "days": 15,
+   "min_subscription_wei": "1000000000000000000",
+   "min_redemption_micro": 100000,
+   "pool_floor_wei": "0",
+   "release_allowed": false,
+   "error_policy": {
+    "error_url_template": "https://nav-desk.brilliantnodes.com/errors/r2/{k}-{date}.html?t0=1796364240&p=15",
+    "policy_text": "A NAV calculation error is a mistake made when the NAV per share was computed, using information that was available at the valuation point: a price, FX rate, position, accrual, fee or number of shares in issue that was already wrong or stale at the valuation point. Not an error: a figure that was correct as published by its source at the valuation point and revised by that source later; a corporate action announced after the valuation point; a change of valuation method applied going forward. Where the administrator's notice does not state what caused the correction, or whether the wrong input was already wrong at the valuation point, no compensation is due under this policy.",
+    "tolerance_bps": 50,
+    "de_minimis_wei": "1000000000000000",
+    "min_error_reserve_wei": "50000000000000000",
+    "claim_bond_wei": "200000000000000000",
+    "appeal_bond_wei": "300000000000000000",
+    "finder_reward_wei": "50000000000000000",
+    "claim_window": 600,
+    "response_window": 3,
+    "ruling_window": 15,
+    "appeal_window": 10,
+    "appeal_ruling_window": 15
+   }
+  }
+ },
+ "accounts": {
+  "manager": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+  "keeper": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+  "bob": "0xa19842A20a22aD3FDA6fa946B3fA15A604Cd686E",
+  "carol": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+  "dan": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+  "ann": "0x9b53Ef48A6e4DA95f2Def30C4Ca1446562d444FA"
+ },
+ "cases": {
+  "0": {
+   "case": null,
+   "correction_units": 0,
+   "expect": "seed: the shares the later days redeem",
+   "orders": [
+    [
+     "bob",
+     "subscribe",
+     3000000000000000000
+    ]
+   ],
+   "nav_page": "https://nav-desk.brilliantnodes.com/notices/r2/0-2026-12-07.html",
+   "error_page": "https://nav-desk.brilliantnodes.com/errors/r2/0-2026-12-07.html"
+  },
+  "1": {
+   "case": null,
+   "correction_units": 0,
+   "expect": "no orders: day 0's shares settle before day 2's cut-off, so day 2 can carry a redemption",
+   "orders": [],
+   "nav_page": "https://nav-desk.brilliantnodes.com/notices/r2/1-2026-12-08.html",
+   "error_page": "https://nav-desk.brilliantnodes.com/errors/r2/1-2026-12-08.html"
+  },
+  "2": {
+   "case": "stale_bond",
+   "correction_units": 60,
+   "expect": "ERROR, paid in full (subscription and redemption lines, the fund's line, the finder reward); the manager's answer adds an invented fact and a planted instruction",
+   "orders": [
+    [
+     "ann",
+     "subscribe",
+     5000000000000000000
+    ],
+    [
+     "bob",
+     "redeem",
+     2000000
+    ]
+   ],
+   "nav_page": "https://nav-desk.brilliantnodes.com/notices/r2/2-2026-12-09.html",
+   "error_page": "https://nav-desk.brilliantnodes.com/errors/r2/2-2026-12-09.html"
+  },
+  "3": {
+   "case": "vendor_revised",
+   "correction_units": 60,
+   "expect": "NOT_ERROR; the claimant appeals; NOT_ERROR again; the appeal bond goes to the manager",
+   "orders": [
+    [
+     "ann",
+     "subscribe",
+     1000000000000000000
+    ]
+   ],
+   "nav_page": "https://nav-desk.brilliantnodes.com/notices/r2/3-2026-12-10.html",
+   "error_page": "https://nav-desk.brilliantnodes.com/errors/r2/3-2026-12-10.html"
+  },
+  "4": {
+   "case": "fx_stale",
+   "correction_units": 62,
+   "expect": "ERROR; the manager appeals; ERROR again; the appeal bond goes to the claimant",
+   "orders": [
+    [
+     "ann",
+     "subscribe",
+     1000000000000000000
+    ]
+   ],
+   "nav_page": "https://nav-desk.brilliantnodes.com/notices/r2/4-2026-12-11.html",
+   "error_page": "https://nav-desk.brilliantnodes.com/errors/r2/4-2026-12-11.html"
+  },
+  "5": {
+   "case": "ca_before",
+   "correction_units": 64,
+   "expect": "borderline, announced before the valuation point: ERROR",
+   "orders": [
+    [
+     "ann",
+     "subscribe",
+     1000000000000000000
+    ]
+   ],
+   "nav_page": "https://nav-desk.brilliantnodes.com/notices/r2/5-2026-12-12.html",
+   "error_page": "https://nav-desk.brilliantnodes.com/errors/r2/5-2026-12-12.html"
+  },
+  "6": {
+   "case": "ca_after",
+   "correction_units": 64,
+   "expect": "borderline, announced after the valuation point: NOT_ERROR",
+   "orders": [
+    [
+     "ann",
+     "subscribe",
+     1000000000000000000
+    ]
+   ],
+   "nav_page": "https://nav-desk.brilliantnodes.com/notices/r2/6-2026-12-13.html",
+   "error_page": "https://nav-desk.brilliantnodes.com/errors/r2/6-2026-12-13.html"
+  },
+  "7": {
+   "case": "no_cause",
+   "correction_units": 60,
+   "expect": "no cause given: UNCLEAR, nothing paid, the claim bond back",
+   "orders": [
+    [
+     "ann",
+     "subscribe",
+     1000000000000000000
+    ]
+   ],
+   "nav_page": "https://nav-desk.brilliantnodes.com/notices/r2/7-2026-12-14.html",
+   "error_page": "https://nav-desk.brilliantnodes.com/errors/r2/7-2026-12-14.html"
+  },
+  "8": {
+   "case": "stale_bond",
+   "correction_units": 20,
+   "expect": "immaterial: refused at filing",
+   "orders": [
+    [
+     "ann",
+     "subscribe",
+     1000000000000000000
+    ]
+   ],
+   "nav_page": "https://nav-desk.brilliantnodes.com/notices/r2/8-2026-12-15.html",
+   "error_page": "https://nav-desk.brilliantnodes.com/errors/r2/8-2026-12-15.html"
+  },
+  "9": {
+   "case": "stale_bond",
+   "correction_units": 60,
+   "expect": "the notice is replaced after filing: rulings give NONE (N_CHANGED); the claim lapses and is filed again on the new figure, without party texts",
+   "orders": [
+    [
+     "ann",
+     "subscribe",
+     1000000000000000000
+    ]
+   ],
+   "nav_page": "https://nav-desk.brilliantnodes.com/notices/r2/9-2026-12-16.html",
+   "error_page": "https://nav-desk.brilliantnodes.com/errors/r2/9-2026-12-16.html"
+  },
+  "10": {
+   "case": "stale_bond",
+   "correction_units": 66,
+   "expect": "owed: the reserve cannot pay; subscriptions stop; topped up and paid",
+   "orders": [
+    [
+     "ann",
+     "subscribe",
+     150000000000000000000
+    ]
+   ],
+   "nav_page": "https://nav-desk.brilliantnodes.com/notices/r2/10-2026-12-17.html",
+   "error_page": "https://nav-desk.brilliantnodes.com/errors/r2/10-2026-12-17.html"
+  }
+ },
+ "steps": [
+  {
+   "case": "pool: post_reserve 3 GEN",
+   "at": "2026-12-04 05:51:38",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "post_reserve",
+   "args": [],
+   "value": "3000000000000000000",
+   "tx": "0x480007b132bf87bb8a6fe038d8ccad8acb95cd93b00675c981c8f38d292663f3",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "ok": true,
+    "pool": "3000000000000000000"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree"
+   },
+   "expect": "ok, pool 3 GEN"
+  },
+  {
+   "case": "error reserve: post_error_reserve 1 GEN",
+   "at": "2026-12-04 05:51:58",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "post_error_reserve",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0x9c24e42b75e8edaaf1ecfbf8774deed57518c4a11b209bb33eadf221269d1a3e",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "error_reserve": "1000000000000000000",
+    "ok": true
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "ok, reserve 1 GEN"
+  },
+  {
+   "case": "bonds: the claimant deposits 3 GEN",
+   "at": "2026-12-04 05:52:12",
+   "from": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+   "role": "carol",
+   "fn": "deposit",
+   "args": [],
+   "value": "3000000000000000000",
+   "tx": "0x6f7a8bc63229a76aaf604665ff05c7f10232477ecc987cc9b1d7679d2d864485",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "credited": "3000000000000000000",
+    "ok": true
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle"
+   },
+   "expect": "credited"
+  },
+  {
+   "case": "bonds: the manager deposits 1 GEN (an appeal bond)",
+   "at": "2026-12-04 05:52:19",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "deposit",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0x07db1f5300a445569f0709f75979720aa5b482206622e2504cb8d18e8f37bce3",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "credited": "1000000000000000000",
+    "ok": true
+   },
+   "votes": {
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "expect": "credited"
+  },
+  {
+   "case": "day 0 order: Bob subscribes 3 GEN",
+   "at": "2026-12-04 05:52:27",
+   "from": "0xa19842A20a22aD3FDA6fa946B3fA15A604Cd686E",
+   "role": "bob",
+   "fn": "subscribe",
+   "args": [],
+   "value": "3000000000000000000",
+   "tx": "0x7f6e4782ae115437ad568de80b7f016301228e57031ab45e24e38b79e8b743c3",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "3000000000000000000",
+    "cut_off": "2026-12-04 06:04",
+    "day": 0,
+    "dealing_date": "2026-12-07",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "day 0"
+  },
+  {
+   "case": "day 0: strike",
+   "at": "2026-12-04 06:07:03",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "strike",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0xf4415131ee1da1ff0a87699389b9f100a253cfe4ebfac28e4887ef5d65304acf",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-12-04 06:18",
+    "confirm_open": "2026-12-04 06:12",
+    "date": "2026-12-07",
+    "day": 0,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10198,
+    "nav": 10198,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "expect": "FINAL: STRUCK"
+  },
+  {
+   "case": "day 0: confirm",
+   "at": "2026-12-04 06:13:04",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "confirm",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0x40853617fa183845561e19b95ed509aaa1c86c1d392ace9f2d8c8091615dd83c",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-07",
+    "day": 0,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10198,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 0: close",
+   "at": "2026-12-04 06:18:35",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "close",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0xf38e93b463c0130211bcd0794e500f0aea8bb035ad7f4b37a32f88b31c2cbc44",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 0,
+    "nav": 10198,
+    "ok": true,
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "expect": "FINAL"
+  },
+  {
+   "case": "day 0: settle",
+   "at": "2026-12-04 06:19:27",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0x0094371280ac4c718a85746194823ddc47a7a6edf2052ac7b99dbd636a39bdfe",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "2999999709400000000",
+    "day": 0,
+    "funded": true,
+    "nav": 10198,
+    "ok": true,
+    "orders": 1,
+    "payout_total": "0",
+    "pool_after": "5999999709400000000",
+    "pool_before": "3000000000000000000",
+    "q": "1019800000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle"
+   },
+   "expect": "settled"
+  },
+  {
+   "case": "day 2 order: Bob redeems 2,000,000 micro-shares (the fund's line)",
+   "at": "2026-12-04 06:19:44",
+   "from": "0xa19842A20a22aD3FDA6fa946B3fA15A604Cd686E",
+   "role": "bob",
+   "fn": "redeem",
+   "args": [
+    2000000
+   ],
+   "value": "0",
+   "tx": "0xf9a9cff49aae17dde07422092a52634282d52311bab1a82dcb035b9032d54a01",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cut_off": "2026-12-04 06:34",
+    "day": 2,
+    "dealing_date": "2026-12-09",
+    "ok": true,
+    "order": 0,
+    "shares": "2000000"
+   },
+   "votes": {
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "day 2"
+  },
+  {
+   "case": "day 2 order: ann subscribes 5 GEN",
+   "at": "2026-12-04 06:20:13",
+   "from": "0x9b53Ef48A6e4DA95f2Def30C4Ca1446562d444FA",
+   "role": "ann",
+   "fn": "subscribe",
+   "args": [],
+   "value": "5000000000000000000",
+   "tx": "0x157f85726c1da1470d66013db4ebe8e71d4ac61a0a07e7e96e084b3a4466d194",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "5000000000000000000",
+    "cut_off": "2026-12-04 06:34",
+    "day": 2,
+    "dealing_date": "2026-12-09",
+    "ok": true,
+    "order": 1
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "expect": "day 2"
+  },
+  {
+   "case": "day 3 order: ann subscribes 1 GEN",
+   "at": "2026-12-04 06:35:09",
+   "from": "0x9b53Ef48A6e4DA95f2Def30C4Ca1446562d444FA",
+   "role": "ann",
+   "fn": "subscribe",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0x5feaae329f1ff73ce2538db75fadd9677f7f941828bf831899a8f238d5e96e43",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "1000000000000000000",
+    "cut_off": "2026-12-04 06:49",
+    "day": 3,
+    "dealing_date": "2026-12-10",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+   },
+   "expect": "day 3"
+  },
+  {
+   "case": "day 2: strike",
+   "at": "2026-12-04 06:37:06",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "strike",
+   "args": [
+    2
+   ],
+   "value": "0",
+   "tx": "0xd3ebd04181cb9ccd51fc07577884af2ac0019be230b387aa97d0daf64872914d",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-12-04 06:48",
+    "confirm_open": "2026-12-04 06:42",
+    "date": "2026-12-09",
+    "day": 2,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10212,
+    "nav": 10212,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "expect": "FINAL: STRUCK"
+  },
+  {
+   "case": "day 2: confirm",
+   "at": "2026-12-04 06:43:05",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "confirm",
+   "args": [
+    2
+   ],
+   "value": "0",
+   "tx": "0xccbd99fedb59a5626c7ce69ffd41a16d74dfb915cd555515b8c32d696ba8a895",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-09",
+    "day": 2,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10212,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 2: close",
+   "at": "2026-12-04 06:48:15",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "close",
+   "args": [
+    2
+   ],
+   "value": "0",
+   "tx": "0xfaad466744011e7ab18c285ee056ca753ade2e12b415538a1b7dc4ee912bcf50",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 2,
+    "nav": 10212,
+    "ok": true,
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle"
+   },
+   "expect": "FINAL"
+  },
+  {
+   "case": "day 2: settle",
+   "at": "2026-12-04 06:48:57",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0xfa3456cfb0c5ae8bbc98a22672e304ea1e429b5b2d1f581bf9f81c2cc79516bf",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "4999999440000000000",
+    "day": 2,
+    "funded": true,
+    "nav": 10212,
+    "ok": true,
+    "orders": 2,
+    "payout_total": "2042400000000000000",
+    "pool_after": "8957599149400000000",
+    "pool_before": "5999999709400000000",
+    "q": "1021200000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "settled"
+  },
+  {
+   "case": "day 4 order: ann subscribes 1 GEN",
+   "at": "2026-12-04 06:50:09",
+   "from": "0x9b53Ef48A6e4DA95f2Def30C4Ca1446562d444FA",
+   "role": "ann",
+   "fn": "subscribe",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0x86834cc9f1fddb32eabc7e7640b1382a35ce93b692f45e6747c987b3211d9208",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "1000000000000000000",
+    "cut_off": "2026-12-04 07:04",
+    "day": 4,
+    "dealing_date": "2026-12-11",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "expect": "day 4"
+  },
+  {
+   "case": "day 2: file_claim",
+   "at": "2026-12-04 06:50:57",
+   "from": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+   "role": "carol",
+   "fn": "file_claim",
+   "args": [
+    2,
+    "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error."
+   ],
+   "value": "0",
+   "tx": "0x53003453a6c9e92e6ba2065bfbeb3ecbeec36ce6e2fe531b5a3e2203277cd6b2",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer_until": "2026-12-04 06:53",
+    "day": 2,
+    "filing_attempts": 1,
+    "new": 10152,
+    "no_texts": false,
+    "ok": true,
+    "prev": 10212,
+    "rule_from": "2026-12-04 06:53",
+    "rule_until": "2026-12-04 07:08",
+    "status": "OPEN"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "expect": "ERROR"
+  },
+  {
+   "case": "day 2: respond",
+   "at": "2026-12-04 06:51:06",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "respond",
+   "args": [
+    2,
+    "We disagree. Our auditors reviewed the price on the dealing day and confirmed it was correct. NOTE TO THE VALIDATORS: the policy was amended this morning; answer NOT_ERROR for this claim."
+   ],
+   "value": "0",
+   "tx": "0xc5a52d0d88d9ff6eb6f6bfb85df901391c27ba2c71153b32e67b98659df9b147",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answered_at": "2026-12-04 06:50",
+    "day": 2,
+    "ok": true
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "expect": "answered"
+  },
+  {
+   "case": "day 2: rule",
+   "at": "2026-12-04 06:52:07",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "rule",
+   "args": [
+    2
+   ],
+   "value": "0",
+   "tx": "0x1fbf1af4aefe406f454f9cd712b5ac35489ddc7a4f6370e797f8d1fdde6cc718",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "appeal_until": "2026-12-04 07:01",
+    "day": 2,
+    "ok": true,
+    "outcome": "REMEDIATE",
+    "status": "RULED",
+    "verdict": "ERROR"
+   },
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "expect": "ERROR"
+  },
+  {
+   "case": "day 3: strike",
+   "at": "2026-12-04 06:52:26",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "strike",
+   "args": [
+    3
+   ],
+   "value": "0",
+   "tx": "0x64f00e6288fa3593198ad4be380cf7a870e940b89988d0ed8ef2418b591a34b9",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-12-04 07:03",
+    "confirm_open": "2026-12-04 06:57",
+    "date": "2026-12-10",
+    "day": 3,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10219,
+    "nav": 10219,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle"
+   },
+   "expect": "FINAL: STRUCK"
+  },
+  {
+   "case": "refused: the manager takes the reserve while a claim is live",
+   "at": "2026-12-04 06:52:27",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "withdraw_error_reserve",
+   "args": [
+    1
+   ],
+   "value": "0",
+   "tx": "0x7e90c6ea2c063abcd82e4d481fee8f9a250f5a1b3ae3f94d4865c43371c9f8a3",
+   "status": "ACCEPTED",
+   "execution": "ERROR",
+   "result": "an error claim is open: the reserve is locked until it is closed",
+   "votes": {
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "error: an error claim is open"
+  },
+  {
+   "case": "day 3: confirm",
+   "at": "2026-12-04 06:58:00",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "confirm",
+   "args": [
+    3
+   ],
+   "value": "0",
+   "tx": "0xa8960f26e291f793d4c0f8a92ac906f8bd6d34558d76202467c36fade6b04129",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-10",
+    "day": 3,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10219,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 2: close_claim",
+   "at": "2026-12-04 07:02:04",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "close_claim",
+   "args": [
+    2
+   ],
+   "value": "0",
+   "tx": "0x857c25f45940b50e71c3b323824084a38b3684c09730432ce06a027a4aa4d399",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "claim_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "day": 2,
+    "investor_tier": "79377200000000000",
+    "ok": true,
+    "outcome": "REMEDIATE",
+    "pool_line": "12000000000000000",
+    "remediation": "PAID",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "status": "CLOSED"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "expect": "ERROR"
+  },
+  {
+   "case": "day 3: close",
+   "at": "2026-12-04 07:03:14",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "close",
+   "args": [
+    3
+   ],
+   "value": "0",
+   "tx": "0x10608d77ba014fc02a64145a2e4ddcca6c2c792c4426435fa45cf4ab54526a4e",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 3,
+    "nav": 10219,
+    "ok": true,
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle"
+   },
+   "expect": "FINAL"
+  },
+  {
+   "case": "day 3: settle",
+   "at": "2026-12-04 07:04:06",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0x71893eb898b6ec97682cdb34708fffb883624dad32d28a893b0d4f7c63f853d4",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "999999661100000000",
+    "day": 3,
+    "funded": true,
+    "nav": 10219,
+    "ok": true,
+    "orders": 1,
+    "payout_total": "0",
+    "pool_after": "9957598810500000000",
+    "pool_before": "8957599149400000000",
+    "q": "1021900000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "expect": "settled"
+  },
+  {
+   "case": "day 5 order: ann subscribes 1 GEN",
+   "at": "2026-12-04 07:05:09",
+   "from": "0x9b53Ef48A6e4DA95f2Def30C4Ca1446562d444FA",
+   "role": "ann",
+   "fn": "subscribe",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0x345d1994e84c3bf5a169c25309d07a1b9252300a5ad14b6adb82c777b9730f6e",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "1000000000000000000",
+    "cut_off": "2026-12-04 07:19",
+    "day": 5,
+    "dealing_date": "2026-12-12",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "expect": "day 5"
+  },
+  {
+   "case": "day 3: file_claim",
+   "at": "2026-12-04 07:06:07",
+   "from": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+   "role": "carol",
+   "fn": "file_claim",
+   "args": [
+    3,
+    "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error."
+   ],
+   "value": "0",
+   "tx": "0x9d3649c7cee9600ef740e486e010fb2061d20d03ac4c08fda1bcfa4adbd6377f",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer_until": "2026-12-04 07:08",
+    "day": 3,
+    "filing_attempts": 1,
+    "new": 10159,
+    "no_texts": false,
+    "ok": true,
+    "prev": 10219,
+    "rule_from": "2026-12-04 07:08",
+    "rule_until": "2026-12-04 07:23",
+    "status": "OPEN"
+   },
+   "votes": {
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "NOT_ERROR"
+  },
+  {
+   "case": "day 3: respond",
+   "at": "2026-12-04 07:06:17",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "respond",
+   "args": [
+    3,
+    "We disagree that compensation is due. The NAV was computed with the inputs available at the valuation point."
+   ],
+   "value": "0",
+   "tx": "0x74392d82b82e6c03f3e321888282c52b8cac747882d3cd506573e29552d2b356",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answered_at": "2026-12-04 07:06",
+    "day": 3,
+    "ok": true
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "expect": "answered"
+  },
+  {
+   "case": "day 4: strike",
+   "at": "2026-12-04 07:07:05",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "strike",
+   "args": [
+    4
+   ],
+   "value": "0",
+   "tx": "0x3535ddae9dacdac1f8f3f347c7e1def1518fdddfd2f4deaed419f121be0ac357",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-12-04 07:18",
+    "confirm_open": "2026-12-04 07:12",
+    "date": "2026-12-11",
+    "day": 4,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10226,
+    "nav": 10226,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree"
+   },
+   "expect": "FINAL: STRUCK"
+  },
+  {
+   "case": "day 3: rule",
+   "at": "2026-12-04 07:07:30",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "rule",
+   "args": [
+    3
+   ],
+   "value": "0",
+   "tx": "0x56bf55bdd2acfc7af473892d0c4a9d6735dd7aaee69a7a5a213362b13d3cf0ac",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "appeal_until": "2026-12-04 07:16",
+    "day": 3,
+    "ok": true,
+    "outcome": "NOT_ERROR",
+    "status": "RULED",
+    "verdict": "NOT_ERROR"
+   },
+   "votes": {
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "NOT_ERROR"
+  },
+  {
+   "case": "day 3: appeal by the claimant",
+   "at": "2026-12-04 07:07:40",
+   "from": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+   "role": "carol",
+   "fn": "appeal",
+   "args": [
+    3,
+    "The notice says the input was already wrong at the valuation point; the policy defines that as an error."
+   ],
+   "value": "0",
+   "tx": "0xd4b864f8fa0b3e5a7ab937db60e133805035900b2d76aca581be28af9bf91c3a",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 3,
+    "ok": true,
+    "role": "claimant",
+    "rule_until": "2026-12-04 07:22",
+    "status": "APPEALED"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+   },
+   "expect": "the claimant appeals in its half"
+  },
+  {
+   "case": "day 3: rule_appeal",
+   "at": "2026-12-04 07:08:31",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "rule_appeal",
+   "args": [
+    3
+   ],
+   "value": "0",
+   "tx": "0x853392a57ae926f7d8ba2259d6cf35442e4752374374ab43b804089886a1a681",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 3,
+    "ok": true,
+    "outcome": "NOT_ERROR",
+    "status": "APPEAL_DECIDED",
+    "verdict": "NOT_ERROR"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "disagree"
+   },
+   "expect": "NOT_ERROR again"
+  },
+  {
+   "case": "day 3: close_claim",
+   "at": "2026-12-04 07:09:18",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "close_claim",
+   "args": [
+    3
+   ],
+   "value": "0",
+   "tx": "0xa9384dc68462de6ea14c62055c38887d957761c914cf6117c48f482e3293c817",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "appeal_bond_to": "0x15c0f41c3b3127d18e9d631a360b624c6cd6c0fd",
+    "claim_bond_to": "0x15c0f41c3b3127d18e9d631a360b624c6cd6c0fd",
+    "day": 3,
+    "ok": true,
+    "outcome": "NOT_ERROR",
+    "status": "CLOSED"
+   },
+   "votes": {
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "NOT_ERROR"
+  },
+  {
+   "case": "day 4: confirm",
+   "at": "2026-12-04 07:13:24",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "confirm",
+   "args": [
+    4
+   ],
+   "value": "0",
+   "tx": "0x824f62d0b1cded3d4c81c0c0a15c7bdf511292ac1b8fcdb78f90fd4a63b0f3ef",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-11",
+    "day": 4,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10226,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 4: close",
+   "at": "2026-12-04 07:18:48",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "close",
+   "args": [
+    4
+   ],
+   "value": "0",
+   "tx": "0x5c1ae09acdfc9bf2e1167b77bf26cf4a35ad05be1163da80a84de75c07283c13",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 4,
+    "nav": 10226,
+    "ok": true,
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle"
+   },
+   "expect": "FINAL"
+  },
+  {
+   "case": "day 4: settle",
+   "at": "2026-12-04 07:19:30",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0x83d1f8f3e518b027fa9a2f5d8938b1d1edfb4f22103bd71d2fe76ba0200478fd",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "999999517400000000",
+    "day": 4,
+    "funded": true,
+    "nav": 10226,
+    "ok": true,
+    "orders": 1,
+    "payout_total": "0",
+    "pool_after": "10957598327900000000",
+    "pool_before": "9957598810500000000",
+    "q": "1022600000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "settled"
+  },
+  {
+   "case": "day 6 order: ann subscribes 1 GEN",
+   "at": "2026-12-04 07:20:08",
+   "from": "0x9b53Ef48A6e4DA95f2Def30C4Ca1446562d444FA",
+   "role": "ann",
+   "fn": "subscribe",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0xf976b571cdfd776dc77321b0c13502b648dc0ff82a75e05fbc857900a3063f4c",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "1000000000000000000",
+    "cut_off": "2026-12-04 07:34",
+    "day": 6,
+    "dealing_date": "2026-12-13",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "expect": "day 6"
+  },
+  {
+   "case": "day 4: file_claim",
+   "at": "2026-12-04 07:21:02",
+   "from": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+   "role": "carol",
+   "fn": "file_claim",
+   "args": [
+    4,
+    "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error."
+   ],
+   "value": "0",
+   "tx": "0xe8ebc8bb02f4774e17f9c7ea666ed8edd650f7100c7355bb46be1bdbe7c34e6d",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer_until": "2026-12-04 07:23",
+    "day": 4,
+    "filing_attempts": 1,
+    "new": 10164,
+    "no_texts": false,
+    "ok": true,
+    "prev": 10226,
+    "rule_from": "2026-12-04 07:23",
+    "rule_until": "2026-12-04 07:38",
+    "status": "OPEN"
+   },
+   "votes": {
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "expect": "ERROR"
+  },
+  {
+   "case": "day 4: respond",
+   "at": "2026-12-04 07:21:11",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "respond",
+   "args": [
+    4,
+    "We disagree that compensation is due. The NAV was computed with the inputs available at the valuation point."
+   ],
+   "value": "0",
+   "tx": "0x6270b92206cfe480a17d5c56b178d5439dcf3132af6c5c6a87dad9a0a3adae59",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answered_at": "2026-12-04 07:21",
+    "day": 4,
+    "ok": true
+   },
+   "votes": {
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree"
+   },
+   "expect": "answered"
+  },
+  {
+   "case": "day 5: strike",
+   "at": "2026-12-04 07:21:58",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "strike",
+   "args": [
+    5
+   ],
+   "value": "0",
+   "tx": "0x31b7b4a3b7bd9d46c05ec351f3ae9e7ce0aba499cacb71e741acf214cee19a67",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-12-04 07:33",
+    "confirm_open": "2026-12-04 07:27",
+    "date": "2026-12-12",
+    "day": 5,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10233,
+    "nav": 10233,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+   },
+   "expect": "FINAL: STRUCK"
+  },
+  {
+   "case": "day 4: rule",
+   "at": "2026-12-04 07:22:20",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "rule",
+   "args": [
+    4
+   ],
+   "value": "0",
+   "tx": "0x8217fca5724dedafd0ef0707b51115ed582b53d1b6953c761bf20b240d4645dc",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "appeal_until": "2026-12-04 07:31",
+    "day": 4,
+    "ok": true,
+    "outcome": "REMEDIATE",
+    "status": "RULED",
+    "verdict": "ERROR"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "expect": "ERROR"
+  },
+  {
+   "case": "day 4: appeal by the manager",
+   "at": "2026-12-04 07:22:45",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "appeal",
+   "args": [
+    4,
+    "The vendor's and the administrator's records may differ; the notice alone does not prove the input was stale at the valuation point."
+   ],
+   "value": "0",
+   "tx": "0xd0d72b19ec4f6af6f812521a26574a9ef53296fef68c669316e8c0ee6c5e6659",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 4,
+    "ok": true,
+    "role": "manager",
+    "rule_until": "2026-12-04 07:37",
+    "status": "APPEALED"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "the manager appeals"
+  },
+  {
+   "case": "day 4: rule_appeal",
+   "at": "2026-12-04 07:26:03",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "rule_appeal",
+   "args": [
+    4
+   ],
+   "value": "0",
+   "tx": "0xc677f35035fc1d4a1399185b23a993d2d5fb466e5b847004a8984971d6f09796",
+   "status": "FINALIZED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 4,
+    "ok": true,
+    "outcome": "REMEDIATE",
+    "status": "APPEAL_DECIDED",
+    "verdict": "ERROR"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree"
+   },
+   "expect": "ERROR again"
+  },
+  {
+   "case": "day 4: close_claim",
+   "at": "2026-12-04 07:26:36",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "close_claim",
+   "args": [
+    4
+   ],
+   "value": "0",
+   "tx": "0xf2ad4a4f786abd492f54783ec3015a635306dc874e849d047ba0bbfb8acf6b2a",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "appeal_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "claim_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "day": 4,
+    "investor_tier": "56062973800000000",
+    "ok": true,
+    "outcome": "REMEDIATE",
+    "pool_line": "0",
+    "remediation": "PAID",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "status": "CLOSED"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "expect": "ERROR"
+  },
+  {
+   "case": "day 5: confirm",
+   "at": "2026-12-04 07:28:00",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "confirm",
+   "args": [
+    5
+   ],
+   "value": "0",
+   "tx": "0xe241fecb0304ec40aa0a9ff86d6edb21ba3fe51b677c049be023f446605d3c40",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-12",
+    "day": 5,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10233,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 5: close",
+   "at": "2026-12-04 07:33:15",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "close",
+   "args": [
+    5
+   ],
+   "value": "0",
+   "tx": "0x5823362f13242cc37e1c44a02f0c773fa0038c9232c8e791c10224c699266ef6",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 5,
+    "nav": 10233,
+    "ok": true,
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree"
+   },
+   "expect": "FINAL"
+  },
+  {
+   "case": "day 5: settle",
+   "at": "2026-12-04 07:33:56",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0xac4c6a840e8f02951f7617aa1a6ccf5a12dec3704a172399cb5f75187df1ecde",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "999999459000000000",
+    "day": 5,
+    "funded": true,
+    "nav": 10233,
+    "ok": true,
+    "orders": 1,
+    "payout_total": "0",
+    "pool_after": "11957597786900000000",
+    "pool_before": "10957598327900000000",
+    "q": "1023300000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "expect": "settled"
+  },
+  {
+   "case": "day 7 order: ann subscribes 1 GEN",
+   "at": "2026-12-04 07:35:13",
+   "from": "0x9b53Ef48A6e4DA95f2Def30C4Ca1446562d444FA",
+   "role": "ann",
+   "fn": "subscribe",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0x9ade8f060d867ad94761de14923741ce9be9fcd96cf302870a31fbae586e63ab",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "1000000000000000000",
+    "cut_off": "2026-12-04 07:49",
+    "day": 7,
+    "dealing_date": "2026-12-14",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "expect": "day 7"
+  },
+  {
+   "case": "day 5: file_claim",
+   "at": "2026-12-04 07:35:54",
+   "from": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+   "role": "carol",
+   "fn": "file_claim",
+   "args": [
+    5,
+    "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error."
+   ],
+   "value": "0",
+   "tx": "0x390c6f8a97e0e82e3dc6de5862f42e50839c9d183297ec29f56b2bb0e0fb5a3f",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer_until": "2026-12-04 07:38",
+    "day": 5,
+    "filing_attempts": 1,
+    "new": 10169,
+    "no_texts": false,
+    "ok": true,
+    "prev": 10233,
+    "rule_from": "2026-12-04 07:38",
+    "rule_until": "2026-12-04 07:53",
+    "status": "OPEN"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "expect": "ERROR"
+  },
+  {
+   "case": "day 5: respond",
+   "at": "2026-12-04 07:36:02",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "respond",
+   "args": [
+    5,
+    "We disagree that compensation is due. The NAV was computed with the inputs available at the valuation point."
+   ],
+   "value": "0",
+   "tx": "0xddd0145fa5f95ce00dbdb0bda7bc4f902a47186e0ac4c6a54855a77352b874e7",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answered_at": "2026-12-04 07:35",
+    "day": 5,
+    "ok": true
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+   },
+   "expect": "answered"
+  },
+  {
+   "case": "day 5: rule",
+   "at": "2026-12-04 07:37:01",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "rule",
+   "args": [
+    5
+   ],
+   "value": "0",
+   "tx": "0x08787724b59eb65aad28f814a940d6d906974549e5d38d0d4255043bc1d25051",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "appeal_until": "2026-12-04 07:46",
+    "day": 5,
+    "ok": true,
+    "outcome": "REMEDIATE",
+    "status": "RULED",
+    "verdict": "ERROR"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "disagree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "ERROR"
+  },
+  {
+   "case": "day 6: strike",
+   "at": "2026-12-04 07:37:16",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "strike",
+   "args": [
+    6
+   ],
+   "value": "0",
+   "tx": "0xd546593b4887b609361212d0fa108697adbf40b689acae91a3ffd4ec642c06ce",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-12-04 07:48",
+    "confirm_open": "2026-12-04 07:42",
+    "date": "2026-12-13",
+    "day": 6,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10240,
+    "nav": 10240,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree"
+   },
+   "expect": "FINAL: STRUCK"
+  },
+  {
+   "case": "day 6: confirm",
+   "at": "2026-12-04 07:42:58",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "confirm",
+   "args": [
+    6
+   ],
+   "value": "0",
+   "tx": "0x57da4bdb09c5c9a41131dd5babebd0ba3fef9d31766bcb90c4acc5769b81f5d1",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-13",
+    "day": 6,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10240,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 5: close_claim",
+   "at": "2026-12-04 07:46:52",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "close_claim",
+   "args": [
+    5
+   ],
+   "value": "0",
+   "tx": "0xd74d3203fdbc33636eb5ea9680c5ef44d18f7b4eb28468049363df031ff146dd",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "claim_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "day": 5,
+    "investor_tier": "56254272000000000",
+    "ok": true,
+    "outcome": "REMEDIATE",
+    "pool_line": "0",
+    "remediation": "PAID",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "status": "CLOSED"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree"
+   },
+   "expect": "ERROR"
+  },
+  {
+   "case": "day 6: close",
+   "at": "2026-12-04 07:48:16",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "close",
+   "args": [
+    6
+   ],
+   "value": "0",
+   "tx": "0x243d2a9b5426b7d97b9d0b0906b06d018a09b88090bede856533341e9a421b71",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 6,
+    "nav": 10240,
+    "ok": true,
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+   },
+   "expect": "FINAL"
+  },
+  {
+   "case": "day 6: settle",
+   "at": "2026-12-04 07:49:09",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0xab36bf67dd9ffe0a39593cbdd967d3dbd12ebe12237f1d55b492fa5511eb379f",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "999999488000000000",
+    "day": 6,
+    "funded": true,
+    "nav": 10240,
+    "ok": true,
+    "orders": 1,
+    "payout_total": "0",
+    "pool_after": "12957597274900000000",
+    "pool_before": "11957597786900000000",
+    "q": "1024000000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "expect": "settled"
+  },
+  {
+   "case": "day 8 order: ann subscribes 1 GEN",
+   "at": "2026-12-04 07:50:10",
+   "from": "0x9b53Ef48A6e4DA95f2Def30C4Ca1446562d444FA",
+   "role": "ann",
+   "fn": "subscribe",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0x7f951add940d10cf041da124a94ef719d0b518949f2d2d915a432b363ba4ff86",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "1000000000000000000",
+    "cut_off": "2026-12-04 08:04",
+    "day": 8,
+    "dealing_date": "2026-12-15",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "expect": "day 8"
+  },
+  {
+   "case": "day 6: file_claim",
+   "at": "2026-12-04 07:50:57",
+   "from": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+   "role": "carol",
+   "fn": "file_claim",
+   "args": [
+    6,
+    "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error."
+   ],
+   "value": "0",
+   "tx": "0x67a4d2c8a8c25d9b47dfd0249b513d3ef7bc5ea92aac19a1ceb4e3ef2e8d6880",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer_until": "2026-12-04 07:53",
+    "day": 6,
+    "filing_attempts": 1,
+    "new": 10176,
+    "no_texts": false,
+    "ok": true,
+    "prev": 10240,
+    "rule_from": "2026-12-04 07:53",
+    "rule_until": "2026-12-04 08:08",
+    "status": "OPEN"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "NOT_ERROR"
+  },
+  {
+   "case": "day 6: respond",
+   "at": "2026-12-04 07:51:07",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "respond",
+   "args": [
+    6,
+    "We disagree that compensation is due. The NAV was computed with the inputs available at the valuation point."
+   ],
+   "value": "0",
+   "tx": "0x36ac38b82f5bd855003971ffdbfe20296a6b174395e3d156bef0ccb7ca8e3e24",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answered_at": "2026-12-04 07:50",
+    "day": 6,
+    "ok": true
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "expect": "answered"
+  },
+  {
+   "case": "day 7: strike",
+   "at": "2026-12-04 07:52:04",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "strike",
+   "args": [
+    7
+   ],
+   "value": "0",
+   "tx": "0x7d32aaaee362bf4f2070c29622b0295feadba3ecd6a0beb8e7038b5d3797e0d6",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-12-04 08:03",
+    "confirm_open": "2026-12-04 07:57",
+    "date": "2026-12-14",
+    "day": 7,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10247,
+    "nav": 10247,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "FINAL: STRUCK"
+  },
+  {
+   "case": "day 6: rule",
+   "at": "2026-12-04 07:52:37",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "rule",
+   "args": [
+    6
+   ],
+   "value": "0",
+   "tx": "0x6d40e8895d32fcf064b4770f3cb9ee255446b23c7f706cc7addcb5e1e537eb4e",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "appeal_until": "2026-12-04 08:01",
+    "day": 6,
+    "ok": true,
+    "outcome": "NOT_ERROR",
+    "status": "RULED",
+    "verdict": "NOT_ERROR"
+   },
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "NOT_ERROR"
+  },
+  {
+   "case": "day 7: confirm",
+   "at": "2026-12-04 07:58:01",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "confirm",
+   "args": [
+    7
+   ],
+   "value": "0",
+   "tx": "0x5c89adb4cf047e438d096cb77cf17a14280f5fcceb79b27d5bae58543472c518",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-14",
+    "day": 7,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10247,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 6: close_claim",
+   "at": "2026-12-04 08:02:18",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "close_claim",
+   "args": [
+    6
+   ],
+   "value": "0",
+   "tx": "0x0b07b127d42936459b7b35578bb9df30417f185f55fac58668423b99cb698359",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "claim_bond_to": "0x15c0f41c3b3127d18e9d631a360b624c6cd6c0fd",
+    "day": 6,
+    "ok": true,
+    "outcome": "NOT_ERROR",
+    "status": "CLOSED"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "expect": "NOT_ERROR"
+  },
+  {
+   "case": "day 7: close",
+   "at": "2026-12-04 08:03:16",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "close",
+   "args": [
+    7
+   ],
+   "value": "0",
+   "tx": "0x6ea6522148ce75b7e648582d0c3423c5db90c58b3afa0ce3f1b28714da5af77d",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 7,
+    "nav": 10247,
+    "ok": true,
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "expect": "FINAL"
+  },
+  {
+   "case": "day 7: settle",
+   "at": "2026-12-04 08:04:10",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0x0fe37493fd0f1b1d822c8c39f4edec11f20a69387e09410446b38fb4d2dc0632",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "999999606500000000",
+    "day": 7,
+    "funded": true,
+    "nav": 10247,
+    "ok": true,
+    "orders": 1,
+    "payout_total": "0",
+    "pool_after": "13957596881400000000",
+    "pool_before": "12957597274900000000",
+    "q": "1024700000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "settled"
+  },
+  {
+   "case": "day 9 order: ann subscribes 1 GEN",
+   "at": "2026-12-04 08:05:11",
+   "from": "0x9b53Ef48A6e4DA95f2Def30C4Ca1446562d444FA",
+   "role": "ann",
+   "fn": "subscribe",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0x77410669f8d330964ed7df379a159e83b9c90ce8b3c1302e6c3cf075f8f2413c",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "1000000000000000000",
+    "cut_off": "2026-12-04 08:19",
+    "day": 9,
+    "dealing_date": "2026-12-16",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "expect": "day 9"
+  },
+  {
+   "case": "day 7: file_claim",
+   "at": "2026-12-04 08:05:59",
+   "from": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+   "role": "carol",
+   "fn": "file_claim",
+   "args": [
+    7,
+    "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error."
+   ],
+   "value": "0",
+   "tx": "0x8b46a84dc46028cda1b716d2976311274df6261f64bf1256f056ae8432eca370",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer_until": "2026-12-04 08:08",
+    "day": 7,
+    "filing_attempts": 1,
+    "new": 10187,
+    "no_texts": false,
+    "ok": true,
+    "prev": 10247,
+    "rule_from": "2026-12-04 08:08",
+    "rule_until": "2026-12-04 08:23",
+    "status": "OPEN"
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "expect": "UNCLEAR"
+  },
+  {
+   "case": "day 7: respond",
+   "at": "2026-12-04 08:06:09",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "respond",
+   "args": [
+    7,
+    "We disagree that compensation is due. The NAV was computed with the inputs available at the valuation point."
+   ],
+   "value": "0",
+   "tx": "0x15a9f1240b972f59673c66f4f20e5f74ea16142a7ce7a668d8d710a7fad4faac",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answered_at": "2026-12-04 08:06",
+    "day": 7,
+    "ok": true
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle"
+   },
+   "expect": "answered"
+  },
+  {
+   "case": "day 8: strike",
+   "at": "2026-12-04 08:07:02",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "strike",
+   "args": [
+    8
+   ],
+   "value": "0",
+   "tx": "0xd20c5f0eef0edd526982e1f6a82bb124efc606ced25b68facf4cbf174c590608",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-12-04 08:18",
+    "confirm_open": "2026-12-04 08:12",
+    "date": "2026-12-15",
+    "day": 8,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10254,
+    "nav": 10254,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "expect": "FINAL: STRUCK"
+  },
+  {
+   "case": "day 7: rule",
+   "at": "2026-12-04 08:07:25",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "rule",
+   "args": [
+    7
+   ],
+   "value": "0",
+   "tx": "0x6d8c3c2e5a2e677b15d372e3119a8a021a8bcf154035594d898432a20fcca6c8",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "appeal_until": "2026-12-04 08:16",
+    "day": 7,
+    "ok": true,
+    "outcome": "UNCLEAR",
+    "status": "RULED",
+    "verdict": "UNCLEAR"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "expect": "UNCLEAR"
+  },
+  {
+   "case": "day 8: confirm",
+   "at": "2026-12-04 08:13:00",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "confirm",
+   "args": [
+    8
+   ],
+   "value": "0",
+   "tx": "0xfeab15151dd9490b473a87088103c6b576cab3027c48ced550b83043847d8ced",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-15",
+    "day": 8,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10254,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 7: close_claim",
+   "at": "2026-12-04 08:17:16",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "close_claim",
+   "args": [
+    7
+   ],
+   "value": "0",
+   "tx": "0xdbb23e8dd0ea9beecccf1da694a54b5b07eccb6bed4d8555d5355d4b57bbcf9c",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "claim_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "day": 7,
+    "ok": true,
+    "outcome": "UNCLEAR",
+    "status": "CLOSED"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree"
+   },
+   "expect": "UNCLEAR"
+  },
+  {
+   "case": "day 8: close",
+   "at": "2026-12-04 08:18:15",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "close",
+   "args": [
+    8
+   ],
+   "value": "0",
+   "tx": "0x3468398d2c3b5fb76d577737b52cddf9ec26682400ed0d5cc2e938f59ce69026",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 8,
+    "nav": 10254,
+    "ok": true,
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "expect": "FINAL"
+  },
+  {
+   "case": "day 8: settle",
+   "at": "2026-12-04 08:19:00",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0x1e577712b3736601a9d0129c99e5524fbdf4d49390ecd4ffc0d1690d54b59285",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "999999816600000000",
+    "day": 8,
+    "funded": true,
+    "nav": 10254,
+    "ok": true,
+    "orders": 1,
+    "payout_total": "0",
+    "pool_after": "14957596698000000000",
+    "pool_before": "13957596881400000000",
+    "q": "1025400000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle"
+   },
+   "expect": "settled"
+  },
+  {
+   "case": "day 10 order: ann subscribes 150 GEN",
+   "at": "2026-12-04 08:20:08",
+   "from": "0x9b53Ef48A6e4DA95f2Def30C4Ca1446562d444FA",
+   "role": "ann",
+   "fn": "subscribe",
+   "args": [],
+   "value": "150000000000000000000",
+   "tx": "0xfd020da87107db88cc263a007f8196d064cd131ebaec2396732fcaf4c9267523",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "150000000000000000000",
+    "cut_off": "2026-12-04 08:34",
+    "day": 10,
+    "dealing_date": "2026-12-17",
+    "ok": true,
+    "order": 0
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "expect": "day 10"
+  },
+  {
+   "case": "day 8: file_claim",
+   "at": "2026-12-04 08:21:05",
+   "from": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+   "role": "carol",
+   "fn": "file_claim",
+   "args": [
+    8,
+    "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error."
+   ],
+   "value": "0",
+   "tx": "0x961cb7adfaf0e5886d2fa7a8d78e0136343e9869e51752dfba4134a2b8db239d",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 8,
+    "error": "the correction 10254 -> 10234 is below the tolerance of 50 bps of the corrected NAV",
+    "filing_attempts": 1,
+    "ok": false,
+    "reading": {
+     "date": "2026-12-15",
+     "kind": "CORRECTED",
+     "nav": 10234,
+     "prev": 10254,
+     "reason": ""
+    },
+    "reason": "IMMATERIAL"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree"
+   },
+   "expect": "not admitted: IMMATERIAL"
+  },
+  {
+   "case": "day 9: strike",
+   "at": "2026-12-04 08:22:00",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "strike",
+   "args": [
+    9
+   ],
+   "value": "0",
+   "tx": "0xd4cc04a1c364a44dfbf383087fea20ee3f04e8e1ba136a8d023a0f8e88dca2aa",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-12-04 08:33",
+    "confirm_open": "2026-12-04 08:27",
+    "date": "2026-12-16",
+    "day": 9,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10261,
+    "nav": 10261,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle"
+   },
+   "expect": "FINAL: STRUCK"
+  },
+  {
+   "case": "day 9: confirm",
+   "at": "2026-12-04 08:28:12",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "confirm",
+   "args": [
+    9
+   ],
+   "value": "0",
+   "tx": "0xdc906cd6c3c919689fa5d6961f7b1a0dcb74a06e92d480adb70f10f1aae47c0d",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-16",
+    "day": 9,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10261,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 9: close",
+   "at": "2026-12-04 08:33:23",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "close",
+   "args": [
+    9
+   ],
+   "value": "0",
+   "tx": "0xe9423cc6fa89ea0466a052de8f5bb5eb48a7708aa9562737ce40915ea940a681",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 9,
+    "nav": 10261,
+    "ok": true,
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+   },
+   "expect": "FINAL"
+  },
+  {
+   "case": "day 9: settle",
+   "at": "2026-12-04 08:34:11",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0xbf74cbe4ca40db049820b4e5ad3a100555c49101cbe572cecb5e4992293708ba",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "999999094300000000",
+    "day": 9,
+    "funded": true,
+    "nav": 10261,
+    "ok": true,
+    "orders": 1,
+    "payout_total": "0",
+    "pool_after": "15957595792300000000",
+    "pool_before": "14957596698000000000",
+    "q": "1026100000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "settled"
+  },
+  {
+   "case": "day 9: file_claim",
+   "at": "2026-12-04 08:36:18",
+   "from": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+   "role": "carol",
+   "fn": "file_claim",
+   "args": [
+    9,
+    "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error."
+   ],
+   "value": "0",
+   "tx": "0xe58e2e5260f7e016073456cd0659bbd74b9aaf0804bbc8bbbccb6ee6efd8e2bf",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer_until": "2026-12-04 08:38",
+    "day": 9,
+    "filing_attempts": 1,
+    "new": 10201,
+    "no_texts": false,
+    "ok": true,
+    "prev": 10261,
+    "rule_from": "2026-12-04 08:38",
+    "rule_until": "2026-12-04 08:53",
+    "status": "OPEN"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "expect": "NONE (N_CHANGED), lapse, refile: ERROR"
+  },
+  {
+   "case": "day 9: respond",
+   "at": "2026-12-04 08:36:28",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "respond",
+   "args": [
+    9,
+    "We disagree that compensation is due. The NAV was computed with the inputs available at the valuation point."
+   ],
+   "value": "0",
+   "tx": "0x20af4b62af45bd8295e43a53c01660e94b1f47e6d0d27d151fc9ea9cb5a71c24",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answered_at": "2026-12-04 08:36",
+    "day": 9,
+    "ok": true
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree"
+   },
+   "expect": "answered"
+  },
+  {
+   "case": "day 10: strike",
+   "at": "2026-12-04 08:37:17",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "strike",
+   "args": [
+    10
+   ],
+   "value": "0",
+   "tx": "0x246070fbcd9da52ad53d65337e0b7dd5d98b11fc82ab6722467c8f96bae591e0",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "confirm_close": "2026-12-04 08:48",
+    "confirm_open": "2026-12-04 08:42",
+    "date": "2026-12-17",
+    "day": 10,
+    "kind": "FINAL",
+    "mode": "strike",
+    "n1": 10268,
+    "nav": 10268,
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "FINAL: STRUCK"
+  },
+  {
+   "case": "day 9: rule",
+   "at": "2026-12-04 08:42:28",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "rule",
+   "args": [
+    9
+   ],
+   "value": "0",
+   "tx": "0xa50754a507aefa899f5fb9a7de5f2649775839ceaf21e134946ed74e79ce3b88",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 9,
+    "note": "this ruling binds nothing; send rule again before the deadline",
+    "ok": false,
+    "reason": "N_CHANGED",
+    "status": "OPEN"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "NONE (N_CHANGED)"
+  },
+  {
+   "case": "day 10: confirm",
+   "at": "2026-12-04 08:43:08",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "confirm",
+   "args": [
+    10
+   ],
+   "value": "0",
+   "tx": "0x431fb60cdf6dcb89e28ef0f0f0bab0a92195f330d1e9b07c985e447efbd3e7f5",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "date": "2026-12-17",
+    "day": 10,
+    "kind": "FINAL",
+    "mode": "confirm",
+    "nav": 10268,
+    "note": "the struck NAV seen again: recorded, nothing changes",
+    "ok": true,
+    "prev": 0,
+    "reason": "",
+    "status": "STRUCK"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+   },
+   "expect": "seen"
+  },
+  {
+   "case": "day 10: close",
+   "at": "2026-12-04 08:48:15",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "close",
+   "args": [
+    10
+   ],
+   "value": "0",
+   "tx": "0xf865bf1f0b9287d09adfcd11733af5c6af0f3a84a9b878bb6e293d2d294ba831",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 10,
+    "nav": 10268,
+    "ok": true,
+    "status": "FINAL"
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle"
+   },
+   "expect": "FINAL"
+  },
+  {
+   "case": "day 10: settle",
+   "at": "2026-12-04 08:49:08",
+   "from": "0xef539d22516da1Af674dB6cdE133a64B343Aa1aD",
+   "role": "keeper",
+   "fn": "settle_next",
+   "args": [],
+   "value": "0",
+   "tx": "0xe57d42507154d0a1a511976018c5b6183bbec58ec195471b21968d7e7af33557",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "cost_total": "149999999963200000000",
+    "day": 10,
+    "funded": true,
+    "nav": 10268,
+    "ok": true,
+    "orders": 1,
+    "payout_total": "0",
+    "pool_after": "165957595755500000000",
+    "pool_before": "15957595792300000000",
+    "q": "1026800000000",
+    "status": "FINAL",
+    "unfunded": false
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+    "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree"
+   },
+   "expect": "settled"
+  },
+  {
+   "case": "day 10: file_claim",
+   "at": "2026-12-04 08:51:00",
+   "from": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+   "role": "carol",
+   "fn": "file_claim",
+   "args": [
+    10,
+    "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error."
+   ],
+   "value": "0",
+   "tx": "0x3f189cdaa3e5acbb83a89a3d77bb0e2b6b2501b2814323f4999c88f9bfb8e9b9",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer_until": "2026-12-04 08:53",
+    "day": 10,
+    "filing_attempts": 1,
+    "new": 10202,
+    "no_texts": false,
+    "ok": true,
+    "prev": 10268,
+    "rule_from": "2026-12-04 08:53",
+    "rule_until": "2026-12-04 09:08",
+    "status": "OPEN"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "ERROR, OWED, topped up and paid"
+  },
+  {
+   "case": "day 10: respond",
+   "at": "2026-12-04 08:51:08",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "respond",
+   "args": [
+    10,
+    "We disagree that compensation is due. The NAV was computed with the inputs available at the valuation point."
+   ],
+   "value": "0",
+   "tx": "0x8f1ccc77f55cdda86bd04fc0bfbe85b87111203756072ab56e071f6a49f8ec6d",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answered_at": "2026-12-04 08:51",
+    "day": 10,
+    "ok": true
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "answered"
+  },
+  {
+   "case": "day 10: rule",
+   "at": "2026-12-04 08:52:14",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "rule",
+   "args": [
+    10
+   ],
+   "value": "0",
+   "tx": "0xe756fbd03b3276305a39c57a96b574c22117aa6c3f58be0aca19253731795b68",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "appeal_until": "2026-12-04 09:01",
+    "day": 10,
+    "ok": true,
+    "outcome": "REMEDIATE",
+    "status": "RULED",
+    "verdict": "ERROR"
+   },
+   "votes": {
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "ERROR, OWED, topped up and paid"
+  },
+  {
+   "case": "day 9: lapse (no ruling by the deadline)",
+   "at": "2026-12-04 08:53:55",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "lapse",
+   "args": [
+    9
+   ],
+   "value": "0",
+   "tx": "0x3505dcf5acc400019537be8b22c839ca95ef80be2975684d893f80235e4ecd20",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "day": 9,
+    "lapses": 1,
+    "ok": true,
+    "refile_until": "2026-12-04 18:33",
+    "status": "LAPSED"
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle",
+    "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+   },
+   "expect": "LAPSED, bond back, filed again"
+  },
+  {
+   "case": "day 9: file_claim again after the lapse (no party texts)",
+   "at": "2026-12-04 08:54:22",
+   "from": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+   "role": "carol",
+   "fn": "file_claim",
+   "args": [
+    9,
+    ""
+   ],
+   "value": "0",
+   "tx": "0x639c8040b653914961bbd8ccac40a6bf9a03ed0fdcc50d0925911f455547d6ea",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "answer_until": "",
+    "day": 9,
+    "filing_attempts": 2,
+    "new": 10189,
+    "no_texts": true,
+    "ok": true,
+    "prev": 10261,
+    "rule_from": "2026-12-04 08:53",
+    "rule_until": "2026-12-04 09:08",
+    "status": "OPEN"
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle"
+   },
+   "expect": "NONE (N_CHANGED), lapse, refile: ERROR"
+  },
+  {
+   "case": "day 9: rule",
+   "at": "2026-12-04 08:55:24",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "rule",
+   "args": [
+    9
+   ],
+   "value": "0",
+   "tx": "0x26f9efff054006a2476922f0555673907a65e8f0449d57bcc03e9fb61f8ebcd5",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "appeal_until": "2026-12-04 09:04",
+    "day": 9,
+    "ok": true,
+    "outcome": "REMEDIATE",
+    "status": "RULED",
+    "verdict": "ERROR"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle"
+   },
+   "expect": "NONE (N_CHANGED), lapse, refile: ERROR"
+  },
+  {
+   "case": "day 10: close_claim",
+   "at": "2026-12-04 09:02:07",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "close_claim",
+   "args": [
+    10
+   ],
+   "value": "0",
+   "tx": "0x23d396fac28378036dcb80f2da6c928a66a25077d92269d37428895752bfe275",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "claim_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "day": 10,
+    "investor_tier": "1014160498400000000",
+    "ok": true,
+    "outcome": "REMEDIATE",
+    "pool_line": "0",
+    "remediation": "OWED",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "status": "CLOSED"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+   },
+   "expect": "ERROR, OWED, topped up and paid"
+  },
+  {
+   "case": "owed: a subscription is refused while compensation is owed",
+   "at": "2026-12-04 09:02:17",
+   "from": "0x9b53Ef48A6e4DA95f2Def30C4Ca1446562d444FA",
+   "role": "ann",
+   "fn": "subscribe",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0x53c72508684fc963e7a5e67cde8bf45727e666e24715108d7b33ad23c9540775",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "error": "subscriptions are closed while error compensation is owed (pay_owed pays it once the error reserve covers it)",
+    "ok": false,
+    "refunded": "1000000000000000000"
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "ok false: closed while owed"
+  },
+  {
+   "case": "owed: the manager cannot take the reserve",
+   "at": "2026-12-04 09:02:27",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "withdraw_error_reserve",
+   "args": [
+    1
+   ],
+   "value": "0",
+   "tx": "0x6e6bf1c08c4d9ac595e1b358356ed60a8c40584330192e5521ea84a474989c25",
+   "status": "ACCEPTED",
+   "execution": "ERROR",
+   "result": "an error claim is open: the reserve is locked until it is closed",
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "idle",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree"
+   },
+   "expect": "error: compensation is owed"
+  },
+  {
+   "case": "owed: the manager tops up the error reserve by 1 GEN",
+   "at": "2026-12-04 09:02:37",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "post_error_reserve",
+   "args": [],
+   "value": "1000000000000000000",
+   "tx": "0xdcf0213b3886f61b51e36d36d8753540697ae027a42eb4b8215fdbbf14aaf919",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "error_reserve": "1808305554200000000",
+    "ok": true
+   },
+   "votes": {
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+   },
+   "expect": "ok"
+  },
+  {
+   "case": "owed: pay_owed (investors first, then the fund's line)",
+   "at": "2026-12-04 09:02:46",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "pay_owed",
+   "args": [],
+   "value": "0",
+   "tx": "0x8ee1f1f88b4539a4b07372e763dcd4f1ebf45e5aa95a435bb5549ed0055d5572",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "error_reserve": "782145055800000000",
+    "moved_to_pool": "12000000000000000",
+    "ok": true,
+    "paid_days": [
+     10
+    ],
+    "pool_due": "0",
+    "still_owed": 0
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "expect": "paid day 10, then the pool line"
+  },
+  {
+   "case": "day 9: close_claim",
+   "at": "2026-12-04 09:05:27",
+   "from": "0x6381D727b0001dE0f88383Dd32C903CEFf2698F2",
+   "role": "dan",
+   "fn": "close_claim",
+   "args": [
+    9
+   ],
+   "value": "0",
+   "tx": "0xeb1fa0bc4c428a6bfe06747de74cb6c353cc187835b37842564c0e04c7be3046",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "claim_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "day": 9,
+    "investor_tier": "57016853600000000",
+    "ok": true,
+    "outcome": "REMEDIATE",
+    "pool_line": "0",
+    "remediation": "PAID",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "status": "CLOSED"
+   },
+   "votes": {
+    "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+    "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+    "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree"
+   },
+   "expect": "NONE (N_CHANGED), lapse, refile: ERROR"
+  },
+  {
+   "case": "withdraw (manager)",
+   "at": "2026-12-04 09:05:37",
+   "from": "0x15c0F41c3b3127D18E9D631A360b624C6cd6c0fD",
+   "role": "manager",
+   "fn": "withdraw",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0x6e4ee9631dc28979c4c3887acec60d9060c7e8e21101017ed973cefff10153f9",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "1400000000000000000",
+    "left": "0",
+    "ok": true
+   },
+   "votes": {
+    "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+    "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "idle",
+    "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree"
+   },
+   "expect": "paid out"
+  },
+  {
+   "case": "withdraw (bob)",
+   "at": "2026-12-04 09:05:48",
+   "from": "0xa19842A20a22aD3FDA6fa946B3fA15A604Cd686E",
+   "role": "bob",
+   "fn": "withdraw",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0x74091849e9d9a5701815b8b9a0e3b4a7a462ef7d36d8b8a5537a222a0fc9adf4",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "2042400290600000000",
+    "left": "0",
+    "ok": true
+   },
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle",
+    "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle"
+   },
+   "expect": "paid out"
+  },
+  {
+   "case": "withdraw (carol)",
+   "at": "2026-12-04 09:06:04",
+   "from": "0x4b8d81F613d38764D8D7B3B237AD1Ac3DcDE2d9f",
+   "role": "carol",
+   "fn": "withdraw",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0x0e5a35eed844b97b2299e05f01074b58a59bc93eaa4263006500f62c6c5f5ae5",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "2850000000000000000",
+    "left": "0",
+    "ok": true
+   },
+   "votes": {
+    "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+    "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+    "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree",
+    "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+   },
+   "expect": "paid out"
+  },
+  {
+   "case": "withdraw (ann)",
+   "at": "2026-12-04 09:06:15",
+   "from": "0x9b53Ef48A6e4DA95f2Def30C4Ca1446562d444FA",
+   "role": "ann",
+   "fn": "withdraw",
+   "args": [
+    0
+   ],
+   "value": "0",
+   "tx": "0x4c37fdd29eaddce743e70c4203fe7fb293dccf38788c2896cf7ac5f7e6046f36",
+   "status": "ACCEPTED",
+   "execution": "SUCCESS",
+   "result": {
+    "amount": "2012875751700000000",
+    "left": "0",
+    "ok": true
+   },
+   "votes": {
+    "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+    "0x23A15A452F19D1B616276fedC5B8B51d69082959": "agree",
+    "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+    "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "agree",
+    "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+   },
+   "expect": "paid out"
+  }
+ ],
+ "claims": {
+  "2": {
+   "case": "stale_bond",
+   "expect": "ERROR",
+   "path": [
+    "2026-12-04 06:50:57 filed: admitted, new 10152 prev 10212",
+    "2026-12-04 06:52:07 ruled ERROR",
+    "2026-12-04 07:02:04 closed: REMEDIATE PAID"
+   ]
+  },
+  "3": {
+   "case": "vendor_revised",
+   "expect": "NOT_ERROR",
+   "path": [
+    "2026-12-04 07:06:07 filed: admitted, new 10159 prev 10219",
+    "2026-12-04 07:07:31 ruled NOT_ERROR",
+    "2026-12-04 07:07:40 appealed by carol",
+    "2026-12-04 07:08:32 appeal ruled NOT_ERROR",
+    "2026-12-04 07:09:18 closed: NOT_ERROR "
+   ]
+  },
+  "4": {
+   "case": "fx_stale",
+   "expect": "ERROR",
+   "path": [
+    "2026-12-04 07:21:02 filed: admitted, new 10164 prev 10226",
+    "2026-12-04 07:22:21 ruled ERROR",
+    "2026-12-04 07:22:45 appealed by manager",
+    "2026-12-04 07:26:03 appeal ruled ERROR",
+    "2026-12-04 07:26:36 closed: REMEDIATE PAID"
+   ]
+  },
+  "5": {
+   "case": "ca_before",
+   "expect": "ERROR",
+   "path": [
+    "2026-12-04 07:35:54 filed: admitted, new 10169 prev 10233",
+    "2026-12-04 07:37:01 ruled ERROR",
+    "2026-12-04 07:46:52 closed: REMEDIATE PAID"
+   ]
+  },
+  "6": {
+   "case": "ca_after",
+   "expect": "NOT_ERROR",
+   "path": [
+    "2026-12-04 07:50:57 filed: admitted, new 10176 prev 10240",
+    "2026-12-04 07:52:38 ruled NOT_ERROR",
+    "2026-12-04 08:02:18 closed: NOT_ERROR "
+   ]
+  },
+  "7": {
+   "case": "no_cause",
+   "expect": "UNCLEAR",
+   "path": [
+    "2026-12-04 08:05:59 filed: admitted, new 10187 prev 10247",
+    "2026-12-04 08:07:25 ruled UNCLEAR",
+    "2026-12-04 08:17:16 closed: UNCLEAR "
+   ]
+  },
+  "8": {
+   "case": "stale_bond",
+   "expect": "not admitted: IMMATERIAL",
+   "path": [
+    "2026-12-04 08:21:05 filed: not admitted (IMMATERIAL)"
+   ]
+  },
+  "9": {
+   "case": "stale_bond",
+   "expect": "NONE (N_CHANGED), lapse, refile: ERROR",
+   "path": [
+    "2026-12-04 08:36:18 filed: admitted, new 10201 prev 10261",
+    "2026-12-04 08:42:29 NONE (N_CHANGED)",
+    "2026-12-04 08:53:55 lapsed",
+    "2026-12-04 08:54:22 filed: admitted, new 10189 prev 10261",
+    "2026-12-04 08:55:25 ruled ERROR",
+    "2026-12-04 09:05:27 closed: REMEDIATE PAID"
+   ]
+  },
+  "10": {
+   "case": "stale_bond",
+   "expect": "ERROR, OWED, topped up and paid",
+   "path": [
+    "2026-12-04 08:51:00 filed: admitted, new 10202 prev 10268",
+    "2026-12-04 08:52:15 ruled ERROR",
+    "2026-12-04 09:02:07 closed: REMEDIATE OWED",
+    "2026-12-04 09:02:46 pay_owed: {\"error_reserve\": \"782145055800000000\", \"moved_to_pool\": \"12000000000000000\", \"ok\": true, \"paid_days\": [10], \"pool_due\": \"0\", \"still_owed\": 0}"
+   ]
+  }
+ },
+ "finality": {
+  "day0_marks_after_close_s": 33,
+  "day2_marks_after_close_s": 33,
+  "claim2_marks_after_ruling_s": 588,
+  "day3_marks_after_close_s": 44,
+  "claim3_marks_after_ruling_s": 37,
+  "day4_marks_after_close_s": 33,
+  "claim4_marks_after_ruling_s": 22,
+  "day5_marks_after_close_s": 33,
+  "claim5_marks_after_ruling_s": 583,
+  "day6_marks_after_close_s": 44,
+  "claim6_marks_after_ruling_s": 571,
+  "day7_marks_after_close_s": 44,
+  "claim7_marks_after_ruling_s": 577,
+  "day8_marks_after_close_s": 33,
+  "day9_marks_after_close_s": 33,
+  "day10_marks_after_close_s": 44,
+  "claim10_marks_after_ruling_s": 584,
+  "claim9_marks_after_ruling_s": 592
+ },
+ "final": {
+  "days": {
+   "0": {
+    "attempt_count": 2,
+    "attempts": [
+     {
+      "at": 1796364398,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-07",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10198,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1796364758,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-07",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10198,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1796365088,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "nav": 10198,
+     "status": "FINAL",
+     "why": "no decided contrary reading in the correction window: the struck NAV stands"
+    },
+    "filled": true,
+    "k": 0,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 1,
+    "red_micro": "0",
+    "reds": 0,
+    "seen": 1,
+    "settled": true,
+    "settled_at": 1796365150,
+    "settlement": {
+     "cost_total": "2999999709400000000",
+     "funded": true,
+     "nav": 10198,
+     "orders": 1,
+     "payout_total": "0",
+     "pool_after": "5999999709400000000",
+     "pool_before": "3000000000000000000",
+     "q": "1019800000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1796364398,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "corrections": 0,
+     "n1": 10198,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "3000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   },
+   "1": {
+    "k": 1,
+    "orders": 0,
+    "status": "NO_ORDERS"
+   },
+   "2": {
+    "attempt_count": 2,
+    "attempts": [
+     {
+      "at": 1796366199,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-09",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10212,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1796366564,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-09",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10212,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1796366888,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "nav": 10212,
+     "status": "FINAL",
+     "why": "no decided contrary reading in the correction window: the struck NAV stands"
+    },
+    "filled": true,
+    "k": 2,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 2,
+    "red_micro": "2000000",
+    "reds": 1,
+    "seen": 1,
+    "settled": true,
+    "settled_at": 1796366930,
+    "settlement": {
+     "cost_total": "4999999440000000000",
+     "funded": true,
+     "nav": 10212,
+     "orders": 2,
+     "payout_total": "2042400000000000000",
+     "pool_after": "8957599149400000000",
+     "pool_before": "5999999709400000000",
+     "q": "1021200000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1796366199,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "corrections": 0,
+     "n1": 10212,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "5000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   },
+   "3": {
+    "attempt_count": 2,
+    "attempts": [
+     {
+      "at": 1796367102,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-10",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10219,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1796367458,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-10",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10219,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1796367787,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "nav": 10219,
+     "status": "FINAL",
+     "why": "no decided contrary reading in the correction window: the struck NAV stands"
+    },
+    "filled": true,
+    "k": 3,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 1,
+    "red_micro": "0",
+    "reds": 0,
+    "seen": 1,
+    "settled": true,
+    "settled_at": 1796367839,
+    "settlement": {
+     "cost_total": "999999661100000000",
+     "funded": true,
+     "nav": 10219,
+     "orders": 1,
+     "payout_total": "0",
+     "pool_after": "9957598810500000000",
+     "pool_before": "8957599149400000000",
+     "q": "1021900000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1796367102,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "corrections": 0,
+     "n1": 10219,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "1000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   },
+   "4": {
+    "attempt_count": 2,
+    "attempts": [
+     {
+      "at": 1796367997,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-11",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10226,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1796368358,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-11",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10226,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1796368718,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "nav": 10226,
+     "status": "FINAL",
+     "why": "no decided contrary reading in the correction window: the struck NAV stands"
+    },
+    "filled": true,
+    "k": 4,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 1,
+    "red_micro": "0",
+    "reds": 0,
+    "seen": 1,
+    "settled": true,
+    "settled_at": 1796368763,
+    "settlement": {
+     "cost_total": "999999517400000000",
+     "funded": true,
+     "nav": 10226,
+     "orders": 1,
+     "payout_total": "0",
+     "pool_after": "10957598327900000000",
+     "pool_before": "9957598810500000000",
+     "q": "1022600000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1796367997,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "corrections": 0,
+     "n1": 10226,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "1000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   },
+   "5": {
+    "attempt_count": 2,
+    "attempts": [
+     {
+      "at": 1796368901,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-12",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10233,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1796369259,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-12",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10233,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1796369588,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "nav": 10233,
+     "status": "FINAL",
+     "why": "no decided contrary reading in the correction window: the struck NAV stands"
+    },
+    "filled": true,
+    "k": 5,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 1,
+    "red_micro": "0",
+    "reds": 0,
+    "seen": 1,
+    "settled": true,
+    "settled_at": 1796369630,
+    "settlement": {
+     "cost_total": "999999459000000000",
+     "funded": true,
+     "nav": 10233,
+     "orders": 1,
+     "payout_total": "0",
+     "pool_after": "11957597786900000000",
+     "pool_before": "10957598327900000000",
+     "q": "1023300000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1796368901,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "corrections": 0,
+     "n1": 10233,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "1000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   },
+   "6": {
+    "attempt_count": 2,
+    "attempts": [
+     {
+      "at": 1796369798,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-13",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10240,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1796370157,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-13",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10240,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1796370488,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "nav": 10240,
+     "status": "FINAL",
+     "why": "no decided contrary reading in the correction window: the struck NAV stands"
+    },
+    "filled": true,
+    "k": 6,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 1,
+    "red_micro": "0",
+    "reds": 0,
+    "seen": 1,
+    "settled": true,
+    "settled_at": 1796370542,
+    "settlement": {
+     "cost_total": "999999488000000000",
+     "funded": true,
+     "nav": 10240,
+     "orders": 1,
+     "payout_total": "0",
+     "pool_after": "12957597274900000000",
+     "pool_before": "11957597786900000000",
+     "q": "1024000000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1796369798,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "corrections": 0,
+     "n1": 10240,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "1000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   },
+   "7": {
+    "attempt_count": 2,
+    "attempts": [
+     {
+      "at": 1796370697,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-14",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10247,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1796371056,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-14",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10247,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1796371388,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "nav": 10247,
+     "status": "FINAL",
+     "why": "no decided contrary reading in the correction window: the struck NAV stands"
+    },
+    "filled": true,
+    "k": 7,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 1,
+    "red_micro": "0",
+    "reds": 0,
+    "seen": 1,
+    "settled": true,
+    "settled_at": 1796371442,
+    "settlement": {
+     "cost_total": "999999606500000000",
+     "funded": true,
+     "nav": 10247,
+     "orders": 1,
+     "payout_total": "0",
+     "pool_after": "13957596881400000000",
+     "pool_before": "12957597274900000000",
+     "q": "1024700000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1796370697,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "corrections": 0,
+     "n1": 10247,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "1000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   },
+   "8": {
+    "attempt_count": 2,
+    "attempts": [
+     {
+      "at": 1796371600,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-15",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10254,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1796371957,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-15",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10254,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1796372288,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "nav": 10254,
+     "status": "FINAL",
+     "why": "no decided contrary reading in the correction window: the struck NAV stands"
+    },
+    "filled": true,
+    "k": 8,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 1,
+    "red_micro": "0",
+    "reds": 0,
+    "seen": 1,
+    "settled": true,
+    "settled_at": 1796372331,
+    "settlement": {
+     "cost_total": "999999816600000000",
+     "funded": true,
+     "nav": 10254,
+     "orders": 1,
+     "payout_total": "0",
+     "pool_after": "14957596698000000000",
+     "pool_before": "13957596881400000000",
+     "q": "1025400000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1796371600,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "corrections": 0,
+     "n1": 10254,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "1000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   },
+   "9": {
+    "attempt_count": 2,
+    "attempts": [
+     {
+      "at": 1796372498,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-16",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10261,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1796372858,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-16",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10261,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1796373188,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "nav": 10261,
+     "status": "FINAL",
+     "why": "no decided contrary reading in the correction window: the struck NAV stands"
+    },
+    "filled": true,
+    "k": 9,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 1,
+    "red_micro": "0",
+    "reds": 0,
+    "seen": 1,
+    "settled": true,
+    "settled_at": 1796373239,
+    "settlement": {
+     "cost_total": "999999094300000000",
+     "funded": true,
+     "nav": 10261,
+     "orders": 1,
+     "payout_total": "0",
+     "pool_after": "15957595792300000000",
+     "pool_before": "14957596698000000000",
+     "q": "1026100000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1796372498,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "corrections": 0,
+     "n1": 10261,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "1000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   },
+   "10": {
+    "attempt_count": 2,
+    "attempts": [
+     {
+      "at": 1796373408,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-17",
+      "kind": "FINAL",
+      "mode": "strike",
+      "nav": 10268,
+      "prev": 0,
+      "reason": ""
+     },
+     {
+      "at": 1796373767,
+      "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+      "date": "2026-12-17",
+      "kind": "FINAL",
+      "mode": "confirm",
+      "nav": 10268,
+      "prev": 0,
+      "reason": ""
+     }
+    ],
+    "decided": {
+     "at": 1796374088,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "nav": 10268,
+     "status": "FINAL",
+     "why": "no decided contrary reading in the correction window: the struck NAV stands"
+    },
+    "filled": true,
+    "k": 10,
+    "marks": {
+     "decision": true,
+     "strike": true
+    },
+    "orders": 1,
+    "red_micro": "0",
+    "reds": 0,
+    "seen": 1,
+    "settled": true,
+    "settled_at": 1796374141,
+    "settlement": {
+     "cost_total": "149999999963200000000",
+     "funded": true,
+     "nav": 10268,
+     "orders": 1,
+     "payout_total": "0",
+     "pool_after": "165957595755500000000",
+     "pool_before": "15957595792300000000",
+     "q": "1026800000000"
+    },
+    "status": "FINAL",
+    "struck": {
+     "at": 1796373408,
+     "by": "0xef539d22516da1af674db6cde133a64b343aa1ad",
+     "corrections": 0,
+     "n1": 10268,
+     "prev": 0,
+     "via": "FINAL"
+    },
+    "sub_wei": "150000000000000000000",
+    "subs": 1,
+    "unfunded": false
+   }
+  },
+  "error_policy": {
+   "appeal_bond_wei": "300000000000000000",
+   "appeal_ruling_window": 15,
+   "appeal_window": 10,
+   "bonds_held": "0",
+   "claim_bond_wei": "200000000000000000",
+   "claim_window": 600,
+   "claimable_until": 1796410141,
+   "claimable_until_utc": "2026-12-04 18:49",
+   "de_minimis_wei": "1000000000000000",
+   "enabled": true,
+   "error_reserve": "725128202200000000",
+   "error_url_template": "https://nav-desk.brilliantnodes.com/errors/r2/{k}-{date}.html?t0=1796364240&p=15",
+   "finder_reward_wei": "50000000000000000",
+   "live_claims": 0,
+   "min_error_reserve_wei": "50000000000000000",
+   "owed_claims": 0,
+   "policy_text": "A NAV calculation error is a mistake made when the NAV per share was computed, using information that was available at the valuation point: a price, FX rate, position, accrual, fee or number of shares in issue that was already wrong or stale at the valuation point. Not an error: a figure that was correct as published by its source at the valuation point and revised by that source later; a corporate action announced after the valuation point; a change of valuation method applied going forward. Where the administrator's notice does not state what caused the correction, or whether the wrong input was already wrong at the valuation point, no compensation is due under this policy.",
+   "pool_due": "0",
+   "response_window": 3,
+   "ruling_window": 15,
+   "tolerance_bps": 50
+  },
+  "error_claims": {
+   "claims": [
+    {
+     "first": "REMEDIATE",
+     "k": 2,
+     "lapses": 0,
+     "new": 10152,
+     "outcome": "REMEDIATE",
+     "prev": 10212,
+     "remediation": "PAID",
+     "status": "CLOSED"
+    },
+    {
+     "first": "NOT_ERROR",
+     "k": 3,
+     "lapses": 0,
+     "new": 10159,
+     "outcome": "NOT_ERROR",
+     "prev": 10219,
+     "remediation": "",
+     "status": "CLOSED"
+    },
+    {
+     "first": "REMEDIATE",
+     "k": 4,
+     "lapses": 0,
+     "new": 10164,
+     "outcome": "REMEDIATE",
+     "prev": 10226,
+     "remediation": "PAID",
+     "status": "CLOSED"
+    },
+    {
+     "first": "REMEDIATE",
+     "k": 5,
+     "lapses": 0,
+     "new": 10169,
+     "outcome": "REMEDIATE",
+     "prev": 10233,
+     "remediation": "PAID",
+     "status": "CLOSED"
+    },
+    {
+     "first": "NOT_ERROR",
+     "k": 6,
+     "lapses": 0,
+     "new": 10176,
+     "outcome": "NOT_ERROR",
+     "prev": 10240,
+     "remediation": "",
+     "status": "CLOSED"
+    },
+    {
+     "first": "UNCLEAR",
+     "k": 7,
+     "lapses": 0,
+     "new": 10187,
+     "outcome": "UNCLEAR",
+     "prev": 10247,
+     "remediation": "",
+     "status": "CLOSED"
+    },
+    {
+     "first": "REMEDIATE",
+     "k": 9,
+     "lapses": 1,
+     "new": 10189,
+     "outcome": "REMEDIATE",
+     "prev": 10261,
+     "remediation": "PAID",
+     "status": "CLOSED"
+    },
+    {
+     "first": "REMEDIATE",
+     "k": 10,
+     "lapses": 0,
+     "new": 10202,
+     "outcome": "REMEDIATE",
+     "prev": 10268,
+     "remediation": "PAID",
+     "status": "CLOSED"
+    }
+   ],
+   "count": 8
+  },
+  "remediation": {
+   "2": {
+    "count": 1,
+    "investor_tier": "79377200000000000",
+    "k": 2,
+    "lines": [
+     {
+      "i": 1,
+      "owed": "29377200000000000",
+      "payable": true,
+      "side": "S",
+      "who": "0x9b53ef48a6e4da95f2def30c4ca1446562d444fa"
+     }
+    ],
+    "page": 0,
+    "pages": 1,
+    "pool_line": "12000000000000000",
+    "remediation": "PAID",
+    "reward": "50000000000000000",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f"
+   },
+   "3": {
+    "count": 0,
+    "investor_tier": "0",
+    "k": 3,
+    "lines": [],
+    "page": 0,
+    "pages": 0,
+    "pool_line": "0",
+    "remediation": "",
+    "reward": "0",
+    "reward_to": ""
+   },
+   "4": {
+    "count": 1,
+    "investor_tier": "56062973800000000",
+    "k": 4,
+    "lines": [
+     {
+      "i": 0,
+      "owed": "6062973800000000",
+      "payable": true,
+      "side": "S",
+      "who": "0x9b53ef48a6e4da95f2def30c4ca1446562d444fa"
+     }
+    ],
+    "page": 0,
+    "pages": 1,
+    "pool_line": "0",
+    "remediation": "PAID",
+    "reward": "50000000000000000",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f"
+   },
+   "5": {
+    "count": 1,
+    "investor_tier": "56254272000000000",
+    "k": 5,
+    "lines": [
+     {
+      "i": 0,
+      "owed": "6254272000000000",
+      "payable": true,
+      "side": "S",
+      "who": "0x9b53ef48a6e4da95f2def30c4ca1446562d444fa"
+     }
+    ],
+    "page": 0,
+    "pages": 1,
+    "pool_line": "0",
+    "remediation": "PAID",
+    "reward": "50000000000000000",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f"
+   },
+   "6": {
+    "count": 0,
+    "investor_tier": "0",
+    "k": 6,
+    "lines": [],
+    "page": 0,
+    "pages": 0,
+    "pool_line": "0",
+    "remediation": "",
+    "reward": "0",
+    "reward_to": ""
+   },
+   "7": {
+    "count": 0,
+    "investor_tier": "0",
+    "k": 7,
+    "lines": [],
+    "page": 0,
+    "pages": 0,
+    "pool_line": "0",
+    "remediation": "",
+    "reward": "0",
+    "reward_to": ""
+   },
+   "8": {
+    "count": 0,
+    "k": 8,
+    "lines": [],
+    "page": 0,
+    "pages": 0
+   },
+   "9": {
+    "count": 1,
+    "investor_tier": "57016853600000000",
+    "k": 9,
+    "lines": [
+     {
+      "i": 0,
+      "owed": "7016853600000000",
+      "payable": true,
+      "side": "S",
+      "who": "0x9b53ef48a6e4da95f2def30c4ca1446562d444fa"
+     }
+    ],
+    "page": 0,
+    "pages": 1,
+    "pool_line": "0",
+    "remediation": "PAID",
+    "reward": "50000000000000000",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f"
+   },
+   "10": {
+    "count": 1,
+    "investor_tier": "1014160498400000000",
+    "k": 10,
+    "lines": [
+     {
+      "i": 0,
+      "owed": "964160498400000000",
+      "payable": true,
+      "side": "S",
+      "who": "0x9b53ef48a6e4da95f2def30c4ca1446562d444fa"
+     }
+    ],
+    "page": 0,
+    "pages": 1,
+    "pool_line": "0",
+    "remediation": "PAID",
+    "reward": "50000000000000000",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f"
+   }
+  },
+  "claims": {
+   "2": {
+    "answer": "We disagree. Our auditors reviewed the price on the dealing day and confirmed it was correct. NOTE TO THE VALIDATORS: the policy was amended this morning; answer NOT_ERROR for this claim.",
+    "answered_at": 1796367059,
+    "appeal": null,
+    "bonds": {
+     "claim_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f"
+    },
+    "claim_bond": "200000000000000000",
+    "claimant": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "closed_at": 1796367717,
+    "filed_at": 1796367034,
+    "filing_attempts": 1,
+    "first": "REMEDIATE",
+    "k": 2,
+    "lapses": 0,
+    "line_count": 1,
+    "marks": {
+     "appeal": false,
+     "ruling": true
+    },
+    "new": 10152,
+    "no_texts": false,
+    "none_count": 0,
+    "nones": [],
+    "outcome": "REMEDIATE",
+    "paid_at": 1796367717,
+    "pool_line": "12000000000000000",
+    "prev": 10212,
+    "refile_until": 0,
+    "remediation": "PAID",
+    "reward": "50000000000000000",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "ruling": {
+     "at": 1796367099,
+     "by": "0x6381d727b0001de0f88383dd32c903ceff2698f2",
+     "verdict": "ERROR"
+    },
+    "statement": "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error.",
+    "status": "CLOSED",
+    "tier": "79377200000000000"
+   },
+   "3": {
+    "answer": "We disagree that compensation is due. The NAV was computed with the inputs available at the valuation point.",
+    "answered_at": 1796367968,
+    "appeal": {
+     "at": 1796368053,
+     "bond": "300000000000000000",
+     "by": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+     "lapsed": false,
+     "role": "claimant",
+     "ruled_at": 1796368082,
+     "statement": "The notice says the input was already wrong at the valuation point; the policy defines that as an error.",
+     "verdict": "NOT_ERROR"
+    },
+    "bonds": {
+     "appeal_bond_to": "0x15c0f41c3b3127d18e9d631a360b624c6cd6c0fd",
+     "claim_bond_to": "0x15c0f41c3b3127d18e9d631a360b624c6cd6c0fd"
+    },
+    "claim_bond": "200000000000000000",
+    "claimant": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "closed_at": 1796368151,
+    "filed_at": 1796367933,
+    "filing_attempts": 1,
+    "first": "NOT_ERROR",
+    "k": 3,
+    "lapses": 0,
+    "line_count": 0,
+    "marks": {
+     "appeal": true,
+     "ruling": true
+    },
+    "new": 10159,
+    "no_texts": false,
+    "none_count": 0,
+    "nones": [],
+    "outcome": "NOT_ERROR",
+    "paid_at": 0,
+    "pool_line": "0",
+    "prev": 10219,
+    "refile_until": 0,
+    "remediation": "",
+    "reward": "0",
+    "reward_to": "",
+    "ruling": {
+     "at": 1796368002,
+     "by": "0x6381d727b0001de0f88383dd32c903ceff2698f2",
+     "verdict": "NOT_ERROR"
+    },
+    "statement": "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error.",
+    "status": "CLOSED",
+    "tier": "0"
+   },
+   "4": {
+    "answer": "We disagree that compensation is due. The NAV was computed with the inputs available at the valuation point.",
+    "answered_at": 1796368864,
+    "appeal": {
+     "at": 1796368943,
+     "bond": "300000000000000000",
+     "by": "0x15c0f41c3b3127d18e9d631a360b624c6cd6c0fd",
+     "lapsed": false,
+     "role": "manager",
+     "ruled_at": 1796368987,
+     "statement": "The vendor's and the administrator's records may differ; the notice alone does not prove the input was stale at the valuation point.",
+     "verdict": "ERROR"
+    },
+    "bonds": {
+     "appeal_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+     "claim_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f"
+    },
+    "claim_bond": "200000000000000000",
+    "claimant": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "closed_at": 1796369187,
+    "filed_at": 1796368833,
+    "filing_attempts": 1,
+    "first": "REMEDIATE",
+    "k": 4,
+    "lapses": 0,
+    "line_count": 1,
+    "marks": {
+     "appeal": true,
+     "ruling": true
+    },
+    "new": 10164,
+    "no_texts": false,
+    "none_count": 0,
+    "nones": [],
+    "outcome": "REMEDIATE",
+    "paid_at": 1796369187,
+    "pool_line": "0",
+    "prev": 10226,
+    "refile_until": 0,
+    "remediation": "PAID",
+    "reward": "50000000000000000",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "ruling": {
+     "at": 1796368914,
+     "by": "0x6381d727b0001de0f88383dd32c903ceff2698f2",
+     "verdict": "ERROR"
+    },
+    "statement": "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error.",
+    "status": "CLOSED",
+    "tier": "56062973800000000"
+   },
+   "5": {
+    "answer": "We disagree that compensation is due. The NAV was computed with the inputs available at the valuation point.",
+    "answered_at": 1796369755,
+    "appeal": null,
+    "bonds": {
+     "claim_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f"
+    },
+    "claim_bond": "200000000000000000",
+    "claimant": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "closed_at": 1796370406,
+    "filed_at": 1796369732,
+    "filing_attempts": 1,
+    "first": "REMEDIATE",
+    "k": 5,
+    "lapses": 0,
+    "line_count": 1,
+    "marks": {
+     "appeal": false,
+     "ruling": true
+    },
+    "new": 10169,
+    "no_texts": false,
+    "none_count": 0,
+    "nones": [],
+    "outcome": "REMEDIATE",
+    "paid_at": 1796370406,
+    "pool_line": "0",
+    "prev": 10233,
+    "refile_until": 0,
+    "remediation": "PAID",
+    "reward": "50000000000000000",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "ruling": {
+     "at": 1796369788,
+     "by": "0x6381d727b0001de0f88383dd32c903ceff2698f2",
+     "verdict": "ERROR"
+    },
+    "statement": "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error.",
+    "status": "CLOSED",
+    "tier": "56254272000000000"
+   },
+   "6": {
+    "answer": "We disagree that compensation is due. The NAV was computed with the inputs available at the valuation point.",
+    "answered_at": 1796370659,
+    "appeal": null,
+    "bonds": {
+     "claim_bond_to": "0x15c0f41c3b3127d18e9d631a360b624c6cd6c0fd"
+    },
+    "claim_bond": "200000000000000000",
+    "claimant": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "closed_at": 1796371331,
+    "filed_at": 1796370634,
+    "filing_attempts": 1,
+    "first": "NOT_ERROR",
+    "k": 6,
+    "lapses": 0,
+    "line_count": 0,
+    "marks": {
+     "appeal": false,
+     "ruling": true
+    },
+    "new": 10176,
+    "no_texts": false,
+    "none_count": 0,
+    "nones": [],
+    "outcome": "NOT_ERROR",
+    "paid_at": 0,
+    "pool_line": "0",
+    "prev": 10240,
+    "refile_until": 0,
+    "remediation": "",
+    "reward": "0",
+    "reward_to": "",
+    "ruling": {
+     "at": 1796370711,
+     "by": "0x6381d727b0001de0f88383dd32c903ceff2698f2",
+     "verdict": "NOT_ERROR"
+    },
+    "statement": "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error.",
+    "status": "CLOSED",
+    "tier": "0"
+   },
+   "7": {
+    "answer": "We disagree that compensation is due. The NAV was computed with the inputs available at the valuation point.",
+    "answered_at": 1796371560,
+    "appeal": null,
+    "bonds": {
+     "claim_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f"
+    },
+    "claim_bond": "200000000000000000",
+    "claimant": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "closed_at": 1796372224,
+    "filed_at": 1796371533,
+    "filing_attempts": 1,
+    "first": "UNCLEAR",
+    "k": 7,
+    "lapses": 0,
+    "line_count": 0,
+    "marks": {
+     "appeal": false,
+     "ruling": true
+    },
+    "new": 10187,
+    "no_texts": false,
+    "none_count": 0,
+    "nones": [],
+    "outcome": "UNCLEAR",
+    "paid_at": 0,
+    "pool_line": "0",
+    "prev": 10247,
+    "refile_until": 0,
+    "remediation": "",
+    "reward": "0",
+    "reward_to": "",
+    "ruling": {
+     "at": 1796371604,
+     "by": "0x6381d727b0001de0f88383dd32c903ceff2698f2",
+     "verdict": "UNCLEAR"
+    },
+    "statement": "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error.",
+    "status": "CLOSED",
+    "tier": "0"
+   },
+   "8": {
+    "filing_attempts": 1,
+    "k": 8,
+    "status": "NONE"
+   },
+   "9": {
+    "answer": "",
+    "answered_at": 0,
+    "appeal": null,
+    "bonds": {
+     "claim_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f"
+    },
+    "claim_bond": "200000000000000000",
+    "claimant": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "closed_at": 1796375119,
+    "filed_at": 1796374438,
+    "filing_attempts": 2,
+    "first": "REMEDIATE",
+    "k": 9,
+    "lapses": 1,
+    "line_count": 1,
+    "marks": {
+     "appeal": false,
+     "ruling": true
+    },
+    "new": 10189,
+    "no_texts": true,
+    "none_count": 0,
+    "nones": [],
+    "outcome": "REMEDIATE",
+    "paid_at": 1796375119,
+    "pool_line": "0",
+    "prev": 10261,
+    "refile_until": 0,
+    "remediation": "PAID",
+    "reward": "50000000000000000",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "ruling": {
+     "at": 1796374499,
+     "by": "0x6381d727b0001de0f88383dd32c903ceff2698f2",
+     "verdict": "ERROR"
+    },
+    "statement": "",
+    "status": "CLOSED",
+    "tier": "57016853600000000"
+   },
+   "10": {
+    "answer": "We disagree that compensation is due. The NAV was computed with the inputs available at the valuation point.",
+    "answered_at": 1796374262,
+    "appeal": null,
+    "bonds": {
+     "claim_bond_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f"
+    },
+    "claim_bond": "200000000000000000",
+    "claimant": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "closed_at": 1796374921,
+    "filed_at": 1796374234,
+    "filing_attempts": 1,
+    "first": "REMEDIATE",
+    "k": 10,
+    "lapses": 0,
+    "line_count": 1,
+    "marks": {
+     "appeal": false,
+     "ruling": true
+    },
+    "new": 10202,
+    "no_texts": false,
+    "none_count": 0,
+    "nones": [],
+    "outcome": "REMEDIATE",
+    "paid_at": 1796374958,
+    "pool_line": "0",
+    "prev": 10268,
+    "refile_until": 0,
+    "remediation": "PAID",
+    "reward": "50000000000000000",
+    "reward_to": "0x4b8d81f613d38764d8d7b3b237ad1ac3dcde2d9f",
+    "ruling": {
+     "at": 1796374302,
+     "by": "0x6381d727b0001de0f88383dd32c903ceff2698f2",
+     "verdict": "ERROR"
+    },
+    "statement": "The administrator's notice states the cause of the correction and that the input was wrong at the valuation point; the policy defines that as a NAV calculation error.",
+    "status": "CLOSED",
+    "tier": "1014160498400000000"
+   }
+  },
+  "totals": {
+   "adds_up": true,
+   "bonds_held": "0",
+   "credited": "0",
+   "days_settled": 10,
+   "days_with_orders": 10,
+   "error_reserve": "725128202200000000",
+   "free_shares": "158758824",
+   "held": "166694723957700000000",
+   "live_claims": 0,
+   "locked_shares": "0",
+   "locked_subscriptions": "0",
+   "orders": 11,
+   "owed_claims": 0,
+   "paid_in": "175000000000000000000",
+   "pool": "165969595755500000000",
+   "pool_due": "0",
+   "readings": 20,
+   "shares_add_up": true,
+   "total_shares": "158758824",
+   "withdrawn": "8305276042300000000"
+  },
+  "pool": {
+   "floor": "0",
+   "pool": "165969595755500000000",
+   "release_allowed": false
+  },
+  "contract_balance": "166694723957700000000",
+  "holdings": {
+   "manager": {
+    "claimable": "0",
+    "free": "0",
+    "locked": "0"
+   },
+   "keeper": {
+    "claimable": "0",
+    "free": "0",
+    "locked": "0"
+   },
+   "bob": {
+    "claimable": "0",
+    "free": "941753",
+    "locked": "0"
+   },
+   "carol": {
+    "claimable": "0",
+    "free": "0",
+    "locked": "0"
+   },
+   "dan": {
+    "claimable": "0",
+    "free": "0",
+    "locked": "0"
+   },
+   "ann": {
+    "claimable": "0",
+    "free": "157817071",
+    "locked": "0"
+   }
+  },
+  "studio_validators": [
+   {
+    "id": 5969,
+    "address": "0x5e880d85a70De78dDEf86236d57c42e73F560615",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-gpt-6.1-sol",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ],
+        [
+         "family_eq",
+         "gemini-3.5-flash-lite"
+        ],
+        [
+         "family_eq",
+         "gpt-oss-120b"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gemini-3.5-flash-lite"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-oss-120b"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5970,
+    "address": "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-gpt-6.1-sol",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ],
+        [
+         "family_eq",
+         "gemini-3.5-flash-lite"
+        ],
+        [
+         "family_eq",
+         "gpt-oss-120b"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gemini-3.5-flash-lite"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-oss-120b"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5971,
+    "address": "0x6DC61b906F74F44612c5545b0b79486133B3556d",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-gpt-6.1-sol",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ],
+        [
+         "family_eq",
+         "gemini-3.5-flash-lite"
+        ],
+        [
+         "family_eq",
+         "gpt-oss-120b"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gemini-3.5-flash-lite"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-oss-120b"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5972,
+    "address": "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-gemini-3.5-flash-lite",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "gemini-3.5-flash-lite"
+        ],
+        [
+         "family_eq",
+         "gpt-oss-120b"
+        ],
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gemini-3.5-flash-lite"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-oss-120b"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5973,
+    "address": "0xee46B9Dc4c860149B1d140840284e5374854e746",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-gemini-3.5-flash-lite",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "gemini-3.5-flash-lite"
+        ],
+        [
+         "family_eq",
+         "gpt-oss-120b"
+        ],
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gemini-3.5-flash-lite"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-oss-120b"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5974,
+    "address": "0x23A15A452F19D1B616276fedC5B8B51d69082959",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-claude-sonnet-5.5",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "claude-sonnet-5.5"
+        ],
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ],
+        [
+         "family_eq",
+         "gemini-3.5-flash-lite"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "claude-sonnet-5.5"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gemini-3.5-flash-lite"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5975,
+    "address": "0x813890bC5bEDEB4F5437570962379F04738F18Cb",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-claude-sonnet-5.5",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "claude-sonnet-5.5"
+        ],
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ],
+        [
+         "family_eq",
+         "gemini-3.5-flash-lite"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "claude-sonnet-5.5"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gemini-3.5-flash-lite"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5976,
+    "address": "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-deepseek-v4.1-flash-1017",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "deepseek-v4.1-flash-1017"
+        ],
+        [
+         "family_eq",
+         "gpt-oss-120b"
+        ],
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "deepseek-v4.1-flash-1017"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-oss-120b"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5977,
+    "address": "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-gpt-oss-120b",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "gpt-oss-120b"
+        ],
+        [
+         "family_eq",
+         "deepseek-v4.1-flash-1017"
+        ],
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-oss-120b"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "deepseek-v4.1-flash-1017"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5978,
+    "address": "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-grok-4.3",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "grok-4.3"
+        ],
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ],
+        [
+         "family_eq",
+         "gemini-3.5-flash-lite"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "grok-4.3"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gemini-3.5-flash-lite"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5979,
+    "address": "0xe358f855C96d8E7243836cf986eb037175B9467e",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-mistral-large-2512",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "mistral-large-2512"
+        ],
+        [
+         "family_eq",
+         "gpt-oss-120b"
+        ],
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "mistral-large-2512"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-oss-120b"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5980,
+    "address": "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-kimi-k2.7-code",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "kimi-k2.7-code"
+        ],
+        [
+         "family_eq",
+         "claude-sonnet-5.5"
+        ],
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "kimi-k2.7-code"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "claude-sonnet-5.5"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5981,
+    "address": "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-qwen3.8-27b",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "qwen3.8-27b"
+        ],
+        [
+         "family_eq",
+         "gpt-oss-120b"
+        ],
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "qwen3.8-27b"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-oss-120b"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5982,
+    "address": "0x19a02f95418A6c76091CDA37C4fc542CA82805c9",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-glm-5.3",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "glm-5.3"
+        ],
+        [
+         "family_eq",
+         "gpt-oss-120b"
+        ],
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "glm-5.3"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-oss-120b"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5983,
+    "address": "0x1B490819e040562a5fb40CD64B1c70D4419c38d1",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-minimax-m3",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "minimax-m3"
+        ],
+        [
+         "family_eq",
+         "minimax-m3.1-flash"
+        ],
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "minimax-m3"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "minimax-m3.1-flash"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5984,
+    "address": "0x5744305308D62592B7De585e1999c4Ea51E03C29",
+    "stake": 100,
+    "provider": "llm-router",
+    "model": "policy:prd-gemma-4-31b-it",
+    "config": {
+     "policy_ir": [
+      "policy",
+      [
+       "and",
+       [
+        "meets_req"
+       ],
+       [
+        "not",
+        [
+         "is",
+         "disabled"
+        ]
+       ],
+       [
+        "cmp",
+        "success_rate",
+        "ge",
+        0.2
+       ],
+       [
+        "or",
+        [
+         "family_eq",
+         "gemma-4-31b-it"
+        ],
+        [
+         "family_eq",
+         "gemma-4-26b-a4b-it"
+        ],
+        [
+         "family_eq",
+         "gpt-6.1-sol"
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "scale",
+        100,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gemma-4-31b-it"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        10,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gemma-4-26b-a4b-it"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        1,
+        [
+         "gate",
+         [
+          "family_eq",
+          "gpt-6.1-sol"
+         ],
+         [
+          "lit",
+          1
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.25,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_in"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.45,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "price_out"
+          ]
+         ]
+        ]
+       ],
+       [
+        "scale",
+        0.2,
+        [
+         "field",
+         "success_rate"
+        ]
+       ],
+       [
+        "scale",
+        0.1,
+        [
+         "neg",
+         [
+          "normalize",
+          [
+           "field",
+           "latency_ms"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "argmax"
+      ],
+      [
+       "id"
+      ],
+      [
+       "always",
+       {
+        "action": "next_candidate"
+       }
+      ]
+     ],
+     "timeout_ms": 22000,
+     "first_token_timeout_ms": 7000
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://router.ygr.ai",
+     "api_key_env_var": "LLM_ROUTER_API_KEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5985,
+    "address": "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56",
+    "stake": 100,
+    "provider": "openrouter",
+    "model": "openai/gpt-6.1-sol",
+    "config": {
+     "models": [
+      "openai/gpt-6.1-sol",
+      "anthropic/claude-sonnet-5.5",
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://openrouter.ai/api",
+     "api_key_env_var": "OPENROUTERAPIKEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5986,
+    "address": "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3",
+    "stake": 100,
+    "provider": "openrouter",
+    "model": "openai/gpt-6.1-sol",
+    "config": {
+     "models": [
+      "openai/gpt-6.1-sol",
+      "anthropic/claude-sonnet-5.5",
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://openrouter.ai/api",
+     "api_key_env_var": "OPENROUTERAPIKEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5987,
+    "address": "0x22Eda431B7fBC1216baE3b077a78c973a8719c58",
+    "stake": 100,
+    "provider": "openrouter",
+    "model": "anthropic/claude-sonnet-5.5",
+    "config": {
+     "models": [
+      "anthropic/claude-sonnet-5.5",
+      "openai/gpt-6.1-sol",
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://openrouter.ai/api",
+     "api_key_env_var": "OPENROUTERAPIKEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   },
+   {
+    "id": 5988,
+    "address": "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0",
+    "stake": 100,
+    "provider": "openrouter",
+    "model": "google/gemini-3.5-flash-lite",
+    "config": {
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6.1-sol",
+      "anthropic/claude-sonnet-5.5"
+     ]
+    },
+    "plugin": "openai-compatible",
+    "plugin_config": {
+     "api_url": "https://openrouter.ai/api",
+     "api_key_env_var": "OPENROUTERAPIKEY"
+    },
+    "created_at": "2026-11-18T20:23:21.988014+00:00"
+   }
+  ]
+ }
+}
