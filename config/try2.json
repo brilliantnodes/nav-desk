@@ -1,0 +1,191 @@
+{
+ "network": "studionet",
+ "address": "0x09f11f84eD19E515dF57CA28fe89a75A3a685611",
+ "deploy_tx": "0xf5b5c940c1f6a45ca91fb2d91b1d5143de74c1626a5d508a47e853c2019daf36",
+ "pool_tx": "0xc8b7bcb25818bdc3c4986346c64892674e21993687b447ae882e9c43c2591587",
+ "error_reserve_tx": "0xd401cfe564e866f5639188686fb61b216aeb01328ca5f139b3eb1a4a22028834",
+ "manager": "0x368d40996BDEC6A84Aa1C29B895a0aeF839a1C2a",
+ "tag": "try2",
+ "t0": 1796343420,
+ "t0_utc": "2026-12-04 00:17",
+ "period_minutes": 20,
+ "offsets_minutes": {
+  "publish": 2,
+  "strike_close": 8,
+  "confirm_open": 8,
+  "confirm_close": 14
+ },
+ "days": 5000,
+ "last_day_closes_utc": "2027-02-11 10:51",
+ "url_template": "https://nav-desk.brilliantnodes.com/notices/try2/{k}-{date}.html?t0=1796343420&p=20",
+ "error_url_template": "https://nav-desk.brilliantnodes.com/errors/try2/{k}-{date}.html?t0=1796343420&p=20",
+ "pages": "https://nav-desk.brilliantnodes.com/notices/try2/",
+ "error_pages": "https://nav-desk.brilliantnodes.com/errors/try2/",
+ "special_days": {
+  "3": "estimated then final",
+  "5": "corrected",
+  "7": "suspended",
+  "rule": "k mod 8"
+ },
+ "error_cases": {
+  "0": {
+   "case": "stale_bond",
+   "correction_units": 60,
+   "expect": "ERROR (material)"
+  },
+  "1": {
+   "case": "vendor_revised",
+   "correction_units": 60,
+   "expect": "NOT_ERROR (material)"
+  },
+  "2": {
+   "case": "stale_bond",
+   "correction_units": 20,
+   "expect": "refused at filing: IMMATERIAL"
+  },
+  "4": {
+   "case": "fx_stale",
+   "correction_units": 62,
+   "expect": "ERROR (material)"
+  },
+  "6": {
+   "case": "exchange_revised",
+   "correction_units": 61,
+   "expect": "NOT_ERROR (material)"
+  }
+ },
+ "code_sha256": "e7b2283a46a67ac89abdd8554cbbd84de63ffd199387b207e24116c240746e0a",
+ "deployed_at_utc": "2026-12-04 00:04:03",
+ "terms": {
+  "fund_name": "Harbourline Global Balanced Fund",
+  "class_name": "Class A Acc",
+  "isin": "QZHRBLGB0A10",
+  "administrator": "Corvane Fund Administration Ltd",
+  "url_template": "https://nav-desk.brilliantnodes.com/notices/try2/{k}-{date}.html?t0=1796343420&p=20",
+  "number_format": {
+   "decimal_separator": ".",
+   "thousands_separator": "",
+   "decimals": 4
+  },
+  "currency_label": "test GEN",
+  "dealing_date_0": "2026-12-07",
+  "t0": "2026-12-04 00:17",
+  "period_minutes": 20,
+  "offsets_minutes": {
+   "publish": 2,
+   "strike_close": 8,
+   "confirm_open": 8,
+   "confirm_close": 14
+  },
+  "days": 5000,
+  "min_subscription_wei": "1000000000000000000",
+  "min_redemption_micro": 100000,
+  "pool_floor_wei": "0",
+  "release_allowed": false,
+  "error_policy": {
+   "error_url_template": "https://nav-desk.brilliantnodes.com/errors/try2/{k}-{date}.html?t0=1796343420&p=20",
+   "policy_text": "A NAV calculation error is a mistake made when the NAV per share was computed, using information that was available at the valuation point: a price, FX rate, position, accrual, fee or number of shares in issue that was already wrong or stale at the valuation point. Not an error: a figure that was correct as published by its source at the valuation point and revised by that source later; a corporate action announced after the valuation point; a change of valuation method applied going forward. Where the administrator's notice does not state what caused the correction, or whether the wrong input was already wrong at the valuation point, no compensation is due under this policy.",
+   "tolerance_bps": 50,
+   "de_minimis_wei": "1000000000000000",
+   "min_error_reserve_wei": "1000000000000000000",
+   "claim_bond_wei": "200000000000000000",
+   "appeal_bond_wei": "300000000000000000",
+   "finder_reward_wei": "50000000000000000",
+   "claim_window": 14400,
+   "response_window": 3,
+   "ruling_window": 20,
+   "appeal_window": 16,
+   "appeal_ruling_window": 20
+  }
+ },
+ "check": {
+  "terms": {
+   "administrator": "Corvane Fund Administration Ltd",
+   "class_name": "Class A Acc",
+   "currency_label": "test GEN",
+   "days": 5000,
+   "dealing_date_0": "2026-12-07",
+   "digest": "f463280ed05f3b5f97bb1383a14aecbfac1cdabba4a378eb97d383f0682a5959",
+   "error_policy": {
+    "appeal_bond_wei": "300000000000000000",
+    "appeal_ruling_window": 20,
+    "appeal_window": 16,
+    "claim_bond_wei": "200000000000000000",
+    "claim_window": 14400,
+    "de_minimis_wei": "1000000000000000",
+    "error_url_template": "https://nav-desk.brilliantnodes.com/errors/try2/{k}-{date}.html?t0=1796343420&p=20",
+    "finder_reward_wei": "50000000000000000",
+    "min_error_reserve_wei": "1000000000000000000",
+    "policy_text": "A NAV calculation error is a mistake made when the NAV per share was computed, using information that was available at the valuation point: a price, FX rate, position, accrual, fee or number of shares in issue that was already wrong or stale at the valuation point. Not an error: a figure that was correct as published by its source at the valuation point and revised by that source later; a corporate action announced after the valuation point; a change of valuation method applied going forward. Where the administrator's notice does not state what caused the correction, or whether the wrong input was already wrong at the valuation point, no compensation is due under this policy.",
+    "response_window": 3,
+    "ruling_window": 20,
+    "tolerance_bps": 50
+   },
+   "fund_name": "Harbourline Global Balanced Fund",
+   "isin": "QZHRBLGB0A10",
+   "manager": "0x368d40996bdec6a84aa1c29b895a0aef839a1c2a",
+   "max_orders_per_day": 40,
+   "min_redemption_micro": 100000,
+   "min_subscription_wei": "1000000000000000000",
+   "number_format": {
+    "decimal_separator": ".",
+    "decimals": 4,
+    "thousands_separator": ""
+   },
+   "offsets_minutes": {
+    "confirm_close": 14,
+    "confirm_open": 8,
+    "publish": 2,
+    "strike_close": 8
+   },
+   "period_minutes": 20,
+   "pool_floor_wei": "0",
+   "release_allowed": false,
+   "t0": "2026-12-04 00:17",
+   "url_template": "https://nav-desk.brilliantnodes.com/notices/try2/{k}-{date}.html?t0=1796343420&p=20"
+  },
+  "pool": {
+   "floor": "0",
+   "pool": "20000000000000000000",
+   "release_allowed": false
+  },
+  "error_policy": {
+   "appeal_bond_wei": "300000000000000000",
+   "appeal_ruling_window": 20,
+   "appeal_window": 16,
+   "bonds_held": "0",
+   "claim_bond_wei": "200000000000000000",
+   "claim_window": 14400,
+   "claimable_until": 0,
+   "claimable_until_utc": "",
+   "de_minimis_wei": "1000000000000000",
+   "enabled": true,
+   "error_reserve": "20000000000000000000",
+   "error_url_template": "https://nav-desk.brilliantnodes.com/errors/try2/{k}-{date}.html?t0=1796343420&p=20",
+   "finder_reward_wei": "50000000000000000",
+   "live_claims": 0,
+   "min_error_reserve_wei": "1000000000000000000",
+   "owed_claims": 0,
+   "policy_text": "A NAV calculation error is a mistake made when the NAV per share was computed, using information that was available at the valuation point: a price, FX rate, position, accrual, fee or number of shares in issue that was already wrong or stale at the valuation point. Not an error: a figure that was correct as published by its source at the valuation point and revised by that source later; a corporate action announced after the valuation point; a change of valuation method applied going forward. Where the administrator's notice does not state what caused the correction, or whether the wrong input was already wrong at the valuation point, no compensation is due under this policy.",
+   "pool_due": "0",
+   "response_window": 3,
+   "ruling_window": 20,
+   "tolerance_bps": 50
+  },
+  "calendar_0": {
+   "confirm_close": 1796344260,
+   "confirm_close_utc": "2026-12-04 00:31",
+   "confirm_open": 1796343900,
+   "confirm_open_utc": "2026-12-04 00:25",
+   "cut_off": 1796343420,
+   "cut_off_utc": "2026-12-04 00:17",
+   "date": "2026-12-07",
+   "k": 0,
+   "publish": 1796343540,
+   "publish_utc": "2026-12-04 00:19",
+   "strike_close": 1796343900,
+   "strike_close_utc": "2026-12-04 00:25",
+   "url": "https://nav-desk.brilliantnodes.com/notices/try2/0-2026-12-07.html?t0=1796343420&p=20"
+  }
+ }
+}

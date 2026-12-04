@@ -90,9 +90,31 @@
         <p><button type="button" class="secondary" id="btn-refresh">Refresh</button> <button type="button" id="btn-settle">Settle the next day</button></p>
       </section>
 
+      <section class="card" id="claims-card" hidden aria-labelledby="claims-h">
+        <h2 id="claims-h">NAV error claims</h2>
+        <p class="small">
+          Sometimes the administrator finds, days later, that a NAV it published was wrong, and publishes a corrected figure with the cause.
+          Under this contract's error policy anyone may claim, with a bond, that a settled day's NAV was a calculation error. The validators first read
+          the administrator's error notice for that day (the same copy-only reading as for the NAV); code admits the claim only if the notice corrects the
+          NAV the day was dealt at, by at least the tolerance, and some investor lost more than the de minimis. Then the manager may answer, and the validators
+          judge the notice against the published policy: ERROR pays, NOT_ERROR pays nothing, UNCLEAR pays nothing and returns the bond. One bonded appeal.
+          Compensation is exact, to the wei, from the manager's locked error reserve: investors first, then the fund.
+        </p>
+        <div id="policy"></div>
+        <h3>Settled days you can claim</h3>
+        <div class="row">
+          <label>Account <select id="claim-who"><option value="a">Investor A</option><option value="b">Investor B</option></select></label>
+          <label>Statement for the file or the appeal (optional, at most 600 characters) <input id="claim-stmt" maxlength="600" value="" /></label>
+        </div>
+        <div id="claimable"></div>
+        <h3>Claims</h3>
+        <div id="claims"></div>
+        <p><button type="button" class="secondary" id="btn-payowed" hidden>Pay owed compensation</button></p>
+      </section>
+
       <section class="card" aria-labelledby="rec-h">
         <h2 id="rec-h">The recorded run</h2>
-        <div id="record">One full run on its own contract: a netting day, a corrected day, a suspended day and an estimate that became final. Links and every transaction are in the <a href="https://github.com/brilliantnodes/nav-desk#live-results-on-studio">README</a>.</div>
+        <div id="record">Version 1: one full run on its own contract (a netting day, a corrected day, a suspended day and an estimate that became final). Version 2, error claims: the same ten claim cases run on three contracts (r2a <a href="https://explorer-studio.genlayer.com/address/0x22Fb0Cc6f956e08B90d970a73c11AA91A6bcc185">0x22Fb…c185</a>, verified against the chain): paid in full despite a planted instruction, appeals both ways, a borderline pair, UNCLEAR, refused below the tolerance, a notice changed after filing, and a claim owed then paid. Links and every transaction are in the <a href="https://github.com/brilliantnodes/nav-desk#version-2-nav-error-claims">README</a>.</div>
       </section>
     </main>
     <footer class="small">Built by <a href="https://www.brilliantnodes.com">Brilliant Nodes</a> on GenLayer. Fictional fund, administrator and ISIN. Test GEN only.</footer>

@@ -28,7 +28,7 @@ G = 10**18
 KEY_DIR = Path(os.environ.get("LIVE_KEY_DIR", "/home/claude/ic-keys-navdesk"))
 PAYOUT_GAS, PAYOUT_GAS_PRICE = 100000, 10**9
 DONE = ("ACCEPTED", "FINALIZED", "UNDETERMINED", "CANCELED", "LEADER_TIMEOUT", "VALIDATORS_TIMEOUT")
-POSTS_MESSAGES = ("strike", "confirm", "close", "remark")
+POSTS_MESSAGES = ("strike", "confirm", "close", "remark", "rule", "rule_appeal", "remark_claim")  # v2: a ruling posts its finality mark
 ACCTS = {}
 
 

@@ -1,0 +1,124 @@
+caught    1 policy keys not checked
+caught    2 error template may equal the notice template
+caught    3 error template on another host
+caught    4 policy text length not checked
+caught    5 runs of '=' allowed in the policy
+caught    6 tolerance 0 allowed
+caught    7 odd appeal window allowed
+caught    8 zero claim bond allowed
+caught    9 reward above the claim bond
+caught   10 floor below the reward
+caught   11 owed claims do not stop subscriptions
+caught   12 reserve floor does not gate subscriptions
+caught   13 release beside a live claim
+caught   14 the fund's line does not lock release while dealing
+caught   15 the fund's line locks release after the last cut-off
+caught   16 settled_at not recorded
+caught   17 claim horizon not recorded
+caught   18 claim horizon for days without a fill
+caught   19 anyone posts to the reserve
+caught   20 deposit not credited
+caught   21 anyone withdraws the reserve
+caught   22 reserve withdrawn beside a live claim
+caught   23 reserve withdrawn while owed
+caught   24 reserve withdrawn while the fund's line is owed
+caught   25 reserve withdrawn beside an unsettled day
+caught   26 reserve withdrawn inside a claim window
+caught   27 reserve below the floor while dealing
+caught   28 reserve withdrawal not credited
+caught   29 the manager may file
+caught   30 a day not settled at a NAV may be claimed
+caught   31 an unsettled day may be claimed
+caught   32 a day without fills may be claimed
+caught   33 claim window end included
+caught   34 a closed day may be claimed again
+caught   35 no re-filing after a late lapse
+caught   36 a non-correction admitted
+caught   37 previous NAV not checked
+caught   38 materiality not checked
+caught   39 materiality strict
+caught   40 materiality on the struck NAV
+caught   41 no-investor-loss not checked
+caught   42 R9 off
+caught   43 R9 skips other ISIN lines
+caught   44 R9 misses a label before the number
+caught   45 R9 misses labelled figures
+caught   46 R9 misses unlabelled figures
+caught   47 statement kept after a lapse
+caught   48 party texts kept after a lapse
+caught   49 claim bond not taken
+caught   50 live claims not counted
+caught   51 anyone answers
+caught   52 answered twice
+caught   53 answered after the window
+caught   54 answered after a lapse
+caught   55 party text keeps runs of '='
+caught   56 zero-width characters kept
+caught   57 direction overrides kept
+caught   58 control characters kept
+caught   59 C1 controls kept
+caught   60 ruled before the answer window ends
+caught   61 ruled after the deadline
+caught   62 a NONE binds
+caught   63 UNCLEAR read as NOT_ERROR
+caught   64 ruling mark not posted
+caught   65 changed figures accepted
+caught   66 a non-correction ruled
+caught   67 an unreadable answer read as UNCLEAR
+caught   68 validator ignores the verdict
+caught   69 validator accepts any NONE
+caught   70 verdict found inside prose
+caught   71 appeal statement replaces the others
+caught   72 party texts sent after a lapse
+caught   73 lapsed early
+caught   74 a lapse keeps the bond
+caught   75 no re-filing window after a lapse
+caught   76 the reserve horizon not extended at a lapse
+caught   77 anyone appeals a payout
+caught   78 the manager appeals a refusal
+caught   79 investors in the claimant's half
+caught   80 outsiders may appeal
+caught   81 a refunded order counts as filled
+caught   82 the half is the whole window
+caught   83 appeal window end included
+caught   84 appeal bond not taken
+caught   85 appeal ruled after its deadline
+caught   86 an appeal NONE binds
+caught   87 appeal mark not posted
+caught   88 appeal lapsed early
+caught   89 closed inside the appeal window
+caught   90 closed without finality
+caught   91 closed without the appeal's finality
+caught   92 the appeal ruling ignored
+caught   93 an UNCLEAR appeal overturns
+caught   94 claim bond to the manager after a first UNCLEAR
+caught   95 claim bond always back to the claimant
+caught   96 a losing manager's appeal bond back
+caught   97 a losing appellant's bond back
+caught   98 reward always to the claimant
+caught   99 reward to an appealing manager
+caught  100 live claims not released at close
+caught  101 paid at once although others are owed
+caught  102 the fund's line not owed
+caught  103 lines at the de minimis counted
+caught  104 no finder reward
+caught  105 subscription direction flipped
+caught  106 redemption direction flipped
+caught  107 de minimis paid at equality
+caught  108 de minimis paid at equality on redemptions
+caught  109 refunded and returned orders compensated
+caught  110 price unit off by ten
+caught  111 no cap on claims paid per call
+caught  112 an unfunded head paid anyway
+caught  113 the fund's line before investors
+caught  114 floor not kept while dealing
+caught  115 floor kept after the last cut-off
+caught  116 investor tier not paid
+caught  117 anyone marks finality
+caught  118 any hash marks the ruling
+caught  119 any hash marks the appeal
+caught  120 every NONE kept
+caught  121 a leader's figures not checked
+caught  122 claimable lists closed windows
+caught  123 claimable lists days without a fill
+123 of 123 mutants caught

@@ -5,6 +5,7 @@ Pages and the model are mocked. Both invariants are checked after every step
 by the helpers in common.py. Fictional fund and people; test GEN only."""
 
 import json
+import os
 import time
 from pathlib import Path
 
@@ -674,9 +675,10 @@ def test_a_full_40_order_day_settles_in_one_transaction(direct_vm, direct_deploy
     if which not in ("contracts/nav_desk.py", "bradbury/build/nav_desk.py"):
         return  # a mutant: nothing recorded
     out = Path(__file__).resolve().parents[2] / "examples" / f"full-day-settle-{'v06' if 'bradbury' in which else 'v02'}.json"
-    out.write_text(json.dumps({"orders": 40, "subscriptions": 20, "redemptions": 20, "settle_ms_direct_mode": round(ms, 1),
-                               "genvm": "v0.6.0-rc17" if "bradbury" in which else "v0.2 (Studio)",
-                               "note": "one settle_next transaction, wall-clock time in direct mode (direct mode does not meter gas)"}, indent=1) + "\n")
+    if os.environ.get("ND_WRITE_TIMING"):  # only when asked, so a test run leaves the tree clean
+        out.write_text(json.dumps({"orders": 40, "subscriptions": 20, "redemptions": 20, "settle_ms_direct_mode": round(ms, 1),
+                                   "genvm": "v0.6.0-rc17" if "bradbury" in which else "v0.2 (Studio)",
+                                   "note": "one settle_next transaction, wall-clock time in direct mode (direct mode does not meter gas)"}, indent=1) + "\n")
 
 
 # ------------------------------------------------------------------ the recorded-run cases, in direct mode
