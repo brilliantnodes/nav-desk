@@ -5,7 +5,9 @@ one; on every day whose error notice can be claimed or refused (k mod 8 = 0,
 1, 2, 4, 6) two keeper accounts place orders, and a third drives the day to
 settlement (strike, confirm, close, settle_next) exactly as a reviewer could.
 
-    LIVE_KEY_DIR=/home/claude/ic-keys-navdesk /home/claude/live-venv/bin/python tools/seed_try.py [--days 16] [--config config/try2.json]
+    LIVE_KEY_DIR=<a folder for this batch's throwaway keys> python tools/seed_try.py [--days 16] [--config config/try2.json]
+
+(The scheduled job .github/workflows/seed-try2.yml runs it daily with --days 12.)
 
 Orders per seeded day: k1 subscribes 1 GEN, k2 subscribes 1 GEN, and once k2
 holds settled shares it also redeems 200,000 micro-shares (0.2 share), so the

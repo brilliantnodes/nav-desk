@@ -16,3 +16,5 @@ input:disabled { opacity: 0.5; }
 .facts dd { overflow-wrap: anywhere; min-width: 0; }
 @media (max-width: 520px) { .facts { grid-template-columns: minmax(0, 1fr); } }
 .act button { white-space: normal; text-align: left; }
+.v2 { border-left: 3px solid var(--accent, #1f3b5c); padding: 0.5rem 0.75rem; background: #fbf3e6; border-radius: 6px; }
+.net a { color: inherit; }

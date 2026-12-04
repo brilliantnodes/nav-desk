@@ -6,8 +6,8 @@
     <title>NAV Desk · fund orders filled at the published NAV, read by GenLayer validators</title>
     <meta name="description" content="NAV Desk: a tokenized fund's subscriptions and redemptions are filled at the next published NAV per share. GenLayer validators read the administrator's notice; code applies the dealing rules. Fictional fund, test GEN." />
     <link rel="icon" href="./logo.svg" type="image/svg+xml" />
-    <script type="module" crossorigin src="./assets/main-D7FFMIBM.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/main-Y4sBN98J.css">
+    <script type="module" crossorigin src="./assets/main-Cy8qjgNc.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/main-BGvk9rFe.css">
   </head>
   <body>
     <header class="top">
@@ -18,7 +18,7 @@
           <p class="sub">Fund orders filled at the published NAV, read by GenLayer validators</p>
         </div>
       </div>
-      <div class="net">GenLayer Studio</div>
+      <div class="net"><a href="#claims-card">Error claims</a> · GenLayer Studio</div>
     </header>
 
     <main>
@@ -35,6 +35,7 @@
           <li><strong>Correction window.</strong> Anyone can make the validators read the notice again. A correction printed as "corrected NAV … (previously …)" re-prices the day; any other contrary reading refunds it. If nothing contrary is read, the struck NAV stands when the window closes.</li>
           <li><strong>Settle.</strong> Once the network has finalized the decision, anyone settles the day: shares = amount ÷ price rounded down to a micro-share, the remainder back; redemptions paid from the day's subscriptions, then from the fund's cash pool, or returned whole if the pool cannot cover them.</li>
         </ol>
+        <p class="v2"><strong>New in version 2: NAV error claims.</strong> When the administrator later finds that a published NAV was wrong, anyone can claim with a bond; the validators read the administrator's error notice and judge it against the fund's published policy, and code pays every investor who lost, to the wei, from a reserve the manager cannot withdraw while a claim is possible. <a href="#claims-card">Go to NAV error claims</a></p>
         <p class="small"><strong>Fictional fund, test GEN only, not investment advice.</strong> The administrator's page is trusted. Full rules, tests and live runs: <a id="repo-link" href="https://github.com/brilliantnodes/nav-desk">GitHub</a> · <a href="./article.html">Article</a></p>
       </section>
 
@@ -61,33 +62,12 @@
         <p class="error" id="acct-error" hidden></p>
       </section>
 
-      <section class="card" aria-labelledby="order-h">
-        <h2 id="order-h">Place an order on the open day</h2>
-        <div class="row">
-          <label>Account <select id="who"><option value="a">Investor A</option><option value="b">Investor B</option></select></label>
-          <label>Subscribe (test GEN) <input id="sub-amt" value="2" inputmode="decimal" /></label>
-          <button type="button" id="btn-sub">Subscribe</button>
-        </div>
-        <div class="row">
-          <label>Redeem (shares, up to 6 decimals) <input id="red-amt" value="0.5" inputmode="decimal" /></label>
-          <button type="button" id="btn-red">Redeem</button>
-        </div>
-        <p class="small">One subscription and one redemption per account per day; up to 40 orders a day. Shares come from an earlier day's subscription.</p>
-      </section>
-
       <section class="card" id="life" hidden aria-labelledby="life-h">
         <h2 id="life-h">Transaction progress</h2>
         <p id="life-what"></p>
         <p class="small" id="life-hash"></p>
         <ol class="steps" id="steps"></ol>
         <p id="life-note"></p>
-      </section>
-
-      <section class="card" aria-labelledby="days-h">
-        <h2 id="days-h">Days with orders</h2>
-        <p class="small">Every action here is open to anyone. Settlement waits for the network to finalize the deciding reading; on Studio that takes 1 to 11 minutes, and this list refreshes every minute. If a reading ends without a majority, nothing changed: send it again while its window is open.</p>
-        <div id="days"></div>
-        <p><button type="button" class="secondary" id="btn-refresh">Refresh</button> <button type="button" id="btn-settle">Settle the next day</button></p>
       </section>
 
       <section class="card" id="claims-card" hidden aria-labelledby="claims-h">
@@ -110,6 +90,27 @@
         <h3>Claims</h3>
         <div id="claims"></div>
         <p><button type="button" class="secondary" id="btn-payowed" hidden>Pay owed compensation</button></p>
+      </section>
+
+      <section class="card" aria-labelledby="order-h">
+        <h2 id="order-h">Place an order on the open day</h2>
+        <div class="row">
+          <label>Account <select id="who"><option value="a">Investor A</option><option value="b">Investor B</option></select></label>
+          <label>Subscribe (test GEN) <input id="sub-amt" value="2" inputmode="decimal" /></label>
+          <button type="button" id="btn-sub">Subscribe</button>
+        </div>
+        <div class="row">
+          <label>Redeem (shares, up to 6 decimals) <input id="red-amt" value="0.5" inputmode="decimal" /></label>
+          <button type="button" id="btn-red">Redeem</button>
+        </div>
+        <p class="small">One subscription and one redemption per account per day; up to 40 orders a day. Shares come from an earlier day's subscription.</p>
+      </section>
+
+      <section class="card" aria-labelledby="days-h">
+        <h2 id="days-h">Days with orders</h2>
+        <p class="small">Every action here is open to anyone. Settlement waits for the network to finalize the deciding reading; on Studio that takes 1 to 11 minutes, and this list refreshes every minute. If a reading ends without a majority, nothing changed: send it again while its window is open.</p>
+        <div id="days"></div>
+        <p><button type="button" class="secondary" id="btn-refresh">Refresh</button> <button type="button" id="btn-settle">Settle the next day</button></p>
       </section>
 
       <section class="card" aria-labelledby="rec-h">
