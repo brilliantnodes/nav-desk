@@ -9,7 +9,7 @@ const ADDRESS = new URLSearchParams(location.search).get("contract") || TRY_ADDR
 // Fees, as tools/studio.py does: a write that posts the contract's own finality message (strike, confirm,
 // close, remark) needs Studio's simulated estimate, which includes that message's allocation; without it
 // Studio cannot run the validators. A withdrawal carries an allocation for the transfer to the caller.
-const POSTS_MESSAGES = new Set(["strike", "confirm", "close", "remark"]);
+const POSTS_MESSAGES = new Set(["strike", "confirm", "close", "remark", "rule", "rule_appeal", "remark_claim"]);
 const PAYOUT_GAS = 100000n, PAYOUT_GAS_PRICE = 1000000000n;
 async function studioFees(who, functionName, args, value) {
   let e = null;
@@ -139,6 +139,13 @@ function describe(fn, a) {
   if (fn === "close") return `Accepted. Day ${a.day} is now ${a.status}${a.nav ? ` at NAV ${navText(a.nav)}` : ""}.`;
   if (fn === "settle_next") return `Accepted. Day ${a.day} settled (${a.status}${a.unfunded ? ", unfunded: redemptions returned whole" : ""}). Subscriptions ${gen(a.cost_total)}, redemptions ${gen(a.payout_total)}; pool ${gen(a.pool_before)} → ${gen(a.pool_after)}.`;
   if (fn === "withdraw") return `Accepted: ${gen(a.amount)} is on its way. It reaches the wallet when the transaction is finalized.`;
+  if (fn === "deposit") return `Accepted: ${gen(a.credited)} credited for bonds (or to withdraw later).`;
+  if (fn === "file_claim") return `Claim filed on day ${a.day}: the error notice corrects ${navText(a.prev)} to ${navText(a.new)}. ${a.no_texts ? "Filed again after a lapse: it is ruled on the policy and the notice alone." : `The manager may answer until ${a.answer_until} UTC.`} Rule from ${a.rule_from} until ${a.rule_until} UTC.`;
+  if (fn === "rule" || fn === "rule_appeal") return a.ok === false ? `No ruling (${a.reason}): nothing is bound. ${a.note}.` : `The validators ruled ${a.verdict}: ${a.outcome}.${a.appeal_until ? ` One appeal is possible until ${a.appeal_until} UTC.` : ""}`;
+  if (fn === "appeal") return `Appeal filed by the ${a.role}. Rule on it until ${a.rule_until} UTC.`;
+  if (fn === "close_claim") return `Claim closed: ${a.outcome}${a.remediation ? `, compensation ${a.remediation}` : ""}. Claim bond to ${a.claim_bond_to}${a.appeal_bond_to ? `, appeal bond to ${a.appeal_bond_to}` : ""}.`;
+  if (fn === "pay_owed") return `Paid owed claims on days ${(a.paid_days || []).join(", ") || "none"}; ${gen(a.moved_to_pool)} moved to the fund's pool; ${a.still_owed} claim(s) still owed.`;
+  if (fn === "lapse" || fn === "lapse_appeal") return "Accepted: the deadline passed without a ruling.";
   return "Accepted by a majority of validators.";
 }
 let busy = false;
@@ -170,6 +177,8 @@ async function send(who, functionName, args, value, what) {
   if (!fin.ok) { drawSteps(last, true); $("life-note").textContent = BAD[fin.st]; refreshAll(); return null; }
   const a = leaderAnswer(fin.tx);
   if (a && a.reverted) { drawSteps("REVEALING", true); $("life-note").textContent = `The contract refused this step: ${a.reverted}`; }
+  else if (a && a.ok === false && functionName === "file_claim") { drawSteps("REVEALING", true); $("life-note").textContent = `Not admitted (${a.reason}): ${a.error} Your bond stays credited.`; }
+  else if (a && a.ok === false && (functionName === "rule" || functionName === "rule_appeal")) { $("life-note").textContent = describe(functionName, a); }
   else if (a && a.ok === false) { drawSteps("REVEALING", true); $("life-note").textContent = `The contract refused this step and credited ${gen(a.refunded || "0")} straight back (withdraw it any time): ${a.error}`; }
   else $("life-note").textContent = a ? describe(functionName, a) : "Accepted by a majority of validators.";
   refreshAll();
@@ -243,7 +252,102 @@ async function loadDays() {
   if (nextTxt) frag.prepend(el("p", "small", nextTxt));
   if (gen0 === daysGen) box.replaceChildren(frag); // only the newest refresh draws, so two refreshes never stack
 }
-async function refreshAll() { if (await loadFund()) { drawOpenDay(); await loadDays(); } refreshBalances(); }
+// ------------------------------------------------------------ error claims
+let POL = null;
+const CAUSE = { 0: "a stale bond price (the vendor's price was out before the valuation point)", 1: "a vendor's price revised the next day", 2: "a small correction (below the tolerance)", 4: "a stale exchange rate (the rate was out before the valuation point)", 6: "an exchange's closing price revised the next morning" };
+function errorUrl(k) { return POL.error_url_template.replace("{k}", String(k)).replace("{date}", dateOf(k)); }
+const claimWho = () => roles[$("claim-who").value];
+async function fileClaim(k) {
+  const w = claimWho(); if (!w) return acctError(`Choose a temporary account for ${LABEL[$("claim-who").value]} first (Accounts, above).`);
+  const h = await read("holdings", [w.address]); const bond = BigInt(POL.claim_bond_wei);
+  if (BigInt(h.claimable) < bond) { const r = await send(w, "deposit", [], bond - BigInt(h.claimable), `${LABEL[w.role]} deposits the claim bond`); if (!r) return; }
+  await send(w, "file_claim", [k, $("claim-stmt").value.slice(0, 600)], 0n, `${LABEL[w.role]} files an error claim on day ${k}`);
+}
+async function appealClaim(k) {
+  const w = claimWho(); if (!w) return acctError(`Choose a temporary account for ${LABEL[$("claim-who").value]} first (Accounts, above).`);
+  const h = await read("holdings", [w.address]); const bond = BigInt(POL.appeal_bond_wei);
+  if (BigInt(h.claimable) < bond) { const r = await send(w, "deposit", [], bond - BigInt(h.claimable), `${LABEL[w.role]} deposits the appeal bond`); if (!r) return; }
+  await send(w, "appeal", [k, $("claim-stmt").value.slice(0, 600)], 0n, `${LABEL[w.role]} appeals the ruling on day ${k}`);
+}
+async function loadClaims() {
+  const card = $("claims-card");
+  try { POL = await read("error_policy"); } catch { POL = null; }
+  if (!POL || !POL.enabled) { card.hidden = true; return; }
+  card.hidden = false;
+  const pol = $("policy"); pol.replaceChildren();
+  const dl = el("dl", "facts"); const add = (k, v) => { dl.append(el("dt", null, k)); dl.append(el("dd", null, v)); };
+  add("Tolerance", `${POL.tolerance_bps / 100}% of the NAV (a smaller correction is not admitted)`);
+  add("Bonds", `claim ${gen(POL.claim_bond_wei)}, appeal ${gen(POL.appeal_bond_wei)}; finder's reward ${gen(POL.finder_reward_wei)}; de minimis ${gen(POL.de_minimis_wei)}`);
+  add("Windows", `claim ${Math.round(POL.claim_window / 1440 * 10) / 10} days after settlement; manager's answer ${POL.response_window} min; ruling ${POL.ruling_window} min; appeal ${POL.appeal_window} min (the claimant alone in the first half); appeal ruling ${POL.appeal_ruling_window} min`);
+  add("Error reserve", `${gen(POL.error_reserve)} (floor ${gen(POL.min_error_reserve_wei)}); locked while a day can still be claimed${POL.claimable_until_utc ? `, until ${POL.claimable_until_utc} UTC` : ""}`);
+  add("Live and owed", `${POL.live_claims} live claim(s), ${POL.owed_claims} owed; owed to the fund's pool ${gen(POL.pool_due)}; bonds held ${gen(POL.bonds_held)}`);
+  pol.append(dl, el("p", "small", "The policy, as the validators read it: " + POL.policy_text));
+  $("btn-payowed").hidden = !(Number(POL.owed_claims) > 0 || BigInt(POL.pool_due) > 0n);
+  // claimable days: scan the newest 50 days with orders
+  const cb = $("claimable"); const frag = document.createDocumentFragment();
+  try {
+    const head = await read("days_with_orders", [0, 1]); const lst = await read("claimable", [Math.max(0, head.count - 50), 50]);
+    const days = lst.days.slice().reverse();
+    if (!days.length) frag.append(el("p", "small", "No settled day can be claimed right now. Days with orders are seeded every day; or place your own order and settle it."));
+    for (const d of days) {
+      const row = el("div", "act");
+      row.append(el("span", null, `Day ${d.k} (${d.date}), dealt at ${navText(d.nav)}, claimable until ${d.claim_until} UTC${d.lapses ? " (a claim lapsed: filed again, it is ruled without party texts)" : ""}. Its error notice: ${CAUSE[d.k % 8] || "no error notice for this day"}. `));
+      row.append(link(errorUrl(d.k), "error notice"), " ");
+      if (CAUSE[d.k % 8] && nowS() >= times(d.k).cc + 120) { const b = el("button", "secondary", "File a claim"); b.type = "button"; b.addEventListener("click", () => fileClaim(d.k)); row.append(b); }
+      frag.append(row);
+    }
+  } catch (e) { frag.append(el("p", "small", `Could not read the claimable days: ${short(e)}`)); }
+  cb.replaceChildren(frag);
+  // claims
+  const box = $("claims"); const f2 = document.createDocumentFragment();
+  try {
+    const head = await read("error_claims", [0, 1]); const lst = await read("error_claims", [Math.max(0, head.count - 12), 12]);
+    if (!lst.claims.length) f2.append(el("p", "small", "No claims yet."));
+    for (const row of lst.claims.slice().reverse()) {
+      const c = await read("error_claim", [row.k]); const k = row.k; const now = nowS();
+      const card = el("div", "check");
+      card.append(el("p", null, ""));
+      card.firstChild.append(el("strong", null, `Day ${k} · ${c.status}${c.first ? ` · first ruling ${c.ruling.verdict} (${c.first})` : ""}${c.appeal && c.appeal.verdict ? ` · appeal ${c.appeal.verdict}` : ""}${c.outcome ? ` · outcome ${c.outcome}` : ""}${c.remediation ? ` · ${c.remediation}` : ""}`));
+      card.append(el("p", "small", `Corrects ${navText(c.prev)} to ${navText(c.new)}. Claimant ${c.claimant}.${c.lapses ? ` Lapsed ${c.lapses} time(s).` : ""}${c.none_count ? ` ${c.none_count} ruling(s) gave no answer (${(c.nones || []).slice(-1).map((n) => n.reason).join("")}).` : ""}`));
+      if (c.statement) card.append(el("p", "small", `Claimant: “${c.statement}”`));
+      if (c.answer) card.append(el("p", "small", `Manager: “${c.answer}”`));
+      if (c.appeal && c.appeal.statement) card.append(el("p", "small", `Appeal by the ${c.appeal.role}: “${c.appeal.statement}”`));
+      const acts = el("p"); const btn = (label, fn, what, val) => { const b = el("button", "secondary", label); b.type = "button"; b.addEventListener("click", () => { const w = claimWho() || needAccount(); if (w) send(w, fn, [k], val || 0n, what); }); acts.append(b, " "); };
+      const resp = POL.response_window * 60, rw = POL.ruling_window * 60, aw = POL.appeal_window * 60, arw = POL.appeal_ruling_window * 60;
+      if (c.status === "OPEN") {
+        const from = c.filed_at + (c.no_texts || c.answered_at ? 0 : resp), end = c.filed_at + (c.no_texts ? 0 : resp) + rw;
+        if (now < from) acts.append(el("span", "small", `The manager may answer until ${hhmm(from)}; rule from then (${rel(from)}). `));
+        else if (now < end) btn("Rule (the validators judge the notice)", "rule", `Rule on the claim on day ${k}`);
+        else btn("Lapse (no ruling by the deadline)", "lapse", `Lapse the claim on day ${k}`);
+      }
+      if (c.status === "RULED") {
+        const ra = c.ruling.at, half = ra + aw / 2, end = ra + aw;
+        if (now < end) { const b = el("button", "secondary", "Appeal (with the statement above)"); b.type = "button"; b.addEventListener("click", () => appealClaim(k)); acts.append(b, el("span", "small", ` ${c.first === "REMEDIATE" ? "Only the manager may appeal a payout." : now < half ? `The claimant alone until ${hhmm(half)}; then investors with a filled order that day.` : "The claimant or an investor with a filled order that day."} Appeal window ends ${hhmm(end)} (${rel(end)}). `)); }
+        else if (c.marks.ruling) btn("Close the claim", "close_claim", `Close the claim on day ${k}`);
+      }
+      if (c.status === "APPEALED") { if (now < c.appeal.at + arw) btn("Rule on the appeal", "rule_appeal", `Rule on the appeal on day ${k}`); else btn("Lapse the appeal", "lapse_appeal", `Lapse the appeal on day ${k}`); }
+      if (c.status === "APPEAL_DECIDED" && c.marks.ruling && c.marks.appeal) btn("Close the claim", "close_claim", `Close the claim on day ${k}`);
+      if ((c.status === "RULED" || c.status === "APPEAL_DECIDED") && (!c.marks.ruling || (c.appeal && c.appeal.ruled_at && !c.marks.appeal))) {
+        acts.append(el("span", "small", "Waiting for the ruling to be finalized (its finality mark). "));
+        if (now - ((c.appeal && c.appeal.ruled_at) || c.ruling.at) > 180) btn("Re-post the finality mark", "remark_claim", `Re-post the finality mark for day ${k}`);
+      }
+      if (acts.childNodes.length) card.append(acts);
+      if (c.status === "CLOSED" && c.outcome === "REMEDIATE") {
+        try {
+          const r = await read("remediation", [k, 0]);
+          const tbl = el("table", "small"); const tr0 = el("tr"); ["Order", "Investor", "Side", "Owed", "Paid"].forEach((h) => tr0.append(el("th", null, h))); tbl.append(tr0);
+          for (const ln of r.lines) { const tr = el("tr"); [ln.i, ln.who, ln.side === "S" ? "subscription" : "redemption", gen(ln.owed), ln.payable ? (r.remediation === "PAID" ? "yes" : "owed") : "no (de minimis)"].forEach((v) => tr.append(el("td", null, v))); tbl.append(tr); }
+          card.append(tbl, el("p", "small", `Finder's reward ${gen(r.reward)} to ${r.reward_to}. Owed to the fund's pool: ${gen(r.pool_line)}. Investor tier ${gen(r.investor_tier)}: ${r.remediation}.`));
+        } catch {}
+      }
+      card.append(link(errorUrl(k), "the error notice for this day"));
+      f2.append(card);
+    }
+  } catch (e) { f2.append(el("p", "small", `Could not read the claims: ${short(e)}`)); }
+  box.replaceChildren(f2);
+}
+$("btn-payowed").addEventListener("click", () => { const w = claimWho() || needAccount(); if (w) send(w, "pay_owed", [], 0n, "Pay owed compensation (investors first, then the fund)"); });
+async function refreshAll() { if (await loadFund()) { drawOpenDay(); await loadDays(); await loadClaims(); } refreshBalances(); }
 $("btn-refresh").addEventListener("click", refreshAll);
 $("btn-settle").addEventListener("click", () => { const w = needAccount(); if (w) send(w, "settle_next", [], 0n, "Settle the earliest unsettled day with orders"); });
 $("btn-sub").addEventListener("click", () => { const r = roles[$("who").value]; if (!r) return acctError(`Choose a temporary account for ${LABEL[$("who").value]} first.`); const v = toWei($("sub-amt").value); if (!v) return acctError("Enter an amount in test GEN, for example 2 or 1.5."); send(r, "subscribe", [], v, `${LABEL[r.role]} subscribes ${gen(v)} on day ${openDay()}`); });
