@@ -1,0 +1,35 @@
+# Seeds NAV Desk v2's try contract (try2 on GenLayer Studio) with dealt days that
+# reviewers can claim: one batch a day (tools/seed_try.py, about 4.5 hours).
+# Studio's throwaway accounts are funded from its faucet: no secret is used.
+name: seed try2
+on:
+  schedule:
+    - cron: "23 13 * * *"   # 17:23 Dubai, daily
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: seed-try2
+  cancel-in-progress: false
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: milestone-error-claims
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "genlayer-py==0.19.2"
+      - name: Seed a batch of 12 dealing days
+        env:
+          LIVE_KEY_DIR: ${{ runner.temp }}/keys
+        run: python tools/seed_try.py --days 12
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seed-try2-${{ github.run_id }}
+          path: examples/seed-try2.json
+          if-no-files-found: ignore
